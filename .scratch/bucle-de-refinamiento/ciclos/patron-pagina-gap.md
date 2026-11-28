@@ -1,6 +1,6 @@
 # Ciclo: patron-pagina-gap
 
-**Estado:** pendiente-merge (PR #41); gap 4/4 en las entregas con página
+**Estado:** cerrado
 **Fase:** 5
 **Base:** cce1633b4ba5dd37e25873deacc1555d21d7c11f8ba4ec525a2cf654cab7d380
 **Skills en foco:** implement-layout-patterns
@@ -341,6 +341,9 @@ Tras el 3/5 del PR #40, la doc oficial de la retícula dio la regla general:
   cómputo.
 - Regresión `fieldset-grid-acciones`: `EXCELENTE` × 4.
 
-El gap queda resuelto. Queda el merge del #41 y el `bump-pin`; después el ciclo
-puede cerrarse (el `encadenado-canonico` restante está descartado como cambio de
-skill).
+El gap queda resuelto. El PR #41 se mergeó (`baa7b32`) y el pin se bumpeó a ese
+commit el 2026-11-28. Ciclo cerrado.
+
+El `encadenado-canonico` sigue apareciendo en algunas entregas, pero su petición
+se descartó con medida: no es un cambio de skill pendiente. Queda como rojo
+conocido del Caso, no como trabajo de este ciclo.

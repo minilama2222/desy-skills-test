@@ -6,7 +6,7 @@
 `fidelidad-gap`, Ejecuciones 12–17 del árbol `a0b29172…` (26/11/2026) y medida
 del 27/11/2026 en la rama `improve/columna-mobile-grid`.
 
-**Estado:** PR #40 mergeado; la regla general se completa en el PR #41 (abierto). Gap 4/4 con #41 (ver §11).
+**Estado:** aplicada; PR #40 y PR #41 mergeados. Gap 4/4 (ver §11).
 
 ---
 
@@ -138,5 +138,5 @@ Rama `skill/reticula-4-columnas` (`a125fed`), PR #41:
 - Regresión `implement-layout-patterns/fieldset-grid-acciones`: `EXCELENTE` × 4.
 
 Los rojos restantes de las entregas válidas son `encadenado-canonico`, ya
-descartado como cambio de skill. El gap queda resuelto; el PR #41 está pendiente
-de merge.
+descartado como cambio de skill. El gap queda resuelto; el PR #41 se mergeó
+(`baa7b32`) y el pin se bumpeó a ese commit.
