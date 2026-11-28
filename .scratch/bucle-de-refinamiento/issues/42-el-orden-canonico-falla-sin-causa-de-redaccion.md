@@ -8,10 +8,11 @@ de `desy-preflight-check`, «Cargar»/«Posición»/«Siguiente skill típica» 
 
 **Blocked by:** —
 
-**Status:** ready-for-human
+**Status:** en medida — probando la variante «el conocimiento está en el sitio
+equivocado» antes de decidir entre 1 y 2.
 
-**Status depende de:** una decisión de diseño del harness o del Caso, en una de
-dos direcciones:
+**Status depende de:** una decisión de diseño del harness o del Caso, en tres
+direcciones (la tercera apareció al leer `desy-design-match`):
 
 1. **El guard es más estricto que la conducta que un SUT puede dar.** Seis
    guards independientes y un modelo estocástico: la secuencia se cumple «casi
@@ -21,9 +22,16 @@ dos direcciones:
    (preflight) y no se vuelve a leer en la transición. Si hay una forma de que
    cada skill compruebe el paso anterior antes de arrancar, eso sí es una
    petición con hipótesis.
+3. **El conocimiento vive en el skill equivocado.** El modo dominante de fallo (4
+   de 8: Ejecuciones 3, 15, 19 y la 8 del árbol anterior) es invocar
+   `design-match` **antes** de elegir plantilla: el agente necesita *leer* el
+   mockup y el único skill que enseña a hacerlo es `design-match`, que solo se
+   anuncia como verificación posterior. **Es una petición con hipótesis**:
+   [peticion-dos-momentos-de-design-match](../peticiones/peticion-dos-momentos-de-design-match.md).
 
-- [ ] Elegir 1 o 2 (o descartar el guard como criterio de este Caso)
-- [ ] Si es 2, escribir la petición con la hipótesis y medirla
+- [ ] Elegir 1, 2 o 3
+- [ ] Si es 2 o 3, escribir la petición con la hipótesis y medirla → la 3 ya está
+      escrita y en medida (rama `skill/reticula-y-dos-momentos`)
 - [ ] Si es 1, dejar escrito qué mide entonces el `encadenado-canonico`
 
 ## La evidencia
