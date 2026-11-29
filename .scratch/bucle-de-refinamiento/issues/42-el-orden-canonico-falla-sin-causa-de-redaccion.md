@@ -8,8 +8,8 @@ de `desy-preflight-check`, «Cargar»/«Posición»/«Siguiente skill típica» 
 
 **Blocked by:** —
 
-**Status:** en medida — vía 2 medida (11/12) y, encima, probando un skill de
-cierre (vía 2 + paso 6). La 3 se midió y se mergeó (PR #42, `cbfb630`): 4/6.
+**Status:** ready-for-human — las cuatro palancas de conducta están medidas; la
+mejor es la vía 2 (11/12) y no llega al «verde en todas». Falta decidir la vía 1.
 
 **Status depende de:** una decisión de diseño del harness o del Caso, en tres
 direcciones (la tercera apareció al leer `desy-design-match`):
@@ -38,11 +38,25 @@ direcciones (la tercera apareció al leer `desy-design-match`):
 - [x] Vía 2 medida: **11/12** en dos corridas (regresiones limpias). No llega al
       «verde en todas».
 - [x] Probada la marca de medición: se leyó y **no se emitió** ni una vez.
-- [ ] Medir el skill de cierre
+- [x] Skill de cierre medido y **descartado**
       ([peticion-skill-de-cierre](../peticiones/peticion-skill-de-cierre.md)):
-      si el SUT no lo invoca, la hipótesis muere.
-- [ ] Si ninguna de las dos cierra el encadenado, la 1 queda como única salida
-      honesta y hay que escribir qué mide el guard.
+      5/7, invocado 4/7; pide shell/captura que el SUT no tiene y, cuando se
+      invocó, no devolvió al paso que tocaba.
+- [ ] **Decisión pendiente (vía 1):** aceptar el techo de 11/12 y escribir qué
+      mide entonces `encadenado-canonico`. Con las cuatro palancas medidas, la
+      prosa no llega al 100 %.
+- [ ] Si se quiere seguir: [issue 43](43-el-estado-fuera-del-modelo.md) — el
+      estado fuera del modelo (plan de página graduable). Es la única vía que
+      ataca la causa, y no es prosa.
+
+## Las cuatro palancas medidas (2026-11-29)
+
+| Palanca | enc |
+|---|---|
+| prosa genérica del grid | 4/6 |
+| `design-match` en bucle (PR #42) | 4/6 |
+| testigo obligatorio (vía 2) | **11/12** |
+| skill de cierre (paso 6) | 5/7 |
 - [ ] Si es 1, dejar escrito qué mide entonces el `encadenado-canonico`
 
 ## La evidencia

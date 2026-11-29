@@ -8,7 +8,7 @@
 **Origen:** issue 42 (el orden canónico), tras medir la vía 2 (11/12) y ver que
 la marca de medición no se emitió ni una vez.
 
-**Estado:** propuesta
+**Estado:** descartada con medida (§8) — no se mergea
 
 ---
 
@@ -96,3 +96,35 @@ tres se ejecuta **después** de validar.
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
 <Qué cambió, en qué rama/PR, y con qué comando lo validó.>
+
+## 8. Declaración de cierre (la rellena el agente que aplica)
+
+Medido el 29/11/2026 sobre `skill/close-page` (`bd7b5a2`), 7 Ejecuciones del
+Caso `patron-pagina-paso-1-nombre-nif`:
+
+| | |
+|---|---|
+| `encadenado-canonico` | **5/7** (la vía 2 sola: 11/12) |
+| invocó `desy-close-page` | **4/7** |
+| `fidelidad-gap` | 6/7 |
+
+**No supera el criterio.** Dos causas, y las dos son del diseño del skill:
+
+1. **Pide cosas que el SUT no puede hacer.** Las preguntas 1 (compilar) y 3
+   (captura contra el Gold) necesitan shell o navegador; el sandbox no tiene
+   ninguno. La 58 hizo lo correcto y cerró en `CIERRE: PENDIENTE — falta
+   compilar y medir contra el Gold`, pero entonces el gate **no puede llegar a
+   `LISTO` nunca** en sesión autónoma, que es justo el caso que dice cubrir.
+2. **Cuando se invocó, no devolvió.** La 60 invocó el cierre tras validar, con
+   `design-match` en el puesto 3 (antes de elegir plantilla) y sin volver; el
+   cierre no detectó que la última medición no era posterior al último cambio.
+   La comprobación 2 se quedó en el texto.
+
+**Descartada con medida.** El commit `bd7b5a2` queda como referencia del
+experimento; la rama se borró. `main` y `pin.json` no se tocaron (siguen en
+`cbfb630`).
+
+Con esto, las cuatro palancas probadas sobre el encadenado son: prosa genérica
+(4/6), `design-match` en bucle (4/6), testigo obligatorio (11/12) y skill de
+cierre (5/7). La mejor es la vía 2, y **no llega al «verde en todas»**. El issue
+42 queda ante la vía 1.
