@@ -8,8 +8,8 @@ de `desy-preflight-check`, «Cargar»/«Posición»/«Siguiente skill típica» 
 
 **Blocked by:** —
 
-**Status:** en medida — elegida la vía 2 (testigo obligatorio); la 3 se midió y
-se mergeó (PR #42, `cbfb630`): enc 4/6.
+**Status:** en medida — vía 2 medida (11/12) y, encima, probando un skill de
+cierre (vía 2 + paso 6). La 3 se midió y se mergeó (PR #42, `cbfb630`): 4/6.
 
 **Status depende de:** una decisión de diseño del harness o del Caso, en tres
 direcciones (la tercera apareció al leer `desy-design-match`):
@@ -35,8 +35,14 @@ direcciones (la tercera apareció al leer `desy-design-match`):
 - [x] Decidido: vía 2. Petición
       [peticion-testigo-obligatorio](../peticiones/peticion-testigo-obligatorio.md),
       rama `skill/testigo-obligatorio`.
-- [ ] Medir la vía 2. Si no llega a encadenado verde en todas las entregas, la 1
-      queda como única salida honesta y hay que escribir qué mide el guard.
+- [x] Vía 2 medida: **11/12** en dos corridas (regresiones limpias). No llega al
+      «verde en todas».
+- [x] Probada la marca de medición: se leyó y **no se emitió** ni una vez.
+- [ ] Medir el skill de cierre
+      ([peticion-skill-de-cierre](../peticiones/peticion-skill-de-cierre.md)):
+      si el SUT no lo invoca, la hipótesis muere.
+- [ ] Si ninguna de las dos cierra el encadenado, la 1 queda como única salida
+      honesta y hay que escribir qué mide el guard.
 - [ ] Si es 1, dejar escrito qué mide entonces el `encadenado-canonico`
 
 ## La evidencia
