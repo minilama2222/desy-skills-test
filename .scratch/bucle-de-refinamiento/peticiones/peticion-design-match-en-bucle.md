@@ -6,7 +6,7 @@
 `encadenado-canonico`, Ejecuciones 3, 15 y 19 (y la 8 del árbol anterior) del
 árbol local.
 
-**Estado:** propuesta
+**Estado:** aplicada en el PR #42 (abierto); **no PASA sostenido** (enc 4/6, ver §8).
 
 ---
 
@@ -126,3 +126,21 @@ lo que no dice es que ese contenido se usa **antes** de implementar.
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
 <Qué cambió, en qué rama/PR, y con qué comando lo validó.>
+
+## 8. Declaración de cierre (la rellena el agente que aplica)
+
+Medido el 29/11/2026 sobre la rama `skill/reticula-y-dos-momentos` (`d391d76`),
+6 entregas con página:
+
+| | |
+|---|---|
+| `encadenado-canonico` | **4/6** (padre `baa7b32`: 1/4; «dos momentos» `f065fd2`: 3/6) |
+| `fidelidad-gap` | 5/6 |
+| regresión `fieldset-grid-acciones` | `EXCELENTE` ×2 |
+
+Nadie invocó `design-match` dos veces en la tanda: la mejora es de **colocación**
+(4 de 6 lo pusieron después de implementar). Las dos rojas son los modos de
+siempre —leer y no volver (34) y la inversión `validate → design-match` (38)—.
+
+**No se declara PASA sostenido**: el criterio era el encadenado verde en todas las
+entregas. El PR #42 se abre con el 4/6 declarado; el issue 42 sigue abierto.

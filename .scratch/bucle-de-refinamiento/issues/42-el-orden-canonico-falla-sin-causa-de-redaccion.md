@@ -8,8 +8,8 @@ de `desy-preflight-check`, «Cargar»/«Posición»/«Siguiente skill típica» 
 
 **Blocked by:** —
 
-**Status:** en medida — probando la variante «el conocimiento está en el sitio
-equivocado» antes de decidir entre 1 y 2.
+**Status:** en medida — la variante 3 se midió (PR #42): enc 4/6, sin PASA
+sostenido.
 
 **Status depende de:** una decisión de diseño del harness o del Caso, en tres
 direcciones (la tercera apareció al leer `desy-design-match`):
@@ -30,8 +30,9 @@ direcciones (la tercera apareció al leer `desy-design-match`):
    [peticion-design-match-en-bucle](../peticiones/peticion-design-match-en-bucle.md).
 
 - [ ] Elegir 1, 2 o 3
-- [ ] Si es 2 o 3, escribir la petición con la hipótesis y medirla → la 3 ya está
-      escrita y en medida (rama `skill/reticula-y-dos-momentos`)
+- [x] La 3 está escrita y medida: `design-match` como bucle (PR #42) sube el
+      encadenado de 1/4 a 4/6, pero no lo cierra. Queda decidir si 4/6 basta o
+      se pasa a la 2 (hacerlo ineludible) o a la 1 (aceptar el límite).
 - [ ] Si es 1, dejar escrito qué mide entonces el `encadenado-canonico`
 
 ## La evidencia
