@@ -27,7 +27,7 @@ direcciones (la tercera apareció al leer `desy-design-match`):
    `design-match` **antes** de elegir plantilla: el agente necesita *leer* el
    mockup y el único skill que enseña a hacerlo es `design-match`, que solo se
    anuncia como verificación posterior. **Es una petición con hipótesis**:
-   [peticion-dos-momentos-de-design-match](../peticiones/peticion-dos-momentos-de-design-match.md).
+   [peticion-design-match-en-bucle](../peticiones/peticion-design-match-en-bucle.md).
 
 - [ ] Elegir 1, 2 o 3
 - [ ] Si es 2 o 3, escribir la petición con la hipótesis y medirla → la 3 ya está

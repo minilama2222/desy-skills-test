@@ -1,4 +1,4 @@
-# Que `desy-design-match` diga sus dos momentos: leer la referencia antes de implementar y verificarla después
+# Que `desy-design-match` diga que es un bucle: se invoca varias veces y la última vuelta es la que cuenta
 
 **Fichero destino:** `skills/desy-design-match/SKILL.md` (ruta dentro de `desy-skills`)
 
@@ -12,12 +12,12 @@
 
 ## 1. El cambio, en una frase
 
-Que `desy-design-match` diga que **se usa en dos momentos** —(1) **leer** la
-referencia antes de escribir código, para saber qué tipografía, anchos y gaps
-tiene; (2) **verificar** la página construida, antes de darla por terminada— y
-que **hay que volver a invocarla en el momento 2 aunque ya se haya invocado en
-el 1**, porque hoy el skill solo anuncia el momento 2 y el agente, que necesita
-el 1, no vuelve.
+Que `desy-design-match` diga que **es un bucle y no un paso**: se puede invocar
+desde que hay referencia (la primera vuelta sirve para leer el mockup, antes de
+escribir código) y se invoca otra vez tras cada tanda de cambios; **la última
+vuelta, sobre la página ya implementada, es la que cuenta** para el encadenado.
+Hoy el skill solo se anuncia como verificación posterior, así que el agente que
+necesita leer la referencia lo invoca pronto y no vuelve.
 
 ## 2. Por qué (evidencia)
 
@@ -55,6 +55,12 @@ solo identifica»). Y sin embargo `design-match` solo se anuncia como
 «cárgame después». El agente va a buscarlo antes porque lo necesita entonces; no
 vuelve porque nadie le ha dicho que hay un segundo momento.
 
+**Por qué «bucle» y no «dos momentos».** La primera versión de esta petición
+hablaba de dos momentos fijos. Es falso: con un Gold-bitmap, invocar el skill al
+principio es legítimo y útil. Lo que el skill no dice es que **se invoca varias
+veces** y que **la última es la que cuenta**. «Dos» era una forma de forzar la
+vuelta final; «bucle» describe lo que el skill hace de verdad.
+
 Esto es distinto de la petición descartada
 [`peticion-validar-la-version-final.md`](peticion-validar-la-version-final.md):
 aquella añadía una regla de QA («si cambias, revalida») que el SUT leyó y no
@@ -82,6 +88,9 @@ lo que no dice es que ese contenido se usa **antes** de implementar.
 - **No se cambia el orden canónico ni el Check `encadenado-canonico`**: el guard
   ya acepta invocaciones repetidas (es una subsecuencia), así que una primera
   invocación de lectura **no rompe** el guard. No hay que tocar el harness.
+- **La condición de parada es objetiva**, no «el modelo cree que está bien»: la
+  tabla de discrepancias no puede tener bloqueantes (≥ 4 px). «Está
+  suficientemente bien» es ya un anti-patrón del propio skill.
 - **No se toca el Caso** (`prompt.md`, `checks.json`, `rubric.md`): esto no es una
   regla nueva, es el anuncio de dos momentos que el skill ya contiene.
 - **No se duplica la tabla de medidas**: se referencia la sección que ya existe.
