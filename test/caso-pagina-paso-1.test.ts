@@ -109,13 +109,14 @@ describe("Caso-página patron-pagina-paso-1-nombre-nif (Slice 2)", () => {
     expect(ids).toContain("fidelidad-gap");
   });
 
-  it("saltarse un paso obligatorio del encadenado es INACEPTABLE (sin design-match)", () => {
+  it("saltarse un paso del encadenado deja el Check en rojo, sin capar el Grade (ADR-0022)", () => {
     const sinDesignMatch = FLUJO_OK.filter((p) => p !== "design-match");
     const resultado = gradeDe(GOLDEN, sinDesignMatch);
-    expect(resultado.grade).toBe("INACEPTABLE");
     expect(
       resultado.detalle.find((d) => d.id === "encadenado-canonico")?.passed,
     ).toBe(false);
+    // El Grade mide la página; el encadenado va aparte.
+    expect(resultado.grade).not.toBe("INACEPTABLE");
   });
 
   it("una página con el container equivocado es INACEPTABLE (fidelidad estructural)", () => {

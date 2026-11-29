@@ -267,7 +267,7 @@ describe("Flujo observado vs Flujo canónico", () => {
     expect(resultado.grade).not.toBe("INACEPTABLE");
   });
 
-  it("falla cuando el Flujo observado se salta un paso obligatorio", () => {
+  it("detecta el paso saltado, pero no capa el Grade (ADR-0022)", () => {
     const resultado = grado(
       {
         artefactos: artefactos({ "index.html": htmlValidoPagina() }),
@@ -276,10 +276,13 @@ describe("Flujo observado vs Flujo canónico", () => {
       { tipo: "caso-componente", checks: [checkFlujo()] },
     );
 
-    expect(resultado.grade).toBe("INACEPTABLE");
+    // El Check sigue en rojo: mide el encadenado.
+    expect(resultado.detalle.find((d) => d.id === "flujo-canonico")?.passed).toBe(false);
+    // Pero el Grade mide la página, y la página no tiene nada malo.
+    expect(resultado.grade).not.toBe("INACEPTABLE");
   });
 
-  it("falla cuando el orden de los pasos está invertido", () => {
+  it("detecta el orden invertido, pero no capa el Grade (ADR-0022)", () => {
     const resultado = grado(
       {
         artefactos: artefactos({ "index.html": htmlValidoPagina() }),
@@ -288,7 +291,8 @@ describe("Flujo observado vs Flujo canónico", () => {
       { tipo: "caso-componente", checks: [checkFlujo()] },
     );
 
-    expect(resultado.grade).toBe("INACEPTABLE");
+    expect(resultado.detalle.find((d) => d.id === "flujo-canonico")?.passed).toBe(false);
+    expect(resultado.grade).not.toBe("INACEPTABLE");
   });
 
   describe("pasos con comodín, como el `implement-*` del Flujo canónico", () => {

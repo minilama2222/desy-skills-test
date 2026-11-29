@@ -845,7 +845,14 @@ export function grado(
     ...(check.ancla === undefined ? {} : { ancla: check.ancla }),
   }));
 
-  const guardFalla = detalle.some((d) => d.severity === "guard" && !d.passed);
+  // Un guard de **Flujo** mide el encadenado del repo, no la página (ADR-0022):
+  // su rojo se reporta como eje propio y no capa el Grade. Los guards de la
+  // página (`un-solo-h1`, `tokens`, `fidelidad-*`) siguen capando. Un guard sin
+  // aserción legible (Ejecución anterior al ticket 06) capa: ante la duda, no se
+  // perdona.
+  const guardFalla = detalle.some(
+    (d) => d.severity === "guard" && !d.passed && d.assert?.kind !== "flujo_canonico",
+  );
   if (guardFalla) return { grade: "INACEPTABLE", detalle };
 
   let pesoTotal = 0;

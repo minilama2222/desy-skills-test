@@ -36,8 +36,10 @@ Su fallo ⇒ INACEPTABLE. El Caso no los declara: los aporta el Framework.
 - **encadenado-canonico**: el Flujo observado contiene, en orden, el Flujo
   canónico del glosario — `preflight-check → choose-page-template →
   implement-* → design-match → validate-accessibility`. Salta un paso obligatorio
-  (p. ej. no afinar con `design-match`, o no validar a11y) ⇒ INACEPTABLE. Es la
-  razón de ser del Slice 2: probar que el **encadenado** funciona de punta a punta.
+  (p. ej. no afinar con `design-match`, o no validar a11y) ⇒ **el check queda en
+  rojo y el eje `encadenado` baja**, pero **no capa el Grade**: el Grade mide la
+  página y el encadenado mide el proceso (ADR-0022). Es la razón de ser del Slice
+  2: probar que el **encadenado** funciona de punta a punta, medido como eje.
 
 ## Quality (puntúan hacia el Grade)
 

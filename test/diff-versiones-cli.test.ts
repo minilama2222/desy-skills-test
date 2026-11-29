@@ -95,6 +95,7 @@ function version(
             fallos: [],
             guards: { ok: veredicto === "PASA" ? 4 : 2, total: 4 },
             gradeCalidad: veredicto === "PASA" ? "EXCELENTE" : "INACEPTABLE",
+            encadenado: { ok: veredicto === "PASA" ? 3 : 0, total: 3 },
             hallazgosDeTrigger: 0,
             triggerConEvidencia: 0,
             contradiccionesDeclaradas: [],

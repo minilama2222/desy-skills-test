@@ -78,12 +78,18 @@ export interface CasoScorecard {
   fallos: { id: string; severity: "guard" | "quality" }[];
   /**
    * Resumen de Checks de la **mejor** Ejecución que alcanzó el skill (la que
-   * decide el veredicto): guards OK/total y el Grade de calidad. Es lo que deja
-   * ver «guards verdes + puntuación de calidad» sin abrir la transcripción, y en
-   * un Caso INDETERMINADO queda en cero (no hubo Ejecución que juzgar).
+   * decide el veredicto): guards **de la página** OK/total y el Grade de calidad.
+   * El guard de Flujo no entra aquí: tiene su propio eje (`encadenado`, ADR-0022).
+   * En un Caso INDETERMINADO queda en cero (no hubo Ejecución que juzgar).
    */
   guards: { ok: number; total: number };
   gradeCalidad: Grade;
+  /**
+   * El **encadenado** (ADR-0022): de las Ejecuciones con artefacto, cuántas
+   * cerraron el Flujo canónico. Es un eje propio: el Grade mide la página, esto
+   * mide el proceso. `total` es 0 en un Caso sin guard de Flujo.
+   */
+  encadenado: { ok: number; total: number };
   /**
    * Hallazgos de **trigger** del Caso (ticket 07): Ejecuciones que entregaron un
    * Artefacto EXCELENTE **sin invocar el skill**. Se cuenta aparte del veredicto
@@ -243,8 +249,29 @@ function fallosDe(ejecuciones: ResultadoEjecucion[]): CasoScorecard["fallos"] {
   return [...vistos].map(([id, severity]) => ({ id, severity }));
 }
 
+/**
+ * El eje del encadenado (ADR-0022): de las entregas que cuentan para el Caso,
+ * cuántas pasaron su Check de Flujo. Se cuenta sobre **entregas**, no sobre el
+ * total de intentos: una Ejecución sin artefacto no es un fallo de cierre, es un
+ * fallo de entrega, y ya se cuenta en `sinArtefacto`.
+ */
+function encadenadoDe(entregas: ResultadoEjecucion[]): { ok: number; total: number } {
+  const conFlujo = entregas.filter((e) =>
+    e.detalle.some((d) => d.assert?.kind === "flujo_canonico"),
+  );
+  return {
+    ok: conFlujo.filter((e) =>
+      e.detalle.every((d) => d.assert?.kind !== "flujo_canonico" || d.passed),
+    ).length,
+    total: conFlujo.length,
+  };
+}
+
 function guardsDe(ejecucion: ResultadoEjecucion): { ok: number; total: number } {
-  const guards = ejecucion.detalle.filter((d) => d.severity === "guard");
+  // Sólo los guards de la página: el de Flujo se cuenta en `encadenadoDe` (ADR-0022).
+  const guards = ejecucion.detalle.filter(
+    (d) => d.severity === "guard" && d.assert?.kind !== "flujo_canonico",
+  );
   return { ok: guards.filter((d) => d.passed).length, total: guards.length };
 }
 
@@ -308,6 +335,7 @@ function agregarCaso(
     fallos: fallosDe(medibles),
     guards: mejor ? guardsDe(mejor) : { ok: 0, total: 0 },
     gradeCalidad: mejor?.grade ?? "INACEPTABLE",
+    encadenado: encadenadoDe(entregadas),
     hallazgosDeTrigger: triggers.length,
     triggerConEvidencia: triggers.filter((e) => e.evidencia !== undefined).length,
     contradiccionesDeclaradas: [...(contradicciones ?? [])].map(([id, c]) => ({ id, ...c })),
@@ -494,16 +522,21 @@ export function renderScorecard(reporte: Scorecard): string {
     // entre las dos es la tasa de entrega, y es lo que dice si el presupuesto
     // topó. Un Caso que topa con 6 intentos y 2 entregas se lee de un vistazo.
     lineas.push(
-      "| Caso | Veredicto | Guards | Grade | Intentos | Entregas | Con dato | " +
+      "| Caso | Veredicto | Guards | Grade | Encadenado | Intentos | Entregas | Con dato | " +
         "Correctas | No entregó | Entregó mal | Sin medir |",
     );
-    lineas.push("|---|---|---|---|---|---|---|---|---|---|---|");
+    lineas.push("|---|---|---|---|---|---|---|---|---|---|---|---|");
 
     for (const caso of skill.casos) {
       const guards =
         caso.guards.total === 0 ? "—" : `${caso.guards.ok}/${caso.guards.total}`;
+      const encadenado =
+        caso.encadenado.total === 0
+          ? "—"
+          : `${caso.encadenado.ok}/${caso.encadenado.total}`;
       lineas.push(
         `| ${caso.caso} | ${caso.veredicto} | ${guards} | ${caso.gradeCalidad} | ` +
+          `${encadenado} | ` +
           `${caso.intentos} | ${caso.entregas} | ${caso.conDato} | ` +
           `${caso.correctas} | ${caso.sinArtefacto} | ${caso.entregoMal} | ` +
           `${caso.sinMedir} |`,

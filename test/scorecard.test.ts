@@ -173,6 +173,35 @@ describe("agregarScorecard: separa «no entregó» de «entregó mal»", () => {
   });
 });
 
+describe("agregarScorecard: el encadenado va aparte del Grade (ADR-0022)", () => {
+  const checkFlujo = (passed: boolean) => ({
+    id: "encadenado-canonico",
+    severity: "guard" as const,
+    passed,
+    assert: { kind: "flujo_canonico" as const, pasos: ["preflight-check", "implement-*"] },
+  });
+
+  it("cuenta sobre las entregas con artefacto, no sobre los intentos", () => {
+    const reporte = agregarScorecard(
+      [
+        ejecucion({ detalle: [checkFlujo(true)] }),
+        ejecucion({ detalle: [checkFlujo(false)] }),
+        // Una que no entregó no es un cierre roto: no entra en el eje.
+        ejecucion({ entrega: "sin-artefacto", detalle: [checkFlujo(false)] }),
+      ],
+      pin,
+    );
+
+    expect(reporte.skills[0]!.casos[0]!.encadenado).toEqual({ ok: 1, total: 2 });
+  });
+
+  it("un Caso sin guard de Flujo deja el eje en cero", () => {
+    const reporte = agregarScorecard([ejecucion()], pin);
+
+    expect(reporte.skills[0]!.casos[0]!.encadenado).toEqual({ ok: 0, total: 0 });
+  });
+});
+
 describe("agregarScorecard: forma del reporte JSON (fuente de verdad)", () => {
   it("declara siempre el Pin testeado", () => {
     const reporte = agregarScorecard([ejecucion()], pin);

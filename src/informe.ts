@@ -546,6 +546,22 @@ export function renderInformeCaso(
     return lineas.join("\n");
   }
 
+  // El encadenado va aparte del Grade (ADR-0022): mide el proceso, no la página.
+  // Se cuenta sobre las que entregaron: una sin artefacto no es un cierre roto.
+  const flujos = ejecuciones
+    .filter((e) => e.entrega === "con-artefacto")
+    .flatMap((e) => e.detalle.filter(esDelFlujo));
+  if (flujos.length > 0) {
+    const ok = flujos.filter((d) => d.passed).length;
+    lineas.push(
+      "",
+      `**Encadenado:** ${ok}/${flujos.length} entregas cerraron el Flujo canónico.` +
+        (ok === flujos.length
+          ? ""
+          : " El Grade mide la página; esto mide el proceso (ADR-0022)."),
+    );
+  }
+
   const artefactos = [...new Set(ejecuciones.flatMap(artefactosEntregados))];
   lineas.push(
     "",

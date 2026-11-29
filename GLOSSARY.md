@@ -193,10 +193,21 @@ Un Check con `severity: guard`. Su fallo hace que el Grade del Caso sea INACEPTA
 Un Check con `severity: quality`. Puntúa (con `weight`) hacia el Grade.
 
 **Grade**:
-El veredicto de una **Ejecución**: INACEPTABLE / ACEPTABLE / BUENO / EXCELENTE. El
-de un **Caso** no es el de una Ejecución, sino su agregación (ver Veredicto de un
-Caso).
-_Avoid_: hablar del «Grade del Caso» cuando se quiere decir su veredicto.
+El veredicto de una **Ejecución** sobre la **página**: INACEPTABLE / ACEPTABLE /
+BUENO / EXCELENTE. Los guards de la página (a11y, tokens, fidelidad) capan a
+INACEPTABLE; el guard de Flujo **no** — el encadenado se reporta como eje propio
+(ver Encadenado, y ADR-0022). El de un **Caso** no es el de una Ejecución, sino su
+agregación (ver Veredicto de un Caso).
+_Avoid_: hablar del «Grade del Caso» cuando se quiere decir su veredicto; leer un
+Grade alto como «el trabajo se cerró».
+
+**Encadenado**:
+Eje propio del Scorecard (`encadenado: ok/total`): de las Ejecuciones con
+Artefacto, cuántas cerraron el Flujo canónico. Mide el **proceso**, no la página:
+un Grade EXCELENTE con el encadenado roto significa «entregó una página correcta
+sin cerrar el trabajo». Se cuenta sobre entregas: una Ejecución sin Artefacto no
+es un cierre roto, es una entrega fallida. Ver ADR-0022.
+_Avoid_: sumarlo a los guards de la página o usarlo para bajar el Grade del skill.
 
 **Veredicto de un Caso**:
 El resultado agregado de las N Ejecuciones de un Caso (ADR-0007 y ADR-0014):
