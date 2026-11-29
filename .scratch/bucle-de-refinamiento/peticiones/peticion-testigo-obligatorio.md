@@ -10,7 +10,7 @@
 `encadenado-canonico`, Ejecuciones 34 y 38 del árbol local (29/11/2026), tras el
 PR #42.
 
-**Estado:** propuesta
+**Estado:** aplicada en el PR de `skill/testigo-obligatorio`; **no cumple «verde en todas»** (11/12, ver §8).
 
 ---
 
@@ -101,3 +101,26 @@ dice cuándo cargarla, no qué comprobar antes de empezar.
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
 <Qué cambió, en qué rama/PR, y con qué comando lo validó.>
+
+## 8. Declaración de cierre (la rellena el agente que aplica)
+
+Medido el 29/11/2026 sobre `skill/testigo-obligatorio` (`d0271f0`), dos corridas
+del Caso `patron-pagina-paso-1-nombre-nif`:
+
+| Corrida | Entregas | `encadenado-canonico` | `fidelidad-gap` |
+|---|---|---|---|
+| 1 | 6 | **6/6** | 5/6 |
+| 2 | 6 | **5/6** | 5/6 |
+| **Total** | **12** | **11/12** | 10/12 |
+
+Antes del cambio, el mismo Caso daba **4/6**. Desaparece la inversión
+`validate → design-match`, que era el modo más claro. El único rojo es «leer la
+referencia al principio y no volver» (Ejecución 46).
+
+Regresiones: `implement-layout-patterns/fieldset-grid-acciones` `EXCELENTE` ×2 y
+`validate-accessibility/checklist-sin-servidor` `EXCELENTE` ×2.
+
+**No se declara PASA sostenido**: el criterio original pedía el encadenado verde
+en todas. Se mergea como **mejora medida** (4/6 → 11/12) y con el 11/12
+declarado, ahora que el encadenado es un eje propio y no capa el Grade
+(ADR-0022). El rojo que queda está medido y documentado en el issue 42.

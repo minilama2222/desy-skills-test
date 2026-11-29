@@ -8,8 +8,9 @@ de `desy-preflight-check`, «Cargar»/«Posición»/«Siguiente skill típica» 
 
 **Blocked by:** —
 
-**Status:** ready-for-human — las cuatro palancas de conducta están medidas; la
-mejor es la vía 2 (11/12) y no llega al «verde en todas». Falta decidir la vía 1.
+**Status:** done — la vía 1 está implementada (ADR-0022, `047502a`) y la vía 2
+(11/12) se mergea como mejora medida. Queda el issue 43 si se quiere atacar la
+causa.
 
 **Status depende de:** una decisión de diseño del harness o del Caso, en tres
 direcciones (la tercera apareció al leer `desy-design-match`):
@@ -29,7 +30,7 @@ direcciones (la tercera apareció al leer `desy-design-match`):
    anuncia como verificación posterior. **Es una petición con hipótesis**:
    [peticion-design-match-en-bucle](../peticiones/peticion-design-match-en-bucle.md).
 
-- [ ] Elegir 1, 2 o 3
+- [x] Elegir 1, 2 o 3 (se probó la 3 y la 2; se cierra con la 1)
 - [x] La 3 está escrita, medida y mergeada: `design-match` como bucle (PR #42,
       `cbfb630`) sube el encadenado de 1/4 a 4/6, pero no lo cierra.
 - [x] Decidido: vía 2. Petición
@@ -38,16 +39,19 @@ direcciones (la tercera apareció al leer `desy-design-match`):
 - [x] Vía 2 medida: **11/12** en dos corridas (regresiones limpias). No llega al
       «verde en todas».
 - [x] Probada la marca de medición: se leyó y **no se emitió** ni una vez.
+- [x] Vía 1 implementada: el Grade mide la página y el encadenado es un eje
+      propio (ADR-0022). Medido: 16 Ejecuciones guardadas cambian de Grade y se
+      re-graduán; `replay-grader` lo declara.
+- [x] Vía 2 a PR como mejora medida: 4/6 → 11/12.
 - [x] Skill de cierre medido y **descartado**
       ([peticion-skill-de-cierre](../peticiones/peticion-skill-de-cierre.md)):
       5/7, invocado 4/7; pide shell/captura que el SUT no tiene y, cuando se
       invocó, no devolvió al paso que tocaba.
-- [ ] **Decisión pendiente (vía 1):** aceptar el techo de 11/12 y escribir qué
-      mide entonces `encadenado-canonico`. Con las cuatro palancas medidas, la
-      prosa no llega al 100 %.
-- [ ] Si se quiere seguir: [issue 43](43-el-estado-fuera-del-modelo.md) — el
-      estado fuera del modelo (plan de página graduable). Es la única vía que
-      ataca la causa, y no es prosa.
+- [x] **Vía 1 decidida y escrita:** `encadenado-canonico` mide el proceso, no la
+      página; se reporta como eje `encadenado: ok/total`.
+- Si se quiere seguir: [issue 43](43-el-estado-fuera-del-modelo.md) — el estado
+  fuera del modelo (plan de página graduable). Es la única vía que ataca la
+  causa, y no es prosa. No es parte de este issue.
 
 ## Las cuatro palancas medidas (2026-11-29)
 
@@ -57,7 +61,7 @@ direcciones (la tercera apareció al leer `desy-design-match`):
 | `design-match` en bucle (PR #42) | 4/6 |
 | testigo obligatorio (vía 2) | **11/12** |
 | skill de cierre (paso 6) | 5/7 |
-- [ ] Si es 1, dejar escrito qué mide entonces el `encadenado-canonico`
+- [x] Si es 1, dejar escrito qué mide entonces el `encadenado-canonico` (ADR-0022)
 
 ## La evidencia
 
