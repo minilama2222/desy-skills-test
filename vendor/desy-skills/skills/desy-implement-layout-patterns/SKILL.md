@@ -128,14 +128,16 @@ El legend SIEMPRE va con `class="sr-only"`:
 </div>
 ```
 
-- **La retícula DESY es de 4 columnas en escritorio (`lg`) y 2 en móvil.** La rejilla madre se escribe siempre `grid grid-cols-2 lg:grid-cols-4 gap-lg`; no se elige un número de columnas distinto por página. Los hijos se reparten con `col-span-*` / `lg:col-span-*` sobre esas 4 columnas:
+- **La rejilla madre de la página es la retícula DESY: 4 columnas en escritorio (`lg`) y 2 en móvil.** Se escribe siempre `grid grid-cols-2 lg:grid-cols-4 gap-lg`; no se elige un número de columnas distinto por página. Los hijos se reparten con `col-span-*` / `lg:col-span-*` sobre esas 4 columnas:
   - 100%: `col-span-2 lg:col-span-4`.
   - 50 / 50: `col-span-1 lg:col-span-2` en cada hijo.
   - 75 / 25: `col-span-2 lg:col-span-3` + `col-span-2 lg:col-span-1`.
   - Cuatro cuartos: `col-span-1 lg:col-span-1` en cada hijo.
   - Mixto (1 corto + 2 largos): `col-span-2 lg:col-span-1` + `col-span-2 lg:col-span-1` + `col-span-2 lg:col-span-2`.
 
-  En móvil sólo hay dos combinaciones: una columna (`col-span-2`) o dos (`col-span-1`). No uses `grid-cols-1`, no omitas `grid-cols-2` y no cambies `lg:grid-cols-4` por `lg:grid-cols-5`, `lg:grid-cols-12` ni ninguna otra rejilla.
+  En móvil sólo hay dos combinaciones: una columna (`col-span-2`) o dos (`col-span-1`). No uses `grid-cols-1`, no omitas `grid-cols-2` y no cambies el número de columnas de la rejilla madre por otro.
+
+  **Esto vale para la rejilla madre, no para las rejillas anidadas.** Una fila de campos cortos dentro de un grupo puede llevar su propia rejilla, y seguirá el patrón del catálogo para ese caso (p. ej. `grid lg:grid-cols-5 gap-x-base` para `input(1) + select(col-span-2) + select(col-span-2)`, como en el formulario de dirección postal). Lo que no cambia es la rejilla que estructura la página.
 
 - **El gap de la retícula es `gap-lg`** (1.75rem, 28 px). En una rejilla anidada de campos cortos puede ser `gap-x-base` (1rem, 16 px) si la referencia separa eso; nunca `gap-x-4` ni un valor arbitrario. `gap-base` no es el gap de la retícula madre.
 - **No inventes una rejilla para la intro.** Si la referencia pone la intro y los campos en la misma rejilla, la intro es un hijo con `col-span-*`; una rejilla extra delante se convierte en la primera de la página y rompe la fidelidad.

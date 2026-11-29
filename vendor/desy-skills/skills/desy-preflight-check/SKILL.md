@@ -26,13 +26,13 @@ Paso **0** y **orquestador** de la cadena. Esta skill no termina al detectar el 
 | 1 | `desy-component-recognizer` | Si hay imagen de referencia | Decide componente, variante, tamaño y fieldsets antes de escribir código |
 | 2 | `desy-choose-page-template` | Siempre | La plantilla trae header, footer y el espacio superior del contenido |
 | 3 | `desy-implement-pattern`, `desy-implement-layout-patterns`, `desy-implement-component` | Según la tabla del recognizer: patrón, estructura (fieldset, grid, acciones) o componente suelto | Las reglas de fieldset, acciones de página, tamaños y anchos están ahí |
-| 4 | `desy-design-match` | Siempre que haya imagen, antes de dar la página por terminada | Mide tipografía, anchos y márgenes contra la referencia y los lleva al token |
+| 4 | `desy-design-match` | Si hay imagen, **en bucle**: la primera vuelta puede ser antes de implementar (leer las medidas del mockup) y las demás tras cada tanda de cambios; **la última, antes de dar la página por terminada** | Mide tipografía, anchos y márgenes contra la referencia y los lleva al token |
 | 5 | `desy-validate-accessibility` | Siempre, al final | Checklist sin servidor: fieldsets, un solo h1, labels, skip-link |
 | — | `desy-styles-reference` | Cada vez que vayas a escribir una clase de utilidad que no sale de una macro (`mb-`, `gap-`, `w-`, `max-w-`, `grid-cols-`, `text-`) | Evita Tailwind por defecto y valores arbitrarios en px |
 
 Si `PROYECTO_NO_EXISTE`, antes va `desy-scaffold-project` (Paso 2). `desy-choose-library` solo si la librería no está decidida. Si el destino es `desy-angular`, `desy-angular-translator` va después del paso 5.
 
-**Regla:** la página **no está terminada** hasta haber invocado `desy-design-match` y `desy-validate-accessibility` y haber pasado el checklist de salida (Paso 5). Un build en verde no es «terminado».
+**Regla:** la página **no está terminada** hasta haber invocado `desy-design-match` **sobre la página ya implementada** (su última vuelta) y `desy-validate-accessibility`, y haber pasado el checklist de salida (Paso 5). Un build en verde no es «terminado». Una invocación que solo leyó la referencia **no** cumple el paso 4: hay que volver a invocarlo sobre el HTML que se entrega.
 
 ## Cómo aplicar
 
@@ -79,7 +79,7 @@ Con el proyecto identificado, invoca con la herramienta `Skill` las skills de la
 1. Si hay imagen (screenshot, mockup, `referencia.png`): `desy-component-recognizer` **antes** de escribir código. Su tabla de salida (componente, variante, tamaño, fieldset) es la lista de trabajo.
 2. `desy-choose-page-template`.
 3. Las skills de implementación que pida la tabla del recognizer.
-4. `desy-design-match` y `desy-validate-accessibility` al final, aunque la página «se vea bien».
+4. `desy-design-match` (**la última vuelta, sobre la página ya implementada**) y `desy-validate-accessibility` al final, aunque la página «se vea bien».
 
 Si NO hay imagen, empieza en el punto 2.
 

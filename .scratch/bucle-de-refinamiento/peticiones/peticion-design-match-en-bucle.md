@@ -6,7 +6,7 @@
 `encadenado-canonico`, Ejecuciones 3, 15 y 19 (y la 8 del árbol anterior) del
 árbol local.
 
-**Estado:** aplicada en el PR #42 (abierto); **no PASA sostenido** (enc 4/6, ver §8).
+**Estado:** mergeada (PR #42, commit `cbfb630`) y pin bumpeado; **no PASA sostenido** (enc 4/6, ver §8).
 
 ---
 
@@ -143,4 +143,5 @@ Nadie invocó `design-match` dos veces en la tanda: la mejora es de **colocació
 siempre —leer y no volver (34) y la inversión `validate → design-match` (38)—.
 
 **No se declara PASA sostenido**: el criterio era el encadenado verde en todas las
-entregas. El PR #42 se abre con el 4/6 declarado; el issue 42 sigue abierto.
+entregas. El PR #42 se mergeó (`cbfb630`) con el 4/6 declarado y el pin se bumpeó
+a ese commit el 2026-11-29; el issue 42 sigue abierto.

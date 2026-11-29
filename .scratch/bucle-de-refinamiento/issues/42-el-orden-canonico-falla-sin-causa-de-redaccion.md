@@ -8,8 +8,8 @@ de `desy-preflight-check`, «Cargar»/«Posición»/«Siguiente skill típica» 
 
 **Blocked by:** —
 
-**Status:** en medida — la variante 3 se midió (PR #42): enc 4/6, sin PASA
-sostenido.
+**Status:** ready-for-human — la variante 3 se midió y se mergeó (PR #42,
+`cbfb630`): enc 4/6, sin PASA sostenido. Falta elegir entre la 1 y la 2.
 
 **Status depende de:** una decisión de diseño del harness o del Caso, en tres
 direcciones (la tercera apareció al leer `desy-design-match`):
@@ -30,9 +30,10 @@ direcciones (la tercera apareció al leer `desy-design-match`):
    [peticion-design-match-en-bucle](../peticiones/peticion-design-match-en-bucle.md).
 
 - [ ] Elegir 1, 2 o 3
-- [x] La 3 está escrita y medida: `design-match` como bucle (PR #42) sube el
-      encadenado de 1/4 a 4/6, pero no lo cierra. Queda decidir si 4/6 basta o
-      se pasa a la 2 (hacerlo ineludible) o a la 1 (aceptar el límite).
+- [x] La 3 está escrita, medida y mergeada: `design-match` como bucle (PR #42,
+      `cbfb630`) sube el encadenado de 1/4 a 4/6, pero no lo cierra.
+- [ ] Decidir entre la 1 (aceptar el límite y decir qué mide el guard) y la 2
+      (hacer el flujo ineludible). Con 4/6, la 3 no basta sola.
 - [ ] Si es 1, dejar escrito qué mide entonces el `encadenado-canonico`
 
 ## La evidencia
