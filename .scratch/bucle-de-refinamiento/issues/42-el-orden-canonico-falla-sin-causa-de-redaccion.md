@@ -42,7 +42,7 @@ direcciones (la tercera apareció al leer `desy-design-match`):
 - [x] Vía 1 implementada: el Grade mide la página y el encadenado es un eje
       propio (ADR-0022). Medido: 16 Ejecuciones guardadas cambian de Grade y se
       re-graduán; `replay-grader` lo declara.
-- [x] Vía 2 a PR como mejora medida: 4/6 → 11/12.
+- [x] Vía 2 mergeada como mejora medida (PR #43, `77a8c7d`): 4/6 → 11/12. El pin se bumpeó a ese commit.
 - [x] Skill de cierre medido y **descartado**
       ([peticion-skill-de-cierre](../peticiones/peticion-skill-de-cierre.md)):
       5/7, invocado 4/7; pide shell/captura que el SUT no tiene y, cuando se

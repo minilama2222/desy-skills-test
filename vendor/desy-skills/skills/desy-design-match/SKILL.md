@@ -55,8 +55,23 @@ tiene que ser sobre el HTML que se entrega.
 - ❌ **Sobreescribir 4-5 márgenes de una pasada** sin verificar cada uno por separado.
 - ❌ **Capturar solo tu implementación** sin la referencia al lado: sin gold, no hay forma de saber si hay discrepancia.
 
-## Siguiente skill típica
-→ **`desy-validate-accessibility`** (auditoría WCAG 2.2 AA sobre la versión afinada). Si dudas del token: `desy-styles-reference`. Si el afinado reveló plantilla incorrecta: `desy-choose-page-template` retroactivo. Si hay que re-implementar: `desy-implement-component` + `desy-implement-layout-patterns`. Si target es Angular: `desy-angular-translator`.
+## Siguiente paso obligatorio
+
+Cada vuelta que **cambia** la página termina en `desy-validate-accessibility`, sobre
+el HTML final: la validación de a11y vale sobre una versión concreta, y tú acabas
+de moverla. Si ya habías validado antes de esta vuelta, **esa validación ha
+caducado**; vuelve a pasar el checklist.
+
+- → **`desy-validate-accessibility`** — obligatorio si esta vuelta aplicó fixes.
+  Si no cambiaste nada (solo mediste y la tabla salió limpia), no hay nada que
+  revalidar.
+- Si dudas del token: `desy-styles-reference`.
+- Si el afinado reveló plantilla incorrecta: `desy-choose-page-template` retroactivo.
+- Si hay que re-implementar: `desy-implement-component` + `desy-implement-layout-patterns`, y vuelve a medir.
+- Si target es Angular: `desy-angular-translator`, y re-valida después.
+
+**No entregues después de una vuelta que cambió la página sin revalidar.** Es la
+diferencia entre «medí» y «la página que entrego está medida y validada».
 
 ## Regla de oro: la imagen de referencia manda
 
@@ -211,6 +226,11 @@ Para cada discrepancia aprobada:
 ### Paso 6 — Confirmación explícita
 
 La página solo está "terminada" cuando el usuario lo confirma. La 1ª pasada es "esqueleto listo", no "página lista". No te auto-declares terminado.
+
+**En una sesión autónoma** no hay usuario que confirme, así que el cierre es el
+encadenado: la tabla sin bloqueantes y `desy-validate-accessibility` pasado sobre
+el HTML final. Si esta vuelta cambió la página y no has revalidado, **no has
+terminado**, aunque el build esté en verde.
 
 ## Tipos de referencia
 

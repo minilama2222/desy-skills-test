@@ -39,8 +39,22 @@ Paso **3** de la secuencia de `desy-preflight-check` — en paralelo con `desy-i
 - ❌ **HTML estático en vez de Nunjucks + macros**: el output de desy-html debe ser `.njk` que se compila con Vite.
 - ❌ **Saltarse atributos ARIA** "porque el ejemplo ya los trae" — los ejemplos oficiales los incluyen.
 
-## Siguiente skill típica
-→ **`desy-design-match`** (afinar contra gold). Si va dentro de patrón grande: `desy-implement-pattern`. Si necesitas estructura: `desy-implement-layout-patterns`. Si dudas del token: `desy-styles-reference`. Tras afinar: `desy-validate-accessibility`. Si target es Angular: `desy-angular-translator`.
+## Siguiente paso obligatorio
+
+Escribir el código no termina la página. Antes de darla por entregada:
+
+1. **`desy-design-match`** — si hay referencia visual, la última vuelta sobre la
+   página ya implementada. Sin ella no sabes si lo que has escrito se parece a lo
+   que te pidieron.
+2. **`desy-validate-accessibility`** — el checklist sobre el HTML final.
+
+Las dos son invocaciones, no recordatorios: leer el nombre no las ejecuta. Una
+entrega con el build en verde pero sin estas dos no está terminada; decirlo es
+parte del trabajo.
+
+Otros caminos: si va dentro de un patrón grande, `desy-implement-pattern`; si necesitas estructura, `desy-implement-layout-patterns`; si dudas del token, `desy-styles-reference`.
+
+Si target es Angular: `desy-angular-translator`.
 
 ## Inputs que necesitas pedir
 

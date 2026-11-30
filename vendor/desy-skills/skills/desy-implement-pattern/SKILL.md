@@ -30,8 +30,22 @@ Paso **3** de la secuencia de `desy-preflight-check` — después de elegir plan
 - ❌ **Inventar utility classes** (`w-[150px]`, `bg-custom-blue`): usar solo tokens DESY/Tailwind.
 - ❌ **Cambiar el patrón por completo** en vez de tunear uno cercano (ej. "Avanzar y retroceder" como base para wizards).
 
-## Siguiente skill típica
-→ **`desy-design-match`** (afinar contra gold). Si el patrón usa componentes sueltos: `desy-implement-component`. Si necesita estructura: `desy-implement-layout-patterns`. Si dudas de tokens: `desy-styles-reference`. Tras afinar: `desy-validate-accessibility`. Si target es Angular: `desy-angular-translator`.
+## Siguiente paso obligatorio
+
+Escribir el código no termina la página. Antes de darla por entregada:
+
+1. **`desy-design-match`** — si hay referencia visual, la última vuelta sobre la
+   página ya implementada. Sin ella no sabes si lo que has escrito se parece a lo
+   que te pidieron.
+2. **`desy-validate-accessibility`** — el checklist sobre el HTML final.
+
+Las dos son invocaciones, no recordatorios: leer el nombre no las ejecuta. Una
+entrega con el build en verde pero sin estas dos no está terminada; decirlo es
+parte del trabajo.
+
+Otros caminos: si el patrón usa componentes sueltos, `desy-implement-component`; si necesita estructura, `desy-implement-layout-patterns`; si dudas de tokens, `desy-styles-reference`.
+
+Si target es Angular: `desy-angular-translator`.
 
 ## Workflow
 

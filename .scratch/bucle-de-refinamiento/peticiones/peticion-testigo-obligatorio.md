@@ -10,7 +10,7 @@
 `encadenado-canonico`, Ejecuciones 34 y 38 del árbol local (29/11/2026), tras el
 PR #42.
 
-**Estado:** aplicada en el PR de `skill/testigo-obligatorio`; **no cumple «verde en todas»** (11/12, ver §8).
+**Estado:** mergeada (PR #43, commit `77a8c7d`) y pin bumpeado; **no cumple «verde en todas»** (11/12, ver §8).
 
 ---
 
@@ -121,6 +121,7 @@ Regresiones: `implement-layout-patterns/fieldset-grid-acciones` `EXCELENTE` ×2 
 `validate-accessibility/checklist-sin-servidor` `EXCELENTE` ×2.
 
 **No se declara PASA sostenido**: el criterio original pedía el encadenado verde
-en todas. Se mergea como **mejora medida** (4/6 → 11/12) y con el 11/12
+en todas. Se mergeó como **mejora medida** (PR #43, `77a8c7d`) y con el 11/12
 declarado, ahora que el encadenado es un eje propio y no capa el Grade
-(ADR-0022). El rojo que queda está medido y documentado en el issue 42.
+(ADR-0022). El pin se bumpeó a ese commit el 2026-11-30. El rojo que queda está
+medido y documentado en el issue 42.

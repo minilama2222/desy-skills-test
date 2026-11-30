@@ -31,8 +31,22 @@ Paso **3** de la secuencia de `desy-preflight-check` — en paralelo con `desy-i
 - ❌ **Cards con `<div>` en lugar de `<ul>/<li>`**: la semántica de lista es importante.
 - ❌ **`flex-column-reverse` (con guion)**: bug del repo oficial. La clase correcta es `flex-col-reverse`.
 
-## Siguiente skill típica
-→ **`desy-design-match`** (afinar visualmente). Si la estructura usa componentes sueltos: `desy-implement-component`. Si dudas de token de spacing: `desy-styles-reference`. Tras afinar: `desy-validate-accessibility`. Si target es Angular: `desy-angular-translator`.
+## Siguiente paso obligatorio
+
+Escribir el código no termina la página. Antes de darla por entregada:
+
+1. **`desy-design-match`** — si hay referencia visual, la última vuelta sobre la
+   página ya implementada. Sin ella no sabes si lo que has escrito se parece a lo
+   que te pidieron.
+2. **`desy-validate-accessibility`** — el checklist sobre el HTML final.
+
+Las dos son invocaciones, no recordatorios: leer el nombre no las ejecuta. Una
+entrega con el build en verde pero sin estas dos no está terminada; decirlo es
+parte del trabajo.
+
+Otros caminos: si la estructura usa componentes sueltos, `desy-implement-component`; si dudas de un token de spacing, `desy-styles-reference`.
+
+Si target es Angular: `desy-angular-translator`.
 
 ## Paso 0: ¿tienes referencia visual? Bucle "compara → busca ejemplo → aplica tuneando"
 

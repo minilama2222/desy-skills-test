@@ -13,11 +13,33 @@ Valida la accesibilidad WCAG 2.2 AA de componentes o páginas implementadas con 
 
 ## Cuándo usarla
 - **Triggers:** *"valida accesibilidad"*, *"comprueba WCAG"*, *"pasa el axe"*, *"audita accesibilidad"*, *"¿es accesible?"*, *"cumple WCAG 2.2 AA?"*, *"preparamos release, hay que pasar revisión oficial"*.
-- **Cargar:** tras `desy-design-match`, antes del merge/release.
+- **Cargar:** tras la **última vuelta** de `desy-design-match` (la que deja la página como se entrega), antes del merge/release. Si la página cambió después, no es tu turno: vuelve a `desy-design-match`.
 - **NO usar para:** implementar componente (→ `desy-implement-component` primero, validar después), consultar token (→ `desy-styles-reference`), diferencia visual no a11y (→ `desy-design-match`), auditar contraste aislado (→ WebAIM/Colour Contrast Analyser directo).
 
 ## Posición en el workflow DESY
 Paso **5** de la secuencia de `desy-preflight-check` — después de `desy-implement-*` + `desy-design-match`, antes de dar la página por terminada y antes del merge.
+
+## Antes de empezar: ¿esta es la página que se entrega?
+
+Este checklist se pasa sobre **un HTML concreto**. Si después de la última
+medición (`desy-design-match`) has cambiado el HTML —aunque sea un margen—, lo
+que validas ya no es lo que entregas. Contesta antes de tocar nada:
+
+1. ¿Cuál fue tu última acción sobre la página: medirla con `desy-design-match` o
+   editarla?
+2. Si la última fue editarla (tú o `desy-design-match` después de tu validación),
+   **para**: vuelve a `desy-design-match`, aplica el fix, y empieza el checklist
+   sobre el HTML final.
+3. Si la página salió de una imagen y **no** pasó `desy-design-match` después de
+   implementarse, **para**: no hay nada que validar todavía, la página no se ha
+   comparado con su referencia.
+
+Y si el checklist te obliga a tocar el HTML (`legend` que falta, `label` sin
+`for`), la validación anterior deja de valer: **repite el checklist desde el
+principio** sobre el HTML corregido.
+
+> Un cambio posterior al checklist invalida el checklist. No hay excepción para
+> «es un cambio pequeño».
 
 ## Errores típicos que evita
 - ❌ **Mergear UI sin pasar axe-core**: el primer escaneo encuentra 5-15 issues triviales (labels sin `for`, contraste < 4.5:1, headings sin jerarquía).
@@ -26,11 +48,15 @@ Paso **5** de la secuencia de `desy-preflight-check` — después de `desy-imple
 - ❌ **No probar teclado en modales**: foco que escapa al hacer Tab, Esc que no cierra, foco que no vuelve al botón origen — pasa el scan pero rompe la experiencia.
 - ❌ **Auditar solo en desktop**: test responsive (375px, tablet) revela target size táctil, scroll horizontal, menús hamburguesa inaccesibles.
 
-## Siguiente skill típica
+## Siguiente paso
+
 → Si validación OK: mergear / release / revisión oficial.
-→ Si issues: **`desy-implement-component`** (fix específico) o **`desy-styles-reference`** (si el issue es de tokens de contraste).
-→ Si la página no es accesible por problema visual WCAG: `desy-implement-layout-patterns` o `desy-design-match`.
+→ Si issues: **`desy-implement-component`** (fix específico) o **`desy-styles-reference`** (si el issue es de tokens de contraste). **Después de arreglar, repite el checklist**: el arreglo cambió el HTML.
+→ Si la página no es accesible por problema visual WCAG: `desy-implement-layout-patterns` o `desy-design-match`, y vuelve aquí.
 → Si target es desy-angular: re-validar tras traducir.
+
+**No entregues con el checklist a medias.** Una página con issues conocidos no está
+«validada con reservas»: está sin validar.
 
 ## Related
 
