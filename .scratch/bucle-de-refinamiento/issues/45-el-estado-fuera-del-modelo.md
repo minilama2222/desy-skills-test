@@ -14,8 +14,7 @@ verificarlo.
 **Status:** ready-for-human
 
 **Status depende de:** las medidas de la v1, v2 y v3 están hechas; el plan se
-queda como eje diagnóstico y el bloqueo real es el trigger (issue 43). Queda el
-PR de `skill/plan-de-pagina` y el `bump-pin`.
+queda como eje diagnóstico. PR #45 abierto; queda el merge y el `bump-pin`.
 
 **Ciclo:** [plan-de-pagina](../ciclos/plan-de-pagina.md)
 
@@ -128,7 +127,8 @@ no gate. v2 medida: **2/3** y **2/2** correctas; plan **1/3** y **1/2**. El plan
 se escribe en `## Pasos` + `## Testigos`; la v3 alinea plantilla y parser con ese
 formato y deja la línea final de `design-match` en `tabla: N filas, 0
 bloqueantes`. La v3 se midió: plan **1/1** y **0/1**; el trigger cae a **1/6** en
-las dos corridas, que es el issue 43.
+las dos corridas, que es el issue 43. PR #45 abierto; queda el merge y el
+`bump-pin`.
 
 ## Lo que no debe hacer
 

@@ -8,7 +8,7 @@
 `encadenado-canonico`; evidencia del issue 42 (11/12 con el testigo obligatorio,
 y la marca `MEDICIÓN:` que no se emitió ni una vez).
 
-**Estado:** aplicada (rama local `skill/plan-de-pagina`; PR pendiente)
+**Estado:** aplicada (PR #45 abierto; pendiente merge y `bump-pin`).
 
 ---
 
@@ -138,6 +138,7 @@ solo leía la forma de una línea.
 fusionando el testigo con su paso; `design-match` deja la línea final
 `tabla: N filas, 0 bloqueantes` y la historia en `## Notas`. Commit `8c569db`.
 La v3 se midió: plan **1/1** y **0/1**; el trigger cae a **1/6** en las dos
-corridas (issue 43). El plan se queda como eje diagnóstico.
+corridas (issue 43). El plan se queda como eje diagnóstico. PR #45 abierto;
+queda el merge y el `bump-pin`.
 
 Pendiente: PR de la rama y `bump-pin`.
