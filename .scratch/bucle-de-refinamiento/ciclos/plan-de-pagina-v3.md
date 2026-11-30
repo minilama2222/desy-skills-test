@@ -1,7 +1,7 @@
 # Ciclo: plan-de-pagina-v3
 
-**Estado:** midiendo
-**Fase:** 4
+**Estado:** cerrado
+**Fase:** 5
 **Base:** 702dae42352e2eb5eaf1b49200662ee07f6906bcbafe1f754ff00c65b6cf8d83 (la versión de la v2)
 **Skills en foco:** `preflight-check` (la petición); `implement-pattern` (el skill del Caso que se mide)
 **Casos:** `implement-pattern/pagina/patron-pagina-paso-1-nombre-nif`
@@ -16,7 +16,7 @@
 `skill/plan-de-pagina`, commit `8c569db`. El parser de `desy-skills-test` lee
 `## Testigos` y lo fusiona con `## Pasos`.
 
-## Medida (fase 4, pendiente)
+## Medida (fase 4, hecha)
 
 ```bash
 npm run suite -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif \
@@ -35,12 +35,28 @@ npm run suite -- --skill implement-pattern --case patron-pagina-paso-1-nombre-ni
 
 | Fecha | Versión | Caso | Entregas | Veredicto | Encadenado | Plan |
 |---|---|---|---|---|---|---|
-| 2026-11-30 | `8c569db`, árbol `0b9bea35…` | `patron-pagina-paso-1-nombre-nif` | 6 intentos, 1 entrega | PASA (1/1) | 1/1 | 1/1; 5/6 planes completos en total |
+| 2026-11-30 | `8c569db`, árbol `0b9bea35…` | `patron-pagina-paso-1-nombre-nif` | 6 intentos, 1 entrega | PASA (1/1) | 1/1 | 1/1; 4/6 planes completos en total (5/6 aceptables) |
+| 2026-11-30 | `8c569db`, árbol `0b9bea35…` | `patron-pagina-paso-1-nombre-nif` | 6 intentos, 1 entrega | PASA (1/1) | 1/1 | 0/1; 2/6 planes completos en total (3/6 aceptables) |
 
 **Lectura de la primera corrida (2026-11-30).** El parser lee `## Testigos`: la
 única entrega tiene el plan **5/5** y el encadenado 1/1. El plan está escrito en
-las 6 Ejecuciones; 5/6 completos (la 4 con una desviación aceptable, la 6 con
+las 6 Ejecuciones; 4/6 completos (la 4 con una desviación aceptable, la 6 con
 3/5). El problema de esta corrida es el **trigger**: 5 de 6 artefactos no
 invocaron `implement-pattern` (3 EXCELENTE). Es el issue 43, no el plan: el paso
 `implement-*` no fuerza el skill bajo test, y el `encadenado` usa el mismo
-comodín. La segunda corrida separa ese ruido del eje `plan`.
+comodín.
+
+## Cierre (2026-11-30)
+
+La v3 confirma que el parser y la plantilla se entienden: el plan se escribe en
+`## Pasos` + `## Testigos` y se lee. Las dos corridas dejan **1 entrega cada
+una**; el plan de esa entrega es **1/1** y **0/1**; el encadenado 1/1 y 1/1; la
+página, EXCELENTE en las dos.
+
+El bloqueo real es el **trigger**: 5 de 6 artefactos por corrida no invocan
+`implement-pattern` (3 EXCELENTE en cada una). El plan no lo arregla: su paso
+`implement-*` acepta cualquier skill de implementación y el `encadenado` usa el
+mismo comodín. Es el issue 43, que se trabaja aparte.
+
+El plan se queda como eje **diagnóstico**, no gate: se escribe, se lee y
+atribuye; no mejora el orden ni el disparo. La v3 cierra el ciclo del plan.

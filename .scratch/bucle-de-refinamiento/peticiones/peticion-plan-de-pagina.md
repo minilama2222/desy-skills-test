@@ -137,6 +137,7 @@ solo leía la forma de una línea.
 **v3 (2026-11-30).** La plantilla refleja las dos secciones y el parser las lee,
 fusionando el testigo con su paso; `design-match` deja la línea final
 `tabla: N filas, 0 bloqueantes` y la historia en `## Notas`. Commit `8c569db`.
-La medida de la v3 está pendiente.
+La v3 se midió: plan **1/1** y **0/1**; el trigger cae a **1/6** en las dos
+corridas (issue 43). El plan se queda como eje diagnóstico.
 
 Pendiente: PR de la rama y `bump-pin`.

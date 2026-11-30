@@ -13,10 +13,9 @@ verificarlo.
 
 **Status:** ready-for-human
 
-**Status depende de:** las medidas de la v1 y la v2 están hechas; la v3
-(plantilla + parser con `## Testigos`) está pendiente de medir. Queda el PR de
-`skill/plan-de-pagina` y el `bump-pin`; el plan se queda como eje diagnóstico, no
-gate.
+**Status depende de:** las medidas de la v1, v2 y v3 están hechas; el plan se
+queda como eje diagnóstico y el bloqueo real es el trigger (issue 43). Queda el
+PR de `skill/plan-de-pagina` y el `bump-pin`.
 
 **Ciclo:** [plan-de-pagina](../ciclos/plan-de-pagina.md)
 
@@ -128,7 +127,8 @@ fallos: la Ejecución 3 de la corrida 1 no cerró `design-match`/`validate` y fa
 no gate. v2 medida: **2/3** y **2/2** correctas; plan **1/3** y **1/2**. El plan
 se escribe en `## Pasos` + `## Testigos`; la v3 alinea plantilla y parser con ese
 formato y deja la línea final de `design-match` en `tabla: N filas, 0
-bloqueantes`. La medida de la v3 está pendiente.
+bloqueantes`. La v3 se midió: plan **1/1** y **0/1**; el trigger cae a **1/6** en
+las dos corridas, que es el issue 43.
 
 ## Lo que no debe hacer
 
