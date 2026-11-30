@@ -8,7 +8,7 @@
 `encadenado-canonico`; evidencia del issue 42 (11/12 con el testigo obligatorio,
 y la marca `MEDICIÓN:` que no se emitió ni una vez).
 
-**Estado:** propuesta
+**Estado:** aplicada (rama local `skill/plan-de-pagina`; PR pendiente)
 
 ---
 
@@ -99,4 +99,19 @@ orden, y no lo recuerda.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<Qué cambió, en qué rama/PR, y con qué comando lo validó.>
+Aplicado en `desy-skills`, rama `skill/plan-de-pagina`, commit `6bbd219`, desde
+el pin `77a8c7d`. La sección «Plan de página» está en
+`skills/desy-preflight-check/SKILL.md` y el Paso 4 relee el plan antes de cada
+invocación.
+
+Medido en `desy-skills-test` con `--skills-local` sobre esa rama: dos corridas de
+6 intentos (árbol `518ab46f…`). El Caso sigue PASA (1/3 correctas en cada
+corrida). El plan se escribió en **12/12** Ejecuciones; completo en **5/6** y
+**4/6** (2/3 y 1/3 de las entregas que cuentan). El encadenado quedó **3/3** y
+**2/3**, sin mejora frente al 11/12: el plan se queda como eje **diagnóstico**,
+no como gate.
+
+Punto débil para v2: la evidencia de `design-match` a veces es un resumen y no
+`tabla: N filas, M bloqueantes`.
+
+Pendiente: PR de la rama y `bump-pin`.

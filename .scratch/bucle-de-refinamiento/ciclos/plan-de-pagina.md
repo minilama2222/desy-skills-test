@@ -1,7 +1,7 @@
 # Ciclo: plan-de-pagina
 
-**Estado:** midiendo
-**Fase:** 4 (medida hecha; falta el gate de cierre)
+**Estado:** cerrado
+**Fase:** 5
 **Base:** a6570b7021fd52cb868950845808b8f7bb3cfe9154633019d2ea0fadf18f373b (pin `77a8c7d`, el del 11/12 del issue 42)
 **Skills en foco:** `preflight-check` (la petición); `implement-pattern` (el skill del Caso que se mide)
 **Casos:** `implement-pattern/pagina/patron-pagina-paso-1-nombre-nif`
@@ -68,7 +68,21 @@ no prueba la verdad de la evidencia; el guard de la página sí.
   2 declara `0 bloqueantes` y la página falla `fidelidad-gap`; la Ejecución 5 de
   la corrida 2 tiene plan 5/5 y la página falla `labels-visibles`, `tokens` y
   `checkbox-rgpd`. El contraste plan vs. guards es el diagnóstico.
-- **Decisión pendiente (gate):** el plan se queda como eje **diagnóstico** (no
-  gate), que es lo que decidió el issue 45; el `encadenado` sigue siendo el
-  cierre. La evidencia de `design-match` es la candidata a v2 (línea exacta o
-  desviación declarada), no un motivo para archivar.
+- **Decisión (cerrada):** el plan se queda como eje **diagnóstico** (no gate),
+  que es lo que decidió el issue 45; el `encadenado` sigue siendo el cierre. La
+  evidencia de `design-match` es la candidata a v2 (línea exacta o desviación
+  declarada), no un motivo para archivar.
+
+## Cierre (2026-11-30)
+
+El plan se queda como **eje diagnóstico**, no gate: el `encadenado` sigue siendo
+el cierre del Caso (ADR-0022 y ADR-0023). La medida no demuestra que el plan
+mejore el orden —3/3 y 2/3 frente al 11/12—, pero sí que el estado se escribe
+(12/12) y que los fallos se pueden atribuir cruzando plan y guards de página.
+
+La evidencia de `design-match` es la candidata a v2: cuando el SUT escribe un
+resumen en vez de `tabla: N filas, M bloqueantes`, el paso no cierra. No se
+archiva: el criterio de muerte era «no atribuye», y sí atribuye.
+
+Pendiente humano: PR de `skill/plan-de-pagina` en `desy-skills` y `bump-pin`.
+El issue 45 sigue `ready-for-human` hasta que el cambio entre en el Pin.

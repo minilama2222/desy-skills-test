@@ -13,9 +13,9 @@ verificarlo.
 
 **Status:** ready-for-human
 
-**Status depende de:** el andamiaje ya está (ADR-0023, `src/plan.ts`, captura y
-eje); aplicar la petición en `desy-skills` y medir 2×6 es humano. El ticket no se
-cierra hasta que la medida exista.
+**Status depende de:** la medida está hecha (dos corridas, 12/12 planes
+escritos; 5/6 y 4/6 completos). Queda el PR de `skill/plan-de-pagina` y el
+`bump-pin`; el plan se queda como eje diagnóstico, no gate.
 
 **Ciclo:** [plan-de-pagina](../ciclos/plan-de-pagina.md)
 
@@ -107,7 +107,23 @@ Reglas:
 - [x] `src/plan.ts`: parser y evaluador puros, con tests de borde.
 - [x] Captura de `.desy/*.plan.md` en el runner, como campo aparte de la Evidencia.
 - [x] Eje `plan` en el Scorecard y en el informe por Caso.
-- [ ] Medir 2×6 sobre `implement-pattern/pagina/patron-pagina-paso-1-nombre-nif` y decidir.
+- [x] Medir 2×6 sobre `implement-pattern/pagina/patron-pagina-paso-1-nombre-nif` y decidir.
+
+## Cierre de la medida (2026-11-30)
+
+Dos corridas de 6 intentos con la rama `skill/plan-de-pagina` (`6bbd219`):
+
+| Corrida | Entregas | Correctas | Encadenado | Plan escrito | Plan completo |
+|---|---|---|---|---|---|
+| 1 | 3 | 1 | 3/3 | 6/6 | 5/6 (2/3 entregas) |
+| 2 | 3 | 1 | 2/3 | 6/6 | 4/6 (1/3 entregas) |
+
+El plan **no mejora** el encadenado (11/12 de baseline), pero **sí atribuye** los
+fallos: la Ejecución 3 de la corrida 1 no cerró `design-match`/`validate` y falla
+`fidelidad-gap`; la Ejecución 5 de la corrida 2 tiene plan 5/5 y la página falla
+`labels-visibles`, `tokens` y `checkbox-rgpd`. Se queda como eje **diagnóstico**,
+no gate. v2 candidata: apretar la evidencia de `design-match` (`tabla: N filas,
+M bloqueantes`) o aceptar una desviación declarada.
 
 ## Lo que no debe hacer
 
