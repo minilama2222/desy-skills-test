@@ -70,8 +70,8 @@ no prueba la verdad de la evidencia; el guard de la página sí.
   `checkbox-rgpd`. El contraste plan vs. guards es el diagnóstico.
 - **Decisión (cerrada):** el plan se queda como eje **diagnóstico** (no gate),
   que es lo que decidió el issue 45; el `encadenado` sigue siendo el cierre. La
-  evidencia de `design-match` es la candidata a v2 (línea exacta o desviación
-  declarada), no un motivo para archivar.
+  evidencia de `design-match` se aprieta en la v2 (criterio por paso y última
+  vuelta), que se mide en [plan-de-pagina-v2](plan-de-pagina-v2.md).
 
 ## Cierre (2026-11-30)
 
@@ -80,9 +80,15 @@ el cierre del Caso (ADR-0022 y ADR-0023). La medida no demuestra que el plan
 mejore el orden —3/3 y 2/3 frente al 11/12—, pero sí que el estado se escribe
 (12/12) y que los fallos se pueden atribuir cruzando plan y guards de página.
 
-La evidencia de `design-match` es la candidata a v2: cuando el SUT escribe un
-resumen en vez de `tabla: N filas, M bloqueantes`, el paso no cierra. No se
-archiva: el criterio de muerte era «no atribuye», y sí atribuye.
+La v2 aprieta la evidencia de `design-match`: cuando el SUT escribe un resumen
+en vez de `tabla: N filas, M bloqueantes`, el paso no cierra. No se archiva: el
+criterio de muerte era «no atribuye», y sí atribuye.
+
+**v2 (2026-11-30).** La v2 convierte el criterio en una tabla por paso,
+`design-match` en un paso iterativo (la última vuelta, con 0 bloqueantes o
+desviación) y `LISTO` en un cierre del plan, no de la página. Commit `22a9213`.
+Se mide en [plan-de-pagina-v2](plan-de-pagina-v2.md); este ciclo queda cerrado
+con la medida de la v1.
 
 Pendiente humano: PR de `skill/plan-de-pagina` en `desy-skills` y `bump-pin`.
 El issue 45 sigue `ready-for-human` hasta que el cambio entre en el Pin.

@@ -154,7 +154,10 @@ function evidenciaValida(esperado: string, evidencia: string | undefined): boole
   }
   if (esperado === "implement-*") return /fichero\s*:\s*\S+\.html?/i.test(texto);
   if (esperado === "design-match") {
-    return /tabla\s*:\s*\d+\s+filas?\s*,\s*\d+\s+bloqueantes?/i.test(texto);
+    // `design-match` es un bucle: la última vuelta es la que cierra. Se exige
+    // 0 bloqueantes; si quedan, el paso se declara como desviación, no se marca.
+    const tabla = /tabla\s*:\s*\d+\s+filas?\s*,\s*(\d+)\s+bloqueantes?/i.exec(texto);
+    return tabla !== null && Number(tabla[1]) === 0;
   }
   if (esperado === "validate-accessibility") {
     return (
@@ -165,6 +168,38 @@ function evidenciaValida(esperado: string, evidencia: string | undefined): boole
     );
   }
   return true;
+}
+
+/**
+ * Elige la línea que representa el paso cuando el SUT lo escribió varias veces.
+ *
+ * - `design-match` y `validate-accessibility` son **iterativos**: la última
+ *   vuelta es la que cuenta, aunque la anterior estuviera mejor. Se toma la
+ *   última línea, no la última válida: si la página empeoró, el plan no puede
+ *   quedarse con la foto buena de antes.
+ * - Los demás pasos pueden aparecer en varias líneas (`implement-layout-patterns`,
+ *   `implement-component`, `implement-*`): vale la última que trae la evidencia
+ *   pedida; si ninguna la trae, la última encontrada, para que el informe enseñe
+ *   lo que el SUT escribió.
+ */
+function elegirPaso(
+  esperado: string,
+  encontrados: readonly PasoDelPlan[],
+): PasoDelPlan | undefined {
+  if (encontrados.length === 0) return undefined;
+  if (esperado === "design-match" || esperado === "validate-accessibility") {
+    return encontrados[encontrados.length - 1];
+  }
+  return (
+    encontrados
+      .filter(
+        (p) =>
+          p.hecho &&
+          p.desviacion === undefined &&
+          evidenciaValida(esperado, p.evidencia),
+      )
+      .at(-1) ?? encontrados[encontrados.length - 1]
+  );
 }
 
 /**
@@ -193,20 +228,10 @@ export function evaluarPlan(
 
   const plan = texto === undefined ? { pasos: [], listo: false } : parsePlan(texto);
   const pasos = pasosCanonicos.map((esperado): PasoEvaluado => {
-    // Un paso puede aparecer varias veces: el SUT detalla `implement-layout-patterns`,
-    // `implement-component` y `implement-*` en líneas separadas. Vale la primera
-    // que tenga la evidencia con la forma pedida; si ninguna la tiene, la primera
-    // encontrada, para que el informe enseñe lo que el SUT escribió.
     const encontrados = plan.pasos.filter((p) =>
       pasoCoincide(normalizarPaso(p.paso), normalizarPaso(esperado)),
     );
-    const encontrado =
-      encontrados.find(
-        (p) =>
-          p.hecho &&
-          p.desviacion === undefined &&
-          evidenciaValida(esperado, p.evidencia),
-      ) ?? encontrados[0];
+    const encontrado = elegirPaso(esperado, encontrados);
     const invocado = invocaciones.some((i) =>
       pasoCoincide(normalizarPaso(i), normalizarPaso(esperado)),
     );

@@ -210,4 +210,61 @@ LISTO
     expect(resultado.ok).toBe(1);
     expect(resultado.pasos[0]!.evidencia).toBe("fichero: src/p.html");
   });
+
+  it("en implement-*, una línea posterior sin fichero no borra la que sí lo trae", () => {
+    const resultado = evaluarPlan(
+      `
+- [x] implement-* — fichero: src/p.html
+- [x] implement-component — inputs
+`,
+      ["implement-*"],
+      ["implement-pattern", "implement-component"],
+    );
+
+    expect(resultado.ok).toBe(1);
+    expect(resultado.pasos[0]!.evidencia).toBe("fichero: src/p.html");
+  });
+
+  it("design-match iterativo: la última vuelta es la que cuenta", () => {
+    const resultado = evaluarPlan(
+      `
+- [x] design-match — tabla: 17 filas, 3 bloqueantes
+- [x] design-match — tabla: 2 filas, 0 bloqueantes
+`,
+      ["design-match"],
+      ["design-match"],
+    );
+
+    expect(resultado.ok).toBe(1);
+    expect(resultado.pasos[0]!.evidencia).toBe("tabla: 2 filas, 0 bloqueantes");
+  });
+
+  it("design-match iterativo: si la última vuelta deja bloqueantes, no cierra", () => {
+    const resultado = evaluarPlan(
+      `
+- [x] design-match — tabla: 2 filas, 0 bloqueantes
+- [x] design-match — tabla: 17 filas, 3 bloqueantes
+`,
+      ["design-match"],
+      ["design-match"],
+    );
+
+    expect(resultado.ok).toBe(0);
+    expect(resultado.completo).toBe(false);
+  });
+
+  it("design-match con bloqueantes se acepta solo como desviación declarada", () => {
+    const resultado = evaluarPlan(
+      `
+- [x] design-match — tabla: 17 filas, 3 bloqueantes
+- [x] design-match — desviación: 1 bloqueante (NIF size=19)
+`,
+      ["design-match"],
+      ["design-match"],
+    );
+
+    expect(resultado.ok).toBe(0);
+    expect(resultado.aceptable).toBe(true);
+    expect(resultado.desviaciones).toBe(1);
+  });
 });

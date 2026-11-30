@@ -84,8 +84,10 @@ Reglas:
    tiene skill contra el que cruzar la invocación.
 4. **Evidencia.** Forma fija por paso: `plantilla: <id>`; `fichero:
    src/<...>.html`; `tabla: <N> filas, <M> bloqueantes`; los cuatro ítems de
-   a11y con ✓/✗. El check verifica la forma y que el skill nombrado aparezca en
-   el transcript; **no** verifica el contenido de la tabla en v1.
+   a11y con ✓/✗. El check verifica la forma, el criterio de `design-match`
+   (`0 bloqueantes` en la última vuelta, o una desviación declarada) y que el
+   skill nombrado aparezca en el transcript; **no** verifica el resto del
+   contenido de la tabla.
 5. **Válvula.** Línea `desviación: <paso> — <motivo>` en el plan. El check la
    acepta y la cuenta. `ask-desy` es un router **human-only** (ticket 46): no lo
    puede invocar el SUT y no sustituye a la línea.
@@ -122,8 +124,9 @@ El plan **no mejora** el encadenado (11/12 de baseline), pero **sí atribuye** l
 fallos: la Ejecución 3 de la corrida 1 no cerró `design-match`/`validate` y falla
 `fidelidad-gap`; la Ejecución 5 de la corrida 2 tiene plan 5/5 y la página falla
 `labels-visibles`, `tokens` y `checkbox-rgpd`. Se queda como eje **diagnóstico**,
-no gate. v2 candidata: apretar la evidencia de `design-match` (`tabla: N filas,
-M bloqueantes`) o aceptar una desviación declarada.
+no gate. v2 aplicada: criterio por paso, `design-match` iterativo (la última
+vuelta, con 0 bloqueantes o desviación) y `LISTO` separado de la página; la
+medida de la v2 está pendiente.
 
 ## Lo que no debe hacer
 

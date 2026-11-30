@@ -15,9 +15,10 @@ y la marca `MEDICIÓN:` que no se emitió ni una vez).
 ## 1. El cambio, en una frase
 
 Que `desy-preflight-check`, al empezar una **página**, cree
-`.desy/<pagina>.plan.md` con los cinco pasos del Flujo canónico y mande releerlo
-y actualizarlo con la evidencia de cada paso; `LISTO` solo al final, si están
-todos hechos o declarados como desviación.
+`.desy/<pagina>.plan.md` con los cinco pasos del Flujo canónico, mande releerlo
+antes de cada invocación y lo actualice con el **testigo** y el **criterio de
+aceptación** de cada paso; `LISTO` solo al final, si están todos hechos o
+declarados como desviación.
 
 ## 2. Por qué (evidencia)
 
@@ -58,6 +59,10 @@ El paso 4 no dice «vuelve a leer el plan»; el paso 5 es un checklist de shell,
 no un estado que sobreviva entre invocaciones. El agente tiene que recordar el
 orden, y no lo recuerda.
 
+La v2 del plan hace explícito el bucle del paso 4: `design-match` puede llamarse
+varias veces; la **última** vuelta, sobre el HTML final, es la que cierra, con
+`0 bloqueantes` o una desviación declarada.
+
 ## 4. Restricciones
 
 - Solo para **maquetar una página**. Un componente suelto o una decisión no
@@ -72,13 +77,18 @@ orden, y no lo recuerda.
   herramientas de ficheros.
 - No añadir un skill nuevo ni un `desy-ask`: la válvula es la línea
   `desviación: <paso> — <motivo>` del plan.
+- El criterio de `design-match` es la **última** vuelta con `0 bloqueantes` o una
+  desviación declarada; el harness comprueba el número, no solo la forma de la
+  tabla.
 
 ## 5. Cómo se valida
 
 - [ ] En `desy-skills-test`, sobre la rama del cambio:
       `npm run run -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif --skills-local <ruta de desy-skills>`
 - [ ] **Dos corridas de 6 intentos.** El Caso ya es PASA; lo que se mide es el
-      eje `plan`: cuántas entregas cierran los cinco pasos con evidencia.
+      eje `plan`: cuántas entregas cierran los cinco pasos con su testigo y su
+      criterio. En `design-match`, la última vuelta con 0 bloqueantes o una
+      desviación declarada.
 - [ ] `encadenado` no baja de 11/12. Si el plan está completo pero el pase no
       sube, la observabilidad sigue siendo el resultado: el fallo se puede
       atribuir a un paso concreto.
@@ -113,5 +123,14 @@ no como gate.
 
 Punto débil para v2: la evidencia de `design-match` a veces es un resumen y no
 `tabla: N filas, M bloqueantes`.
+
+**v2 (2026-11-30).** La sección pasa a una tabla Paso / Testigo / Está hecho
+cuando; `design-match` se declara **iterativo** (la última vuelta, sobre el HTML
+final, con 0 bloqueantes o una desviación declarada); el plan se cruza con el
+transcript y `LISTO` se separa de la página. Commit `22a9213` en la misma rama.
+
+La medida de la v2 está pendiente: dos corridas de 6 intentos con el parser nuevo
+(última vuelta + 0 bloqueantes). La v1 queda como la primera medida, no como la
+definitiva.
 
 Pendiente: PR de la rama y `bump-pin`.

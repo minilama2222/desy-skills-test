@@ -25,12 +25,15 @@ su memoria. Si vive en un fichero, alguien puede leerlo; y un test, verificarlo.
    `validate-accessibility`. `LISTO` es un campo final, no un paso: «cerrar» no
    tiene skill contra el que cruzar la invocación. Una sola fuente: el plan no
    inventa una lista paralela que pueda divergir del guard.
-4. **Cada paso hecho lleva evidencia con forma fija**: `plantilla: <id>`;
-   `fichero: src/<...>.html`; `tabla: <N> filas, <M> bloqueantes`; los cuatro
-   ítems de a11y con ✓/✗. El check verifica la forma y que el skill nombrado
-   aparezca en el transcript; **no** verifica el contenido de la tabla en v1.
-   Marcar sin hacer es más caro que hacer, pero no imposible: se acepta a
-   sabiendas.
+4. **Cada paso hecho lleva un testigo con forma fija y un criterio de
+   aceptación**: `plantilla: <id>`; `fichero: src/<...>.html`; `tabla: <N> filas,
+   <M> bloqueantes`; los cuatro ítems de a11y con ✓/✗. El check verifica la
+   forma, el criterio de `design-match` —la **última** vuelta deja `0
+   bloqueantes` o una desviación declarada— y que el skill nombrado aparezca en
+   el transcript; **no** verifica el resto del contenido de la tabla. Marcar sin
+   hacer es más caro que hacer, pero no imposible: se acepta a sabiendas. (v2,
+   2026-11-30: la v1 solo miraba la forma; la v2 añade el número de bloqueantes y
+   la última vuelta de un paso iterativo.)
 5. **La válvula es una línea del plan**: `desviación: <paso> — <motivo>`. El
    check la acepta y la cuenta. `ask-desy` es un router **human-only** (ticket
    46): no lo puede invocar el SUT y no sustituye a la línea.
