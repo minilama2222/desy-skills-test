@@ -65,4 +65,4 @@ fue el proceso.
 - El guard sigue siendo el criterio del **cierre del Caso**: el eje `encadenado`
   tiene que estar completo para declarar el trabajo terminado.
 - Si en el futuro se quiere atacar la causa y no el síntoma, el camino es el
-  issue 43: el estado fuera del modelo (plan de página graduable).
+  issue 45: el estado fuera del modelo (plan de página graduable).

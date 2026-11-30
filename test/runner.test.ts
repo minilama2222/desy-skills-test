@@ -27,6 +27,7 @@ import {
   permisosDelSandbox,
   prosaDelSut,
   escriturasFueraDelSandbox,
+  leerPlanDelSandbox,
   realCommand,
   runCaso,
   TIMEOUT_SUT_MS,
@@ -107,9 +108,31 @@ describe("dirArtefactoDeCaso", () => {
   it("el Caso-página se mide sobre el compilado (dist/): el HTML y la a11y sólo existen ahí", () => {
     expect(dirArtefactoDeCaso("caso-pagina")).toBe("dist");
   });
-
   it("el Caso-decisión no tiene directorio de artefacto: su salida es la prosa del SUT", () => {
     expect(dirArtefactoDeCaso("caso-decision")).toBeNull();
+  });
+});
+
+describe("leerPlanDelSandbox (issue 45, ADR-0023)", () => {
+  it("toma el .plan.md de .desy y lo separa de los artefactos", () => {
+    const sandbox = {
+      ...fakeSandbox(),
+      listArtefactos: vi.fn(() => [
+        { path: ".desy/pagina.plan.md", contenido: "- [x] preflight-check — plan creado\n" },
+        { path: ".desy/notas.txt", contenido: "no es un plan" },
+      ]),
+    };
+
+    expect(leerPlanDelSandbox(sandbox)).toContain("preflight-check");
+  });
+
+  it("sin .plan.md devuelve undefined: no hay plan que graduar", () => {
+    const sandbox = {
+      ...fakeSandbox(),
+      listArtefactos: vi.fn(() => [{ path: ".desy/notas.txt", contenido: "x" }]),
+    };
+
+    expect(leerPlanDelSandbox(sandbox)).toBeUndefined();
   });
 });
 
@@ -1068,7 +1091,7 @@ describe("el harness compila el Caso-página (ticket 22)", () => {
     const { raiz, trabajo, llamadas, dirs, evidencia } = await montar("caso-pagina");
     try {
       expect(llamadas).toEqual([{ args: ["run", "build"], cwd: trabajo }]);
-      expect(dirs).toEqual(["dist"]);
+      expect(dirs).toEqual([".desy", "dist"]);
       expect(evidencia.artefactos.files).toEqual({
         "dist/pagina.html": "<h1>Página</h1>",
       });

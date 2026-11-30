@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ResultadoEjecucion } from "../src/ejecutar.js";
+import type { ResultadoPlan } from "../src/plan.js";
 import type { Pin } from "../src/pin.js";
 import { agregarScorecard, esHallazgoDeTrigger, renderScorecard } from "../src/scorecard.js";
 
@@ -199,6 +200,42 @@ describe("agregarScorecard: el encadenado va aparte del Grade (ADR-0022)", () =>
     const reporte = agregarScorecard([ejecucion()], pin);
 
     expect(reporte.skills[0]!.casos[0]!.encadenado).toEqual({ ok: 0, total: 0 });
+  });
+});
+
+describe("agregarScorecard: el plan es un eje aparte (issue 45, ADR-0023)", () => {
+  const plan = (over: Partial<ResultadoPlan> = {}): ResultadoPlan => ({
+    pasos: [],
+    ok: 5,
+    total: 5,
+    desviaciones: 0,
+    completo: true,
+    aceptable: true,
+    listo: true,
+    sinPlan: false,
+    ...over,
+  });
+
+  it("cuenta las entregas con plan y separa las anteriores al issue 45", () => {
+    const reporte = agregarScorecard(
+      [
+        ejecucion({ plan: plan() }),
+        ejecucion({ plan: plan({ completo: false, ok: 3 }) }),
+        ejecucion({
+          plan: plan({ completo: false, aceptable: true, desviaciones: 1, ok: 4 }),
+        }),
+        // Una Ejecución anterior al issue 45 no trae plan: no es incompleta.
+        ejecucion(),
+      ],
+      pin,
+    );
+
+    expect(reporte.skills[0]!.casos[0]!.plan).toEqual({
+      ok: 1,
+      total: 3,
+      desviaciones: 1,
+      sinPlan: 1,
+    });
   });
 });
 

@@ -312,6 +312,13 @@ export interface Evidencia {
    */
   salida: { stdout: string; stderr: string };
   /**
+   * El **plan de página** (issue 45, ADR-0023): el markdown que el SUT escribió
+   * en `.desy/<pagina>.plan.md`. Se captura aparte de `artefactos` a propósito:
+   * no es un Artefacto ni cuenta como Entrega, y no debe colarse en los Checks
+   * que concatenan los ficheros del Artefacto. Sólo lo llevan los Caso-página.
+   */
+  plan?: string;
+  /**
    * Hash del árbol de skills que se copió al sandbox (ticket 04): la identidad de
    * qué se midió. El commit de `pin.json` no basta, porque nada verifica que
    * `vendor/` coincida con él; y con un Pin local no hay commit en absoluto
@@ -555,6 +562,9 @@ export async function runCaso(
       env,
     });
     const dir = dirArtefactoDeCaso(caso.tipo);
+    // El plan de página sólo se captura en el Caso-página (ADR-0023): en un
+    // componente o una decisión no hay Flujo canónico que planificar.
+    const plan = dir === "dist" ? leerPlanDelSandbox(sandbox) : undefined;
     // Caso-página: el artefacto es el HTML compilado (ADR-0006) y el SUT no tiene
     // shell para compilarlo, así que compila el harness, siempre (ticket 22). Su
     // salida no se mezcla con el transcript del SUT: sólo se añade el canal de
@@ -584,6 +594,7 @@ export async function runCaso(
       exitCode: code,
       salida: { stdout, stderr: salidaStderr },
       arbolHash: hashDelArbolDelSandbox(sandbox.skillsDir),
+      ...(plan === undefined ? {} : { plan }),
     };
   } finally {
     sandbox.cleanup();
@@ -594,6 +605,20 @@ function artefactosToFiles(
   artefactos: { path: string; contenido: string }[],
 ): Record<string, string> {
   return Object.fromEntries(artefactos.map((a) => [a.path, a.contenido]));
+}
+
+/**
+ * El plan de página, si el SUT lo escribió. Se buscan los `.plan.md` de
+ * `.desy/` y se toma el primero por orden alfabético: un Caso mide una página,
+ * así que un plan por Ejecución. Si no hay ninguno, `undefined` — que no es lo
+ * mismo que un plan incompleto (issue 45).
+ */
+export function leerPlanDelSandbox(sandbox: Sandbox): string | undefined {
+  const planes = sandbox
+    .listArtefactos(".desy")
+    .filter((a) => a.path.toLowerCase().endsWith("plan.md"))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  return planes[0]?.contenido;
 }
 
 /**

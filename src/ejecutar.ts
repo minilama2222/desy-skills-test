@@ -7,6 +7,7 @@ import { esPinLocal } from "./pin.js";
 import type { RunDeps } from "./runner.js";
 import { runCaso } from "./runner.js";
 import type { Evidencia } from "./runner.js";
+import { evaluarPlan, type ResultadoPlan } from "./plan.js";
 import { readFileSync } from "node:fs";
 
 export interface ResultadoEjecucion {
@@ -48,6 +49,13 @@ export interface ResultadoEjecucion {
   arbolHash: string;
   /** Lo que el SUT escribió por cada canal, sin fusionar (ver `Evidencia.salida`). */
   salida: { stdout: string; stderr: string };
+  /**
+   * El **plan de página** (issue 45, ADR-0023), evaluado contra el Flujo
+   * canónico y el transcript. Es un eje de **proceso**: no entra en el Grade y
+   * no se cuenta como Artefacto ni como Entrega. Sólo existe en un Caso-página
+   * con guard de Flujo; en los demás, el campo no está.
+   */
+  plan?: ResultadoPlan;
   /**
    * La ruta del JSON de Evidencia con el que esta Ejecución se guardó, relativa al
    * repo (ticket 07). La pone el adaptador que la escribe (`cli.ts`), no el
@@ -174,6 +182,17 @@ function goldDeCaso(caso: Caso): string | undefined {
 }
 
 /**
+ * Los pasos del Flujo canónico que el Caso declara en su guard. Es la **única
+ * fuente** de los pasos del plan (ADR-0023): el plan no inventa una lista
+ * paralela que pueda divergir del guard. Un Caso sin guard de Flujo devuelve [].
+ */
+function pasosCanonicosDe(caso: Caso): string[] {
+  return caso.checks.flatMap((check) =>
+    check.assert.kind === "flujo_canonico" ? check.assert.pasos : [],
+  );
+}
+
+/**
  * Camino vertical completo de un Caso: corre el SUT (runner), recoge la
  * Evidencia y la puntúa con el grader. Es el orquestador que consume el CLI.
  */
@@ -192,6 +211,13 @@ export async function ejecutarCaso(
   // de medida (ticket 21); se escribe en la Evidencia para que el Scorecard no
   // tenga que volver a interpretar la prosa del SUT.
   const infraestructura = motivoDeInfraestructura(evidencia);
+  // El plan se evalúa aquí, con el Caso a mano: el Scorecard agrega después y ya
+  // no tiene los pasos canónicos. Un Caso sin Flujo no lleva plan.
+  const plan = evaluarPlan(
+    evidencia.plan,
+    pasosCanonicosDe(caso),
+    evidencia.transcript.invocaciones,
+  );
 
   return {
     skill: caso.skill,
@@ -211,5 +237,6 @@ export async function ejecutarCaso(
     ultimoPasoDelFlujo: ultimoPasoDelFlujo(evidencia.transcript.invocaciones),
     salida: evidencia.salida,
     arbolHash: evidencia.arbolHash,
+    ...(plan.total === 0 ? {} : { plan }),
   };
 }

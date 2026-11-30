@@ -531,13 +531,18 @@ export function renderInformeCaso(
   // La cabecera resume lo que una ojeada necesita: qué se pidió y cómo acabó cada
   // Ejecución. Es el «lado a lado» a nivel de Caso; el detalle va por Ejecución.
   lineas.push(`- **Prompt:** ${contexto.prompt?.trim() ?? "_no disponible_"}`, "");
-  lineas.push("| Ejecución | Grade | Entrega | Flujo | Exit | Checks ✗ |");
-  lineas.push("|---|---|---|---|---|---|");
+  lineas.push("| Ejecución | Grade | Entrega | Flujo | Plan | Exit | Checks ✗ |");
+  lineas.push("|---|---|---|---|---|---|---|");
   ejecuciones.forEach((e, i) => {
     const fallos = e.detalle.filter((d) => !d.passed).map((d) => d.id);
+    const plan =
+      e.plan === undefined
+        ? "—"
+        : `${e.plan.ok}/${e.plan.total}` +
+          (e.plan.desviaciones > 0 ? ` (${e.plan.desviaciones} desv.)` : "");
     lineas.push(
       `| ${i + 1} | ${e.grade} | ${e.entrega} | ${e.flujoObservado.join(" → ") || "—"} | ` +
-        `${e.exitCode} | ${fallos.length === 0 ? "—" : fallos.join(", ")} |`,
+        `${plan} | ${e.exitCode} | ${fallos.length === 0 ? "—" : fallos.join(", ")} |`,
     );
   });
 
@@ -559,6 +564,26 @@ export function renderInformeCaso(
         (ok === flujos.length
           ? ""
           : " El Grade mide la página; esto mide el proceso (ADR-0022)."),
+    );
+  }
+
+  // El plan también es proceso (ADR-0023): se cuenta sobre Entregas y no cambia
+  // el Grade. Una Entrega sin plan no es un plan incompleto: es anterior al
+  // issue 45, y se dice aparte.
+  const entregas = ejecuciones.filter((e) => e.entrega === "con-artefacto");
+  const conPlan = entregas.filter((e) => e.plan !== undefined);
+  if (conPlan.length > 0) {
+    const ok = conPlan.filter((e) => e.plan!.completo).length;
+    const desviaciones = conPlan.reduce((n, e) => n + e.plan!.desviaciones, 0);
+    const sinPlan = entregas.length - conPlan.length;
+    lineas.push(
+      "",
+      `**Plan:** ${ok}/${conPlan.length} entregas cerraron los cinco pasos con evidencia.` +
+        (desviaciones > 0 ? ` ${desviaciones} paso(s) con desviación declarada.` : "") +
+        (sinPlan > 0 ? ` ${sinPlan} entrega(s) sin plan (no medidas).` : "") +
+        (ok === conPlan.length
+          ? ""
+          : " El plan es diagnóstico; el cierre sigue siendo el encadenado (ADR-0023)."),
     );
   }
 

@@ -45,6 +45,7 @@ const caso = (over: Partial<CasoScorecard> = {}): CasoScorecard => ({
   guards: { ok: 4, total: 4 },
   gradeCalidad: "EXCELENTE",
   encadenado: { ok: 3, total: 3 },
+  plan: { ok: 3, total: 3, desviaciones: 0, sinPlan: 0 },
   hallazgosDeTrigger: 0,
   triggerConEvidencia: 0,
   contradiccionesDeclaradas: [],

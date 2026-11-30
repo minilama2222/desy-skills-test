@@ -9,7 +9,7 @@ de `desy-preflight-check`, «Cargar»/«Posición»/«Siguiente skill típica» 
 **Blocked by:** —
 
 **Status:** done — la vía 1 está implementada (ADR-0022, `047502a`) y la vía 2
-(11/12) se mergea como mejora medida. Queda el issue 43 si se quiere atacar la
+(11/12) se mergea como mejora medida. Queda el issue 45 si se quiere atacar la
 causa.
 
 **Status depende de:** una decisión de diseño del harness o del Caso, en tres
@@ -49,7 +49,7 @@ direcciones (la tercera apareció al leer `desy-design-match`):
       invocó, no devolvió al paso que tocaba.
 - [x] **Vía 1 decidida y escrita:** `encadenado-canonico` mide el proceso, no la
       página; se reporta como eje `encadenado: ok/total`.
-- Si se quiere seguir: [issue 43](43-el-estado-fuera-del-modelo.md) — el estado
+- Si se quiere seguir: [issue 45](45-el-estado-fuera-del-modelo.md) — el estado
   fuera del modelo (plan de página graduable). Es la única vía que ataca la
   causa, y no es prosa. No es parte de este issue.
 

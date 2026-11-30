@@ -102,14 +102,14 @@ _Avoid_: llamar «del Framework» a un Check sólo porque su id está en `IDS_DE
 
 **Artefacto** (de una Ejecución):
 El fichero que el SUT escribió en el sandbox y sobre el que se pasa el Grade. De qué fichero se trata **depende del tipo de Caso**: el fuente (`src/`) para el Caso-componente, el compilado (`dist/`) para el Caso-página. En el Caso-página el Artefacto es **la página que el SUT escribió** (el `dist/X.html` cuya fuente `src/X.html` cambió), no el `dist/` entero del build. Ver ADR-0006 y ADR-0009.
-_Avoid_: llamar "artefacto" al `SKILL.md` (eso es el Skill) en el contexto de una Ejecución; confundir el artefacto con el `dist/` entero del starter.
+_Avoid_: llamar "artefacto" al `SKILL.md` (eso es el Skill) en el contexto de una Ejecución; confundir el artefacto con el `dist/` entero del starter; llamar Artefacto al Plan de página (se captura aparte).
 
 **Artefacto de un Caso-decisión**:
 El **texto** que el SUT emitió (su tabla de identificación, su recomendación: la prosa de stdout más las invocaciones de stderr). No vive en el `workDir` (un Caso-decisión no escribe ficheros): lo captura el runner del transcript. Ver ADR-0011.
 
 **Entrega**:
 Qué produjo una Ejecución: `con-artefacto` (hay al menos un Artefacto que graduar) o `sin-artefacto` (no produjo ninguno). Es un eje **distinto** del Grade: `sin-artefacto` no es «lo hizo mal», es «no hubo nada que juzgar» — el skill ni llegó a producir. El scorecard agrega las Ejecuciones `sin-artefacto` aparte, para no contarlas como fallos del skill. Ver el ticket 15.
-_Avoid_: leer `sin-artefacto` como un Grade; contar las Ejecuciones `sin-artefacto` como suspensos del skill.
+_Avoid_: leer `sin-artefacto` como un Grade; contar las Ejecuciones `sin-artefacto` como suspensos del skill; contar el Plan de página como Entrega.
 
 **Alcanzó el skill**:
 Si el Flujo observado contiene el paso del skill bajo test: es el punto hasta donde llegó el SUT. **Ortogonal** a la Entrega — se puede llegar al skill y no entregar, o no llegar siquiera. Cuando es falso, un INACEPTABLE **no evalúa el skill**: el agente ni lo invocó, así que esa Ejecución no cuenta para medir el skill (sí para medir el agente). Ver el ticket 15.
@@ -208,6 +208,23 @@ un Grade EXCELENTE con el encadenado roto significa «entregó una página corre
 sin cerrar el trabajo». Se cuenta sobre entregas: una Ejecución sin Artefacto no
 es un cierre roto, es una entrega fallida. Ver ADR-0022.
 _Avoid_: sumarlo a los guards de la página o usarlo para bajar el Grade del skill.
+
+**Plan de página**:
+El fichero `.desy/<pagina>.plan.md` que el SUT escribe al arrancar
+`desy-preflight-check` y actualiza con la evidencia de cada paso del Flujo
+canónico. Es **estado**, no Artefacto: el runner lo captura en un campo aparte de
+la Evidencia y el Scorecard lo reporta como eje `plan: ok/total`, sin capar el
+Grade (ADR-0023). En v1 es diagnóstico; el cierre sigue siendo el Encadenado.
+_Avoid_: contarlo como Artefacto o Entrega; meterlo en `src/`; leerlo como un
+Check que suspende la página.
+
+**Desviación declarada**:
+La línea `desviación: <paso> — <motivo>` del Plan de página: la válvula del SUT
+para decir que se salta un paso y por qué. El check la acepta y la cuenta; no es
+un skill ni una invocación. `ask-desy` es un router human-only y no sustituye a
+esta línea.
+_Avoid_: confundirla con un fallo del plan; usarla para saltarse un paso sin
+motivo.
 
 **Veredicto de un Caso**:
 El resultado agregado de las N Ejecuciones de un Caso (ADR-0007 y ADR-0014):

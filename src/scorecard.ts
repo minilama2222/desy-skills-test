@@ -91,6 +91,16 @@ export interface CasoScorecard {
    */
   encadenado: { ok: number; total: number };
   /**
+   * El **plan de página** (issue 45, ADR-0023): de las Entregas que traen plan,
+   * cuántas cerraron los cinco pasos con evidencia. `desviaciones` cuenta los
+   * pasos declarados como desviación; `sinPlan` las Entregas que **no traen el
+   * campo** (anteriores al issue 45), que se reportan como no medidas, no como
+   * incompletas. Una Ejecución nueva que no escribió plan sí trae el campo con
+   * `sinPlan: true`: cuenta en `total` y no en `ok`, porque es un fallo del
+   * protocolo, no una medida que falte.
+   */
+  plan: { ok: number; total: number; desviaciones: number; sinPlan: number };
+  /**
    * Hallazgos de **trigger** del Caso (ticket 07): Ejecuciones que entregaron un
    * Artefacto EXCELENTE **sin invocar el skill**. Se cuenta aparte del veredicto
    * —no lo convierte en PASA—, pero se destaca en la cabecera: es un hecho sobre
@@ -267,6 +277,23 @@ function encadenadoDe(entregas: ResultadoEjecucion[]): { ok: number; total: numb
   };
 }
 
+/**
+ * El eje del plan (issue 45, ADR-0023): de las Entregas que traen plan, cuántas
+ * cerraron los cinco pasos con evidencia. Una Entrega sin el campo —una
+ * Ejecución anterior al issue 45— no es un plan incompleto: se cuenta en
+ * `sinPlan`. Una Ejecución nueva sin plan trae `sinPlan: true` y sí cuenta como
+ * no cerrada.
+ */
+function planDe(entregas: ResultadoEjecucion[]): CasoScorecard["plan"] {
+  const conPlan = entregas.filter((e) => e.plan !== undefined);
+  return {
+    ok: conPlan.filter((e) => e.plan!.completo).length,
+    total: conPlan.length,
+    desviaciones: conPlan.reduce((n, e) => n + (e.plan?.desviaciones ?? 0), 0),
+    sinPlan: entregas.length - conPlan.length,
+  };
+}
+
 function guardsDe(ejecucion: ResultadoEjecucion): { ok: number; total: number } {
   // Sólo los guards de la página: el de Flujo se cuenta en `encadenadoDe` (ADR-0022).
   const guards = ejecucion.detalle.filter(
@@ -336,6 +363,7 @@ function agregarCaso(
     guards: mejor ? guardsDe(mejor) : { ok: 0, total: 0 },
     gradeCalidad: mejor?.grade ?? "INACEPTABLE",
     encadenado: encadenadoDe(entregadas),
+    plan: planDe(entregadas),
     hallazgosDeTrigger: triggers.length,
     triggerConEvidencia: triggers.filter((e) => e.evidencia !== undefined).length,
     contradiccionesDeclaradas: [...(contradicciones ?? [])].map(([id, c]) => ({ id, ...c })),
@@ -522,10 +550,10 @@ export function renderScorecard(reporte: Scorecard): string {
     // entre las dos es la tasa de entrega, y es lo que dice si el presupuesto
     // topó. Un Caso que topa con 6 intentos y 2 entregas se lee de un vistazo.
     lineas.push(
-      "| Caso | Veredicto | Guards | Grade | Encadenado | Intentos | Entregas | Con dato | " +
+      "| Caso | Veredicto | Guards | Grade | Encadenado | Plan | Intentos | Entregas | Con dato | " +
         "Correctas | No entregó | Entregó mal | Sin medir |",
     );
-    lineas.push("|---|---|---|---|---|---|---|---|---|---|---|---|");
+    lineas.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
 
     for (const caso of skill.casos) {
       const guards =
@@ -534,9 +562,16 @@ export function renderScorecard(reporte: Scorecard): string {
         caso.encadenado.total === 0
           ? "—"
           : `${caso.encadenado.ok}/${caso.encadenado.total}`;
+      // Un plan ausente no es un plan incompleto (ADR-0023): las Ejecuciones
+      // anteriores al issue 45 no traen plan y se leen como «—».
+      const plan =
+        caso.plan.total === 0
+          ? "—"
+          : `${caso.plan.ok}/${caso.plan.total}` +
+            (caso.plan.sinPlan > 0 ? ` (+${caso.plan.sinPlan} sin plan)` : "");
       lineas.push(
         `| ${caso.caso} | ${caso.veredicto} | ${guards} | ${caso.gradeCalidad} | ` +
-          `${encadenado} | ` +
+          `${encadenado} | ${plan} | ` +
           `${caso.intentos} | ${caso.entregas} | ${caso.conDato} | ` +
           `${caso.correctas} | ${caso.sinArtefacto} | ${caso.entregoMal} | ` +
           `${caso.sinMedir} |`,
