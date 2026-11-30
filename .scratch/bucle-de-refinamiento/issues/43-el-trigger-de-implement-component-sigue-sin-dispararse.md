@@ -10,10 +10,7 @@ sigue fallando.
 
 **Blocked by:** —
 
-**Status:** ready-for-human
-
-**Status depende de:** la medida está hecha sobre el pin `77a8c7d` + el merge
-`d721b1f`; queda el PR/merge y el `bump-pin`.
+**Status:** done — PR #44 mergeado y pin bumpeado a `f677fb7`.
 
 - [x] Diagnosticar por qué no se dispara: leer la `description`, el prompt del
       Caso y las invocaciones de las Ejecuciones que no lo llamaron
@@ -121,4 +118,4 @@ bucle de `design-match`. Dos corridas de 3 intentos con `--skills-local`:
 
 Flujo observado: `preflight-check → implement-component` (y
 `validate-accessibility` en dos de las tres). **PASA sostenido** en el pin actual;
-queda el PR/merge y el `bump-pin`.
+PR #44 mergeado y pin `f677fb7`. Cerrado.

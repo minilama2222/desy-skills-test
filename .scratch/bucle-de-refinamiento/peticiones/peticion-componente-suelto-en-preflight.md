@@ -4,7 +4,7 @@
 
 **Origen:** Caso `implement-component/boton-primario`, árbol `a0b29172eeb8…`, Ejecución 2 de `reports/suite/ejecuciones/implement-component/boton-primario/2.json`. Es un hallazgo de trigger: no hay un Check que falle.
 
-**Estado:** aplicada en la rama `improve/preflight-componente-suelto` (merge `d721b1f` sobre `77a8c7d`); medida hecha; pendiente PR/merge y `bump-pin`.
+**Estado:** aplicada (PR #44 mergeado; pin `f677fb7`).
 
 ---
 
@@ -171,4 +171,4 @@ La rama se mergeó con `77a8c7d` en `d721b1f`, resolviendo el conflicto de
 
 Flujo observado: `preflight-check → implement-component` (y
 `validate-accessibility` en dos de las tres). **PASA sostenido** en el pin actual;
-queda el PR/merge y el `bump-pin`.
+PR #44 mergeado y pin `f677fb7`.
