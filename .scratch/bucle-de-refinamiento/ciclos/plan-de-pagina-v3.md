@@ -35,4 +35,12 @@ npm run suite -- --skill implement-pattern --case patron-pagina-paso-1-nombre-ni
 
 | Fecha | Versión | Caso | Entregas | Veredicto | Encadenado | Plan |
 |---|---|---|---|---|---|---|
-| pendiente | `8c569db` | `patron-pagina-paso-1-nombre-nif` | | | | |
+| 2026-11-30 | `8c569db`, árbol `0b9bea35…` | `patron-pagina-paso-1-nombre-nif` | 6 intentos, 1 entrega | PASA (1/1) | 1/1 | 1/1; 5/6 planes completos en total |
+
+**Lectura de la primera corrida (2026-11-30).** El parser lee `## Testigos`: la
+única entrega tiene el plan **5/5** y el encadenado 1/1. El plan está escrito en
+las 6 Ejecuciones; 5/6 completos (la 4 con una desviación aceptable, la 6 con
+3/5). El problema de esta corrida es el **trigger**: 5 de 6 artefactos no
+invocaron `implement-pattern` (3 EXCELENTE). Es el issue 43, no el plan: el paso
+`implement-*` no fuerza el skill bajo test, y el `encadenado` usa el mismo
+comodín. La segunda corrida separa ese ruido del eje `plan`.
