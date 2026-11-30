@@ -12,8 +12,8 @@ sigue fallando.
 
 **Status:** ready-for-human
 
-**Status depende de:** mergear la rama `improve/preflight-componente-suelto` en
-`desy-skills` y re-pinear; la medida local ya supera el criterio.
+**Status depende de:** la medida está hecha sobre el pin `77a8c7d` + el merge
+`d721b1f`; queda el PR/merge y el `bump-pin`.
 
 - [x] Diagnosticar por qué no se dispara: leer la `description`, el prompt del
       Caso y las invocaciones de las Ejecuciones que no lo llamaron
@@ -107,3 +107,18 @@ quede en el chat no cuenta (precedente del ticket 22). Dos corridas consecutivas
 Las dos dan **PASA** y cumplen el criterio: **3 entregas en 3 intentos, 0
 hallazgos de trigger**. Árbol `c5dac62…`, el de la rama local. PASA sostenido:
 sí. Queda el merge y el `bump-pin`.
+
+### Medida 3 — sobre el pin actual (2026-11-30)
+
+La rama se mergeó con `77a8c7d` (el pin actual) en `d721b1f`, resolviendo el
+conflicto de `desy-preflight-check`: la ruta del componente suelto convive con el
+bucle de `design-match`. Dos corridas de 3 intentos con `--skills-local`:
+
+| Corrida | Intentos | Entregas | Correctas | Hallazgos de trigger |
+|---|---|---|---|---|
+| 1 | 3 | 3 | 3 | 0 |
+| 2 | 3 | 3 | 3 | 0 |
+
+Flujo observado: `preflight-check → implement-component` (y
+`validate-accessibility` en dos de las tres). **PASA sostenido** en el pin actual;
+queda el PR/merge y el `bump-pin`.

@@ -4,7 +4,7 @@
 
 **Origen:** Caso `implement-component/boton-primario`, árbol `a0b29172eeb8…`, Ejecución 2 de `reports/suite/ejecuciones/implement-component/boton-primario/2.json`. Es un hallazgo de trigger: no hay un Check que falle.
 
-**Estado:** aplicada en la rama `improve/preflight-componente-suelto` (commit `b1a903e`); la medida del 27/11 **supera** el criterio. Pendiente de PR, merge y `bump-pin`.
+**Estado:** aplicada en la rama `improve/preflight-componente-suelto` (merge `d721b1f` sobre `77a8c7d`); medida hecha; pendiente PR/merge y `bump-pin`.
 
 ---
 
@@ -121,8 +121,8 @@ aunque el trigger quede a cero; el arreglo entonces es del estímulo del Caso
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-**Se cierra con la medida**, pendiente de PR, merge y `bump-pin`. Aplicado en
-`desy-skills`, rama `improve/preflight-componente-suelto`, commit `b1a903e`.
+**Medida hecha; pendiente PR/merge y `bump-pin`.** Aplicado en `desy-skills`,
+rama `improve/preflight-componente-suelto`, merge `d721b1f` sobre `77a8c7d`.
 
 ### Medida 1 — antes de pedir el fichero
 
@@ -157,3 +157,18 @@ comando:
 Las dos dan **PASA** y cumplen el criterio del ticket 43: **3 entregas en 3
 intentos y 0 hallazgos de trigger**. Árbol `c5dac62…` (el de la rama local).
 PASA sostenido: sí.
+
+### Medida 3 — sobre el pin actual (2026-11-30)
+
+La rama se mergeó con `77a8c7d` en `d721b1f`, resolviendo el conflicto de
+`desy-preflight-check`: la ruta del componente suelto convive con el bucle de
+`design-match`. Dos corridas de 3 intentos con `--skills-local`:
+
+| Corrida | Intentos | Entregas | Correctas | Hallazgos de trigger |
+|---|---|---|---|---|
+| 1 | 3 | 3 | 3 | 0 |
+| 2 | 3 | 3 | 3 | 0 |
+
+Flujo observado: `preflight-check → implement-component` (y
+`validate-accessibility` en dos de las tres). **PASA sostenido** en el pin actual;
+queda el PR/merge y el `bump-pin`.

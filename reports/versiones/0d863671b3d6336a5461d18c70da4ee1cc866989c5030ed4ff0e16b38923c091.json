@@ -1,0 +1,71 @@
+{
+  "arbolHash": "0d863671b3d6336a5461d18c70da4ee1cc866989c5030ed4ff0e16b38923c091",
+  "pin": {
+    "ref": "local",
+    "commit": "local",
+    "fecha": "2026-11-30"
+  },
+  "starter": {
+    "ref": "37748bd",
+    "commit": "37748bdede1ba8d5b0190f24cdbc14c91f7059f5",
+    "fecha": "2026-07-24",
+    "repo": "https://bitbucket.org/sdaragon/desy-html-starter.git"
+  },
+  "skills": [
+    {
+      "skill": "implement-component",
+      "casos": [
+        {
+          "caso": "boton-primario",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 4,
+            "total": 4
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    }
+  ],
+  "corridas": [
+    {
+      "fecha": "2026-11-30T22:01:43.227Z",
+      "veredictos": {
+        "implement-component/boton-primario": "PASA"
+      }
+    },
+    {
+      "fecha": "2026-11-30T22:04:08.485Z",
+      "veredictos": {
+        "implement-component/boton-primario": "PASA"
+      }
+    }
+  ]
+}
