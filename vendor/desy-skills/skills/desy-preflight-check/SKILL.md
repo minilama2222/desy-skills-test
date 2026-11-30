@@ -38,6 +38,64 @@ Si `PROYECTO_NO_EXISTE`, antes va `desy-scaffold-project` (Paso 2). `desy-choose
 
 **Regla:** la página **no está terminada** hasta haber invocado `desy-design-match` **sobre la página ya implementada** (su última vuelta) y `desy-validate-accessibility`, y haber pasado el checklist de salida (Paso 5). Un build en verde no es «terminado». Una invocación que solo leyó la referencia **no** cumple el paso 4: hay que volver a invocarlo sobre el HTML que se entrega.
 
+## Plan de página: el estado fuera de la conversación
+
+Cuando la tarea sea **maquetar una página**, el orden no se fía a la memoria:
+escribe el plan en `.desy/<pagina>.plan.md` y **relee el paso que toca antes de
+cada invocación**. Es el mismo orden de la tabla de arriba, con el **testigo** de
+cada paso.
+
+Al empezar, crea `.desy/` si no existe y el plan con los cinco pasos:
+
+```md
+# Plan de <pagina>
+
+## Pasos
+- [ ] preflight-check
+- [ ] choose-page-template
+- [ ] implement-*
+- [ ] design-match
+- [ ] validate-accessibility
+
+## Testigos
+- preflight-check: plan creado
+- choose-page-template: plantilla: <id>
+- implement-*: fichero: src/<pagina>.html
+- design-match: tabla: <N> filas, <M> bloqueantes
+- validate-accessibility: h1 ✓ fieldset ✓ labels ✓ skip-link ✓
+```
+
+Trabaja el **primer paso sin `[x]`**: cada paso está bloqueado por el anterior.
+Antes de invocarlo, relee el plan; al volver, marca el paso en `## Pasos` y
+escribe su **testigo** en `## Testigos`. Márcalo solo si cumple el criterio:
+
+| Paso | Testigo | Está hecho cuando |
+|---|---|---|
+| `preflight-check` | `plan creado` | el plan existe con los cinco pasos |
+| `choose-page-template` | `plantilla: <id>` | la plantilla está elegida y anotada |
+| `implement-*` | `fichero: src/<pagina>.html` | el fichero existe |
+| `design-match` | `tabla: <N> filas, <M> bloqueantes` | la **última** vuelta, sobre el HTML final, deja `0 bloqueantes` o una desviación declarada |
+| `validate-accessibility` | `h1 ✓ fieldset ✓ labels ✓ skip-link ✓` | los cuatro pasan |
+
+`design-match` puede llamarse **varias veces**: una línea por vuelta en
+`## Testigos`, o la misma línea actualizada. La que cierra el paso es la
+**última**, sobre el HTML final; las vueltas anteriores pueden tener
+bloqueantes. La línea final es `tabla: <N> filas, 0 bloqueantes`: la historia de
+correcciones va en `## Notas`, no en el testigo.
+
+Márcalo solo si cumple el criterio; si no, escribe
+`desviación: <paso> — <motivo>` o vuelve al paso. Al terminar, escribe `LISTO`
+solo si los cinco pasos están hechos o declarados como desviación.
+
+El plan es **estado**, no un entregable: vive en `.desy/`, no en `src/` ni en
+`dist/`, y se escribe con las herramientas de ficheros. Los cinco pasos de la
+tabla son los que cuentan; los pasos extra (por ejemplo `component-recognizer`)
+son notas y no sustituyen a ninguno.
+
+El plan queda en el proyecto y se puede revisar: el testigo debe coincidir con
+lo que hiciste. `LISTO` cierra el plan, no la página: la página se cierra con
+`desy-validate-accessibility` y el checklist de salida (Paso 5).
+
 ## Cómo aplicar
 
 ### Paso 1: Detección de existencia del proyecto
@@ -81,7 +139,7 @@ Devuelve al usuario:
 Con el proyecto identificado, elige la ruta **antes** de invocar o de leer los `_examples`:
 
 - **Componente suelto** (un botón, un input, una tabla, un modal; no una página): invoca `desy-implement-component` antes de escribir. No pases por `desy-choose-page-template`.
-- **Página**: invoca con la herramienta `Skill` las skills de la secuencia de «Posición en el workflow DESY», en ese orden:
+- **Página**: invoca con la herramienta `Skill` las skills de la secuencia de «Posición en el workflow DESY», en ese orden. Antes de la primera invocación, crea el plan de página (ver «Plan de página»); antes de cada una, relee el paso que toca:
   1. Si hay imagen (screenshot, mockup, `referencia.png`): `desy-component-recognizer` **antes** de escribir código. Su tabla de salida (componente, variante, tamaño, fieldset) es la lista de trabajo.
   2. `desy-choose-page-template`.
   3. Las skills de implementación que pida la tabla del recognizer.
