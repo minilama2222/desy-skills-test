@@ -59,4 +59,4 @@ El bloqueo real es el **trigger**: 5 de 6 artefactos por corrida no invocan
 mismo comodín. Es el issue 43, que se trabaja aparte.
 
 El plan se queda como eje **diagnóstico**, no gate: se escribe, se lee y
-atribuye; no mejora el orden ni el disparo. La v3 cierra el ciclo del plan.
+atribuye; no mejora el orden ni el disparo. La v3 cierra el ciclo del plan. PR #45 mergeado y pin `5590aa7`.

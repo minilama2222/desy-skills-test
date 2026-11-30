@@ -11,10 +11,7 @@ verificarlo.
 **Blocked by:** — (va después de la decisión de la vía 1, issue 42, que está
 `done`).
 
-**Status:** ready-for-human
-
-**Status depende de:** las medidas de la v1, v2 y v3 están hechas; el plan se
-queda como eje diagnóstico. PR #45 abierto; queda el merge y el `bump-pin`.
+**Status:** done — PR #45 mergeado y pin bumpeado a `5590aa7`.
 
 **Ciclo:** [plan-de-pagina](../ciclos/plan-de-pagina.md)
 
@@ -127,8 +124,7 @@ no gate. v2 medida: **2/3** y **2/2** correctas; plan **1/3** y **1/2**. El plan
 se escribe en `## Pasos` + `## Testigos`; la v3 alinea plantilla y parser con ese
 formato y deja la línea final de `design-match` en `tabla: N filas, 0
 bloqueantes`. La v3 se midió: plan **1/1** y **0/1**; el trigger cae a **1/6** en
-las dos corridas, que es el issue 43. PR #45 abierto; queda el merge y el
-`bump-pin`.
+las dos corridas, que es el issue 43. PR #45 mergeado y pin `5590aa7`.
 
 ## Lo que no debe hacer
 
