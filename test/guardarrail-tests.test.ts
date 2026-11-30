@@ -51,8 +51,12 @@ describe("el gate corre la suite por `test:gate`, no por vitest pelado", () => {
     scripts: Record<string, string>;
   };
 
-  it("el `precommit` termina en `test:gate`", () => {
-    expect(pkg.scripts.precommit).toMatch(/&& npm run test:gate$/);
+  it("el `precommit` termina en `test:gate`, con o sin argumentos para el lanzador", () => {
+    // Los argumentos son para `test-gate.mjs` (p. ej. `--maxWorkers=1`, que evita
+    // que la suite agote la memoria de una máquina pequeña). Lo que este test
+    // prohíbe es que el `precommit` llame a `vitest` pelado y vuelva el ruido.
+    expect(pkg.scripts.precommit).toMatch(/&& npm run test:gate( -- .+)?$/);
+    expect(pkg.scripts.precommit).not.toMatch(/&&\s*(npx\s+)?vitest\b/);
   });
 
   it("`test:gate` no es a su vez un `vitest` pelado", () => {
