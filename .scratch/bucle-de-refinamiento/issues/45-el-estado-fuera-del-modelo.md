@@ -17,6 +17,8 @@ verificarlo.
 eje); aplicar la petición en `desy-skills` y medir 2×6 es humano. El ticket no se
 cierra hasta que la medida exista.
 
+**Ciclo:** [plan-de-pagina](../ciclos/plan-de-pagina.md)
+
 ---
 
 ## La evidencia que lo motiva (2026-11-29)
