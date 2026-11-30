@@ -1,5 +1,5 @@
 import type { AnclaDeSkill, ContradiccionDeSkill } from "./caso.js";
-import type { ResultadoEjecucion } from "./ejecutar.js";
+import { cuentaComoEntrega, type ResultadoEjecucion } from "./ejecutar.js";
 import type { DetalleCheck } from "./grader.js";
 import { esHallazgoDeTrigger } from "./scorecard.js";
 import { trazaDeAssert, type TrazaCheck } from "./traza.js";
@@ -552,9 +552,12 @@ export function renderInformeCaso(
   }
 
   // El encadenado va aparte del Grade (ADR-0022): mide el proceso, no la página.
-  // Se cuenta sobre las que entregaron: una sin artefacto no es un cierre roto.
+  // Se cuenta sobre las entregas que deciden el veredicto —con Artefacto y
+  // habiendo alcanzado el skill—, la misma vara que el Scorecard: una Ejecución
+  // con Artefacto que no invocó el skill es el hallazgo de trigger, no una
+  // entrega del Caso.
   const flujos = ejecuciones
-    .filter((e) => e.entrega === "con-artefacto")
+    .filter(cuentaComoEntrega)
     .flatMap((e) => e.detalle.filter(esDelFlujo));
   if (flujos.length > 0) {
     const ok = flujos.filter((d) => d.passed).length;
@@ -567,10 +570,10 @@ export function renderInformeCaso(
     );
   }
 
-  // El plan también es proceso (ADR-0023): se cuenta sobre Entregas y no cambia
-  // el Grade. Una Entrega sin plan no es un plan incompleto: es anterior al
-  // issue 45, y se dice aparte.
-  const entregas = ejecuciones.filter((e) => e.entrega === "con-artefacto");
+  // El plan también es proceso (ADR-0023): se cuenta sobre las entregas que
+  // deciden el veredicto, la misma vara que el Scorecard. Una Entrega sin plan no
+  // es un plan incompleto: es anterior al issue 45, y se dice aparte.
+  const entregas = ejecuciones.filter(cuentaComoEntrega);
   const conPlan = entregas.filter((e) => e.plan !== undefined);
   if (conPlan.length > 0) {
     const ok = conPlan.filter((e) => e.plan!.completo).length;

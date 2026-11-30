@@ -38,4 +38,15 @@ npm run run -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif 
 | Fecha | Versión | Caso | Entregas | Veredicto | Encadenado | Plan |
 |---|---|---|---|---|---|---|
 | 2026-11-29 | `77a8c7d` (issue 42) | `patron-pagina-paso-1-nombre-nif` | 12 intentos | PASA | 11/12 | — (no existía) |
+| 2026-11-30 | `skill/plan-de-pagina` (`6bbd219`), árbol `518ab46f…` | `patron-pagina-paso-1-nombre-nif` | 6 intentos, 3 entregas | PASA (1/3 correctas) | 3/3 | 0/3 con el parser estricto; **5/6 planes escritos**, 2/3 entregas completas al re-leerlos |
 | pendiente | rama `skill/plan-de-pagina` | `patron-pagina-paso-1-nombre-nif` | | | | |
+
+**Primera corrida (2026-11-30).** El plan se escribió en las **6** Ejecuciones.
+El eje salió 0/3 porque el parser exigía la evidencia pegada al nombre del paso y
+el SUT escribe variantes naturales (`implement-component + implement-layout-patterns
+— fichero: …`, `_template.logged-selector.njk` sin el prefijo `plantilla:`).
+Corregido el parser antes de la segunda corrida. La Ejecución 3 —la única con el
+plan incompleto— es también la que no cerró `design-match`/`validate-accessibility`
+y la que falla `fidelidad-gap`: el plan **sí atribuye** el fallo. La Ejecución 1
+declara `fieldset ✓` en el plan y la página falla `fieldset-con-legend`: el plan
+no prueba la verdad de la evidencia; el guard de la página sí.

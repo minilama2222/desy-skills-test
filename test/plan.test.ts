@@ -175,4 +175,39 @@ LISTO
     expect(resultado.ok).toBe(5);
     expect(resultado.completo).toBe(true);
   });
+
+  it("acepta la evidencia detrás de varios skills de implementación", () => {
+    const resultado = evaluarPlan(
+      "- [x] implement-component + implement-layout-patterns + implement-pattern — fichero: src/p.html\n",
+      ["implement-*"],
+      ["implement-component", "implement-layout-patterns", "implement-pattern"],
+    );
+
+    expect(resultado.ok).toBe(1);
+  });
+
+  it("acepta la plantilla por su fichero cuando falta el prefijo plantilla:", () => {
+    const resultado = evaluarPlan(
+      "- [x] choose-page-template — _template.logged-selector.njk (webapp)\n",
+      ["choose-page-template"],
+      ["choose-page-template"],
+    );
+
+    expect(resultado.ok).toBe(1);
+  });
+
+  it("si un paso aparece varias veces, vale la línea que trae la evidencia pedida", () => {
+    const resultado = evaluarPlan(
+      `
+- [x] implement-layout-patterns — fieldset+legend, rejilla
+- [x] implement-component — inputs
+- [x] implement-* — fichero: src/p.html
+`,
+      ["implement-*"],
+      ["implement-layout-patterns", "implement-component"],
+    );
+
+    expect(resultado.ok).toBe(1);
+    expect(resultado.pasos[0]!.evidencia).toBe("fichero: src/p.html");
+  });
 });

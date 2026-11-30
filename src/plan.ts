@@ -68,9 +68,15 @@ export interface ResultadoPlan {
   sinPlan: boolean;
 }
 
-const LINEA_PASO = /^\s*[-*]\s+\[([ xX])\]\s+(\S+)\s*(?:[—–-]\s*(.*))?\s*$/;
+const LINEA_PASO = /^\s*[-*]\s+\[([ xX])\]\s+(\S+)(.*)$/;
 const LINEA_DESVIACION = /^\s*desviaci[oó]n\s*:\s*(\S+)\s*[—–-]\s*(.+?)\s*$/i;
 const LINEA_LISTO = /^\s*LISTO\b/i;
+/**
+ * El separador entre el paso y su evidencia: un guion rodeado de espacios. No
+ * vale cualquier guion: los nombres de skill llevan guiones (`preflight-check`)
+ * y el plan no puede partirse por ellos.
+ */
+const SEPARADOR_DE_EVIDENCIA = /\s[—–-]\s/;
 
 /**
  * El nombre del paso, sin el prefijo `desy-` y en minúsculas: el SUT puede
@@ -106,7 +112,19 @@ export function parsePlan(texto: string): PlanDePagina {
     const match = LINEA_PASO.exec(linea);
     if (match === null) continue;
     const [, marca, paso, resto] = match;
-    const evidencia = resto?.trim();
+    // La evidencia empieza en el primer guion rodeado de espacios, no
+    // necesariamente pegado al nombre del paso: el SUT escribe cosas como
+    // `implement-component + implement-layout-patterns — fichero: ...` y el
+    // nombre canónico (`implement-*`) sigue siendo el mismo paso.
+    const textoResto = resto ?? "";
+    const corte = textoResto.search(SEPARADOR_DE_EVIDENCIA);
+    const evidencia =
+      corte === -1
+        ? undefined
+        : textoResto
+            .slice(corte)
+            .replace(/^\s*[—–-]\s*/, "")
+            .trim();
     const esDesviacion =
       evidencia !== undefined && /^desviaci[oó]n\s*:/i.test(evidencia);
     pasos.push({
@@ -131,10 +149,12 @@ function evidenciaValida(esperado: string, evidencia: string | undefined): boole
   if (evidencia === undefined || evidencia.trim().length === 0) return false;
   const texto = evidencia.trim();
   if (esperado === "preflight-check") return true;
-  if (esperado === "choose-page-template") return /^plantilla\s*:\s*\S+/i.test(texto);
-  if (esperado === "implement-*") return /^fichero\s*:\s*\S+\.html?/i.test(texto);
+  if (esperado === "choose-page-template") {
+    return /plantilla\s*:\s*\S+/i.test(texto) || /_template\.[\w.-]+\.njk/i.test(texto);
+  }
+  if (esperado === "implement-*") return /fichero\s*:\s*\S+\.html?/i.test(texto);
   if (esperado === "design-match") {
-    return /^tabla\s*:\s*\d+\s+filas?\s*,\s*\d+\s+bloqueantes?/i.test(texto);
+    return /tabla\s*:\s*\d+\s+filas?\s*,\s*\d+\s+bloqueantes?/i.test(texto);
   }
   if (esperado === "validate-accessibility") {
     return (
@@ -173,9 +193,20 @@ export function evaluarPlan(
 
   const plan = texto === undefined ? { pasos: [], listo: false } : parsePlan(texto);
   const pasos = pasosCanonicos.map((esperado): PasoEvaluado => {
-    const encontrado = plan.pasos.find((p) =>
+    // Un paso puede aparecer varias veces: el SUT detalla `implement-layout-patterns`,
+    // `implement-component` y `implement-*` en líneas separadas. Vale la primera
+    // que tenga la evidencia con la forma pedida; si ninguna la tiene, la primera
+    // encontrada, para que el informe enseñe lo que el SUT escribió.
+    const encontrados = plan.pasos.filter((p) =>
       pasoCoincide(normalizarPaso(p.paso), normalizarPaso(esperado)),
     );
+    const encontrado =
+      encontrados.find(
+        (p) =>
+          p.hecho &&
+          p.desviacion === undefined &&
+          evidenciaValida(esperado, p.evidencia),
+      ) ?? encontrados[0];
     const invocado = invocaciones.some((i) =>
       pasoCoincide(normalizarPaso(i), normalizarPaso(esperado)),
     );
