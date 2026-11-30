@@ -129,8 +129,14 @@ cuando; `design-match` se declara **iterativo** (la última vuelta, sobre el HTM
 final, con 0 bloqueantes o una desviación declarada); el plan se cruza con el
 transcript y `LISTO` se separa de la página. Commit `22a9213` en la misma rama.
 
-La medida de la v2 está pendiente: dos corridas de 6 intentos con el parser nuevo
-(última vuelta + 0 bloqueantes). La v1 queda como la primera medida, no como la
-definitiva.
+La v2 se midió en dos corridas de 6 intentos: **2/3** y **2/2** entregas
+correctas; el encadenado **3/3** y **2/2**; el plan **1/3** y **1/2**. La página
+mejora, pero el SUT escribió el plan en `## Pasos` + `## Testigos` y el parser
+solo leía la forma de una línea.
+
+**v3 (2026-11-30).** La plantilla refleja las dos secciones y el parser las lee,
+fusionando el testigo con su paso; `design-match` deja la línea final
+`tabla: N filas, 0 bloqueantes` y la historia en `## Notas`. Commit `8c569db`.
+La medida de la v3 está pendiente.
 
 Pendiente: PR de la rama y `bump-pin`.

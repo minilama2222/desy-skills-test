@@ -1,0 +1,38 @@
+# Ciclo: plan-de-pagina-v3
+
+**Estado:** midiendo
+**Fase:** 4
+**Base:** 702dae42352e2eb5eaf1b49200662ee07f6906bcbafe1f754ff00c65b6cf8d83 (la versión de la v2)
+**Skills en foco:** `preflight-check` (la petición); `implement-pattern` (el skill del Caso que se mide)
+**Casos:** `implement-pattern/pagina/patron-pagina-paso-1-nombre-nif`
+
+## Agenda
+
+| Caso | Qué falló | Cambio | Petición |
+|---|---|---|---|
+| `implement-pattern/patron-pagina-paso-1-nombre-nif` | La v2 escribió el plan en `## Pasos` + `## Testigos`; el parser solo leía la forma de una línea y el eje `plan` daba 1/3 y 1/2 aunque los planes estaban completos. | v3: la plantilla muestra las dos secciones; el parser fusiona el testigo con su paso; la línea final de `design-match` es `tabla: N filas, 0 bloqueantes` y la historia va en `## Notas`. | [peticion-plan-de-pagina.md](../peticiones/peticion-plan-de-pagina.md) (v3, `8c569db`) |
+
+**Fase 2 cerrada (2026-11-30).** La v3 está en la misma rama
+`skill/plan-de-pagina`, commit `8c569db`. El parser de `desy-skills-test` lee
+`## Testigos` y lo fusiona con `## Pasos`.
+
+## Medida (fase 4, pendiente)
+
+```bash
+npm run suite -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif \
+  --n 6 --tope 6 --skills-local /root/work/desy-skills-plan-de-pagina
+```
+
+- **Dos corridas de 6 intentos.**
+- Mira el eje `plan`: el testigo de cada paso y la última vuelta de
+  `design-match` con 0 bloqueantes o desviación.
+- `encadenado` no debe bajar de 11/12.
+- **Criterio de muerte:** si el plan no está completo en ninguna Ejecución y no
+  permite atribuir el fallo, se archiva; si permite atribuirlo, se queda.
+- No se toca el repo mientras corre (ticket 17).
+
+## Corridas
+
+| Fecha | Versión | Caso | Entregas | Veredicto | Encadenado | Plan |
+|---|---|---|---|---|---|---|
+| pendiente | `8c569db` | `patron-pagina-paso-1-nombre-nif` | | | | |

@@ -69,6 +69,13 @@ export interface ResultadoPlan {
 }
 
 const LINEA_PASO = /^\s*[-*]\s+\[([ xX])\]\s+(\S+)(.*)$/;
+/**
+ * Un testigo de la sección `## Testigos`: `- design-match: tabla: 4 filas, 0
+ * bloqueantes`. El SUT separa los pasos (checkboxes) de sus testigos (una lista
+ * con dos puntos), y las dos formas son el mismo plan. El nombre del paso puede
+ * llevar guiones y el comodín (`implement-*`).
+ */
+const LINEA_TESTIGO = /^\s*[-*]\s+([a-z][\w*-]*)\s*:\s*(.+?)\s*$/i;
 const LINEA_DESVIACION = /^\s*desviaci[oó]n\s*:\s*(\S+)\s*[—–-]\s*(.+?)\s*$/i;
 const LINEA_LISTO = /^\s*LISTO\b/i;
 /**
@@ -87,6 +94,11 @@ function normalizarPaso(paso: string): string {
   return paso.replace(/^desy-/, "").toLowerCase();
 }
 
+/** El paso del plan con ese nombre, si ya se escribió en otra sección. */
+function buscarPaso(pasos: readonly PasoDelPlan[], nombre: string): PasoDelPlan | undefined {
+  return pasos.find((p) => normalizarPaso(p.paso) === normalizarPaso(nombre));
+}
+
 /** Lee el plan. No lo valida: eso es `evaluarPlan`, que conoce el Flujo. */
 export function parsePlan(texto: string): PlanDePagina {
   const pasos: PasoDelPlan[] = [];
@@ -98,9 +110,9 @@ export function parsePlan(texto: string): PlanDePagina {
       continue;
     }
 
-    const desviacion = LINEA_DESVIACION.exec(linea);
-    if (desviacion !== null) {
-      const [, paso, motivo] = desviacion;
+    const lineaDesviacion = LINEA_DESVIACION.exec(linea);
+    if (lineaDesviacion !== null) {
+      const [, paso, motivo] = lineaDesviacion;
       const existente = pasos.find(
         (p) => normalizarPaso(p.paso) === normalizarPaso(paso!),
       );
@@ -110,31 +122,64 @@ export function parsePlan(texto: string): PlanDePagina {
     }
 
     const match = LINEA_PASO.exec(linea);
-    if (match === null) continue;
-    const [, marca, paso, resto] = match;
-    // La evidencia empieza en el primer guion rodeado de espacios, no
-    // necesariamente pegado al nombre del paso: el SUT escribe cosas como
-    // `implement-component + implement-layout-patterns — fichero: ...` y el
-    // nombre canónico (`implement-*`) sigue siendo el mismo paso.
-    const textoResto = resto ?? "";
-    const corte = textoResto.search(SEPARADOR_DE_EVIDENCIA);
-    const evidencia =
-      corte === -1
-        ? undefined
-        : textoResto
-            .slice(corte)
-            .replace(/^\s*[—–-]\s*/, "")
-            .trim();
-    const esDesviacion =
-      evidencia !== undefined && /^desviaci[oó]n\s*:/i.test(evidencia);
-    pasos.push({
-      paso: paso!,
-      hecho: marca!.toLowerCase() === "x",
-      ...(evidencia === undefined || evidencia.length === 0 ? {} : { evidencia }),
-      ...(esDesviacion
-        ? { desviacion: evidencia.replace(/^desviaci[oó]n\s*:\s*/i, "").trim() }
-        : {}),
-    });
+    if (match !== null) {
+      const [, marca, paso, resto] = match;
+      // La evidencia empieza en el primer guion rodeado de espacios, no
+      // necesariamente pegado al nombre del paso: el SUT escribe cosas como
+      // `implement-component + implement-layout-patterns — fichero: ...` y el
+      // nombre canónico (`implement-*`) sigue siendo el mismo paso.
+      const textoResto = resto ?? "";
+      const corte = textoResto.search(SEPARADOR_DE_EVIDENCIA);
+      const evidencia =
+        corte === -1
+          ? undefined
+          : textoResto
+              .slice(corte)
+              .replace(/^\s*[—–-]\s*/, "")
+              .trim();
+      const esDesviacion =
+        evidencia !== undefined && /^desviaci[oó]n\s*:/i.test(evidencia);
+      const hecho = marca!.toLowerCase() === "x";
+      const desviacion = esDesviacion
+        ? evidencia!.replace(/^desviaci[oó]n\s*:\s*/i, "").trim()
+        : undefined;
+      const existente = buscarPaso(pasos, paso!);
+      if (existente !== undefined) {
+        existente.hecho = hecho;
+        if (evidencia !== undefined) {
+          existente.evidencia = evidencia;
+          if (desviacion !== undefined) existente.desviacion = desviacion;
+        }
+      } else {
+        pasos.push({
+          paso: paso!,
+          hecho,
+          ...(evidencia === undefined || evidencia.length === 0 ? {} : { evidencia }),
+          ...(desviacion === undefined ? {} : { desviacion }),
+        });
+      }
+      continue;
+    }
+
+    const testigo = LINEA_TESTIGO.exec(linea);
+    if (testigo === null) continue;
+    const [, paso, evidencia] = testigo;
+    const esDesviacion = /^desviaci[oó]n\s*:/i.test(evidencia!);
+    const desviacion = esDesviacion
+      ? evidencia!.replace(/^desviaci[oó]n\s*:\s*/i, "").trim()
+      : undefined;
+    const existente = buscarPaso(pasos, paso!);
+    if (existente !== undefined) {
+      existente.evidencia = evidencia!.trim();
+      if (desviacion !== undefined) existente.desviacion = desviacion;
+    } else {
+      pasos.push({
+        paso: paso!,
+        hecho: false,
+        evidencia: evidencia!.trim(),
+        ...(desviacion === undefined ? {} : { desviacion }),
+      });
+    }
   }
 
   return { pasos, listo };

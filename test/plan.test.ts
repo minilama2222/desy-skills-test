@@ -63,6 +63,22 @@ desviación: design-match — no hay imagen de referencia
 
     expect(plan.pasos[0]!.desviacion).toBe("sin mockup");
   });
+
+  it("lee el plan en dos secciones: Pasos y Testigos", () => {
+    const plan = parsePlan(`
+## Pasos
+- [x] preflight-check
+- [x] design-match
+
+## Testigos
+- preflight-check: plan creado
+- design-match: tabla: 4 filas, 0 bloqueantes
+`);
+
+    const designMatch = plan.pasos.find((p) => p.paso === "design-match");
+    expect(designMatch?.hecho).toBe(true);
+    expect(designMatch?.evidencia).toBe("tabla: 4 filas, 0 bloqueantes");
+  });
 });
 
 describe("evaluarPlan: el cruce con el Flujo y el transcript", () => {
@@ -75,6 +91,60 @@ describe("evaluarPlan: el cruce con el Flujo y el transcript", () => {
     expect(resultado.aceptable).toBe(true);
     expect(resultado.listo).toBe(true);
     expect(resultado.sinPlan).toBe(false);
+  });
+
+  it("evalúa el plan en dos secciones (Pasos + Testigos)", () => {
+    const resultado = evaluarPlan(
+      `
+## Pasos
+- [x] preflight-check
+- [x] choose-page-template
+- [x] implement-*
+- [x] design-match
+- [x] validate-accessibility
+
+## Testigos
+- preflight-check: plan creado
+- choose-page-template: plantilla: logged
+- implement-*: fichero: src/p.html
+- design-match: tabla: 4 filas, 0 bloqueantes
+- validate-accessibility: h1 ✓ fieldset ✓ labels ✓ skip-link ✓
+LISTO
+`,
+      PASOS,
+      INVOCACIONES,
+    );
+
+    expect(resultado.ok).toBe(5);
+    expect(resultado.completo).toBe(true);
+  });
+
+  it("en Testigos, la última línea de design-match es la que cuenta", () => {
+    const resultado = evaluarPlan(
+      `
+## Pasos
+- [x] design-match
+
+## Testigos
+- design-match: tabla: 8 filas, 3 bloqueantes
+- design-match: tabla: 2 filas, 0 bloqueantes
+`,
+      ["design-match"],
+      ["design-match"],
+    );
+
+    expect(resultado.ok).toBe(1);
+    expect(resultado.pasos[0]!.evidencia).toBe("tabla: 2 filas, 0 bloqueantes");
+  });
+
+  it("la historia de correcciones no cierra: la línea final debe ser 0 bloqueantes", () => {
+    const resultado = evaluarPlan(
+      "- [x] design-match — tabla: 8 filas, 3 bloqueantes, 0 tras correcciones\n",
+      ["design-match"],
+      ["design-match"],
+    );
+
+    expect(resultado.ok).toBe(0);
   });
 
   it("marcar sin evidencia no cierra el paso", () => {

@@ -13,9 +13,10 @@ verificarlo.
 
 **Status:** ready-for-human
 
-**Status depende de:** la medida está hecha (dos corridas, 12/12 planes
-escritos; 5/6 y 4/6 completos). Queda el PR de `skill/plan-de-pagina` y el
-`bump-pin`; el plan se queda como eje diagnóstico, no gate.
+**Status depende de:** las medidas de la v1 y la v2 están hechas; la v3
+(plantilla + parser con `## Testigos`) está pendiente de medir. Queda el PR de
+`skill/plan-de-pagina` y el `bump-pin`; el plan se queda como eje diagnóstico, no
+gate.
 
 **Ciclo:** [plan-de-pagina](../ciclos/plan-de-pagina.md)
 
@@ -124,9 +125,10 @@ El plan **no mejora** el encadenado (11/12 de baseline), pero **sí atribuye** l
 fallos: la Ejecución 3 de la corrida 1 no cerró `design-match`/`validate` y falla
 `fidelidad-gap`; la Ejecución 5 de la corrida 2 tiene plan 5/5 y la página falla
 `labels-visibles`, `tokens` y `checkbox-rgpd`. Se queda como eje **diagnóstico**,
-no gate. v2 aplicada: criterio por paso, `design-match` iterativo (la última
-vuelta, con 0 bloqueantes o desviación) y `LISTO` separado de la página; la
-medida de la v2 está pendiente.
+no gate. v2 medida: **2/3** y **2/2** correctas; plan **1/3** y **1/2**. El plan
+se escribe en `## Pasos` + `## Testigos`; la v3 alinea plantilla y parser con ese
+formato y deja la línea final de `design-match` en `tabla: N filas, 0
+bloqueantes`. La medida de la v3 está pendiente.
 
 ## Lo que no debe hacer
 

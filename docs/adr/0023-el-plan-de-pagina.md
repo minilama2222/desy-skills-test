@@ -33,7 +33,9 @@ su memoria. Si vive en un fichero, alguien puede leerlo; y un test, verificarlo.
    el transcript; **no** verifica el resto del contenido de la tabla. Marcar sin
    hacer es más caro que hacer, pero no imposible: se acepta a sabiendas. (v2,
    2026-11-30: la v1 solo miraba la forma; la v2 añade el número de bloqueantes y
-   la última vuelta de un paso iterativo.)
+   la última vuelta de un paso iterativo. v3, 2026-11-30: el plan se lee en
+   `## Pasos` + `## Testigos`, y la línea final de `design-match` es la que
+   cuenta.)
 5. **La válvula es una línea del plan**: `desviación: <paso> — <motivo>`. El
    check la acepta y la cuenta. `ask-desy` es un router **human-only** (ticket
    46): no lo puede invocar el SUT y no sustituye a la línea.
