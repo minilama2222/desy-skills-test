@@ -27,7 +27,7 @@ Paso **0** y **orquestador** de la cadena. Esta skill no termina al detectar el 
 |---|---|---|---|
 | 1 | `desy-component-recognizer` | Si hay imagen de referencia | Decide componente, variante, tamaño y fieldsets antes de escribir código |
 | 2 | `desy-choose-page-template` | Siempre que la tarea pida una página | La plantilla trae header, footer y el espacio superior del contenido |
-| 3 | `desy-implement-pattern`, `desy-implement-layout-patterns`, `desy-implement-component` | Según la tabla del recognizer: patrón, estructura (fieldset, grid, acciones) o el componente que use la página | Las reglas de fieldset, acciones de página, tamaños y anchos están ahí |
+| 3 | `desy-implement-pattern`, `desy-implement-layout-patterns`, `desy-implement-component` | Si la página pide un patrón de negocio (datos de identidad, contacto, domicilio, cookies, FAQ), invoca **primero** `desy-implement-pattern`; después `desy-implement-layout-patterns` (fieldset, rejilla, acciones) y `desy-implement-component` (controles). Son capas, no alternativas | El patrón trae el contenido; la tabla del recognizer lista componentes, no patrones |
 | 4 | `desy-design-match` | Si hay imagen, **en bucle**: la primera vuelta puede ser antes de implementar (leer las medidas del mockup) y las demás tras cada tanda de cambios; **la última, antes de dar la página por terminada** | Mide tipografía, anchos y márgenes contra la referencia y los lleva al token |
 | 5 | `desy-validate-accessibility` | Siempre, al final | Checklist sin servidor: fieldsets, un solo h1, labels, skip-link |
 | — | `desy-styles-reference` | Cada vez que vayas a escribir una clase de utilidad que no sale de una macro (`mb-`, `gap-`, `w-`, `max-w-`, `grid-cols-`, `text-`) | Evita Tailwind por defecto y valores arbitrarios en px |
@@ -142,7 +142,7 @@ Con el proyecto identificado, elige la ruta **antes** de invocar o de leer los `
 - **Página**: invoca con la herramienta `Skill` las skills de la secuencia de «Posición en el workflow DESY», en ese orden. Antes de la primera invocación, crea el plan de página (ver «Plan de página»); antes de cada una, relee el paso que toca:
   1. Si hay imagen (screenshot, mockup, `referencia.png`): `desy-component-recognizer` **antes** de escribir código. Su tabla de salida (componente, variante, tamaño, fieldset) es la lista de trabajo.
   2. `desy-choose-page-template`.
-  3. Las skills de implementación que pida la tabla del recognizer.
+  3. Si la página pide un patrón de negocio (datos de identidad, contacto, domicilio, cookies, FAQ), `desy-implement-pattern` **primero**; después `desy-implement-layout-patterns` (fieldset, rejilla, acciones) y `desy-implement-component` (controles).
   4. `desy-design-match` (**la última vuelta, sobre la página ya implementada**) y `desy-validate-accessibility` al final, aunque la página «se vea bien».
 
   Si NO hay imagen, empieza en el punto 2.
@@ -182,7 +182,7 @@ grep -oE '(class=|"classes": )"[^"]*"' src/<pagina>.html | grep -E '\[[^]]+\]|(^
 ## Siguiente skill típica
 → Si preflight = NO_EXISTE: `desy-scaffold-project` → volver a invocar `desy-preflight-check` para re-verificar.
 → Si preflight OK y la tarea es un **componente suelto**: `desy-implement-component` (sin `desy-choose-page-template`), y el cierre de siempre con `desy-validate-accessibility`.
-→ Si preflight OK y la tarea es una **página**: la secuencia de «Posición en el workflow DESY», empezando por `desy-component-recognizer` si hay imagen y terminando **siempre** en `desy-design-match` + `desy-validate-accessibility`.
+→ Si preflight OK y la tarea es una **página**: la secuencia de «Posición en el workflow DESY», empezando por `desy-component-recognizer` si hay imagen; si la página pide un patrón de negocio, `desy-implement-pattern` va **antes** de layout y component; termina **siempre** en `desy-design-match` + `desy-validate-accessibility`.
 
 ## Anti-patterns
 
@@ -192,6 +192,7 @@ grep -oE '(class=|"classes": )"[^"]*"' src/<pagina>.html | grep -E '\[[^]]+\]|(^
 - ❌ Continuar planificando 5 pasos de implementación cuando preflight devolvió NO_EXISTE. La cadena se rompe en ese punto — bifurcar a scaffold.
 - ❌ Confundir "directorio con archivos sueltos" (ej. solo `attached_assets/` o `README.md`) con proyecto DESY. El criterio es `package.json` + `node_modules/<librería>`.
 - ❌ Meter un componente suelto en la secuencia de página: `desy-choose-page-template` no aplica a un botón; la ruta es `desy-implement-component` y se invoca antes de leer la librería.
+- ❌ **Montar un patrón de negocio con layout + component** sin invocar `desy-implement-pattern`: un formulario de identidad, un domicilio o una FAQ se reconocen por su contenido, no por su rejilla.
 
 ## Related
 

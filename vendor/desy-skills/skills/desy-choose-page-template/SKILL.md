@@ -25,7 +25,7 @@ Paso **2** de la secuencia de `desy-preflight-check` — antes de implementar. S
 - ❌ **Saltar este paso e ir directo a `desy-implement-pattern`**: sin plantilla, no sabes dónde montar el patrón.
 
 ## Siguiente skill típica
-→ **`desy-scaffold-project`** si preflight = NO_EXISTE. → Paso 3: **`desy-implement-layout-patterns`** para estructurar `contentBlock`, **`desy-implement-pattern`** para el patrón de negocio dentro, **`desy-implement-component`** para componentes sueltos. Si hay imagen y aún no se cargó `desy-component-recognizer`: hacerlo retroactivo. Si página es solo chrome sin `contentBlock` personalizado: `desy-design-match` (paso 4) directo.
+→ **`desy-scaffold-project`** si preflight = NO_EXISTE. → Paso 3: si la página pide un patrón de negocio, **`desy-implement-pattern`** primero; después **`desy-implement-layout-patterns`** para estructurar `contentBlock` y **`desy-implement-component`** para componentes sueltos. Si hay imagen y aún no se cargó `desy-component-recognizer`: hacerlo retroactivo. Si página es solo chrome sin `contentBlock` personalizado: `desy-design-match` (paso 4) directo.
 
 ## Related
 

@@ -28,7 +28,7 @@ Paso **1** de la secuencia de `desy-preflight-check` — SOLO si hay imagen de r
 - ❌ **Hacer «Volver», «Cancelar» o «Ver más» como `c-link`**: son `button` transparente (regla 11). Piloto 01 de desy-skills-evals (2026-10): 15 de 54 runs, los tres modelos.
 
 ## Siguiente skill típica
-→ **`desy-choose-page-template`** (paso 2). → `desy-implement-pattern`, `desy-implement-layout-patterns` o `desy-implement-component` (paso 3) según la tabla de salida. Tras implementar, siempre: `desy-design-match` (paso 4) + `desy-validate-accessibility` (paso 5). Si la librería aún no está decidida, antes `desy-choose-library`.
+→ **`desy-choose-page-template`** (paso 2). → Paso 3: si la página pide un patrón de negocio, **`desy-implement-pattern`** primero; después `desy-implement-layout-patterns` y `desy-implement-component`. Tras implementar, siempre: `desy-design-match` (paso 4) + `desy-validate-accessibility` (paso 5). Si la librería aún no está decidida, antes `desy-choose-library`.
 
 ## El catálogo
 
