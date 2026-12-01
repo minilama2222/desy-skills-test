@@ -8,7 +8,7 @@ mida como un bloqueante, no como un detalle visual.
 
 **Status:** ready-for-human — medido con 0 fallos de `fidelidad-gap`.
 
-**Status depende de:** merge del PR de la rama `improve/design-match-grid-madre` en `desy-skills` y `bump-pin`.
+**Status depende de:** merge del [PR #47](https://github.com/minilama2222/desy-skills/pull/47) en `desy-skills` y `bump-pin`.
 
 - [x] Diagnosticar la rejilla que escribió cada entrega frente al Gold
 - [x] Decidir si el arreglo va en `desy-design-match` (medirla como bloqueante) o
