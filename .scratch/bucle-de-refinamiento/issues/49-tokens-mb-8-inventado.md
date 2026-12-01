@@ -9,8 +9,8 @@ de dar la página por terminada.
 **Status:** ready-for-human — medido con 0 fallos de `tokens-del-sistema` en 6
 entregas (dos corridas de 3); pendiente de merge y `bump-pin`.
 
-**Status depende de:** merge del PR de `improve/design-match-barrido-tokens` en
-`desy-skills` y `bump-pin`.
+**Status depende de:** merge del [PR #48](https://github.com/minilama2222/desy-skills/pull/48)
+(`improve/design-match-barrido-tokens`) y `bump-pin`.
 
 - [x] Diagnosticar la clase ofensora y la sección que la permite
 - [x] Decidir si el arreglo va en `desy-design-match` (barrido de tokens al
@@ -56,7 +56,7 @@ página; el modelo la copió a un `fieldset`.
 ## El cambio
 
 Rama `improve/design-match-barrido-tokens` de `desy-skills`, commit `7d0bbb3`,
-sobre `94c0fb1`:
+sobre `94c0fb1`. PR: <https://github.com/minilama2222/desy-skills/pull/48>.
 
 - La tabla de medidas ya no ofrece `mb-8` como margen escribible: el 32 px es
   interno de la macro y, si hace falta, se redondea a `mb-lg` (28) o `mb-xl`
