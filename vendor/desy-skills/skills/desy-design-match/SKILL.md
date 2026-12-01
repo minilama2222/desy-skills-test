@@ -182,15 +182,16 @@ Alternativas equivalentes según el entorno:
 
 ### Paso 3 — Mide y reporta discrepancias
 
-**Mide primero los anchos y después los márgenes.** Un contenedor demasiado ancho cambia los saltos de línea y la altura de todo lo que va debajo; afinar márgenes antes de corregir el ancho es trabajo perdido.
+**Mide primero la rejilla y los anchos, y después los márgenes.** Una rejilla con otras columnas o un contenedor demasiado ancho cambian los saltos de línea y la altura de todo lo que va debajo; afinar márgenes antes de corregir eso es trabajo perdido.
 
-1. **Anchos**, en este orden:
+1. **Rejilla madre: bloqueante, antes que los anchos.** Mide la primera rejilla de la página contra la referencia: sus columnas y su gap. En la retícula DESY la rejilla madre es `grid grid-cols-2 lg:grid-cols-4 gap-lg` (`desy-implement-layout-patterns`). Si la referencia organiza el contenido en rejilla y la página no la reproduce —falta `grid-cols-2`, se escribe `grid-cols-1` o un `lg:grid-cols-N` distinto, o el gap no es el de la referencia—, es **🔴 bloqueante**, no un detalle afinable: la rejilla cambia el reparto de todo el contenido. Una página de una sola columna, sin rejilla en la referencia, no tiene rejilla madre que exigir. Se corrige en la página, no bajando el listón de la medida.
+2. **Anchos**, en este orden:
    - Contenedor del contenido: ¿ocupa todo el `container` o una parte? En formularios y fichas DESY lo habitual son 3 de 4 columnas en desktop: `<div class="grid grid-cols-2 lg:grid-cols-4 gap-lg"><div class="col-span-2 lg:col-span-3">…</div></div>` (o `lg:w-3/4`).
-   - Cada input frente a su columna: `w-full lg:w-2/5`, `w-full`, `w-44 lg:w-full` o `attributes.size` (los patrones de ancho de `desy-implement-component`).
+   - Cada input frente a su columna: `w-full lg:w-2/5`, `w-full`, `w-44 lg:w-full` o `attributes.size` (los patrones de ancho de `desy-implement-component`). El ancho va en el input, no en el `c-form-group`: el grupo agrupa label y control, y el reparto horizontal de la página lo hace `col-span-*` sobre la rejilla madre.
    - Párrafos: si los saltos de línea no coinciden con la referencia, el ancho está mal (suele sobrar un `max-w-*`).
    - Columnas de tabla: si las filas salen más altas que en la referencia, alguna columna es demasiado estrecha.
-2. **Tipografía:** `font-size` y `line-height` de h1, h2, primer párrafo y títulos de card (ver «Convenciones tipográficas del gold»).
-3. **Márgenes verticales:** `margin-top` y `margin-bottom` de h1, lead, primer input, último grupo y bloque de acciones.
+3. **Tipografía:** `font-size` y `line-height` de h1, h2, primer párrafo y títulos de card (ver «Convenciones tipográficas del gold»).
+4. **Márgenes verticales:** `margin-top` y `margin-bottom` de h1, lead, primer input, último grupo y bloque de acciones.
 
 **No asumas "se ve igual". Mide.**
 
@@ -198,9 +199,10 @@ Presenta al usuario una tabla como esta:
 
 | # | Elemento | Referencia | Implementación | Δ | Categoría |
 |---|---|---|---|---|---|
-| 1 | gap h1 → lead | 12px | -8px | -20px | 🔴 bloqueante |
-| 2 | lead font-size | 16px | 18px | +2px | 🟡 afinable |
-| 3 | input width | 936px | 499px | -437px | 🔴 bloqueante |
+| 1 | rejilla madre (columnas/gap) | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | `grid lg:grid-cols-4 gap-lg` | falta `grid-cols-2` | 🔴 bloqueante |
+| 2 | gap h1 → lead | 12px | -8px | -20px | 🔴 bloqueante |
+| 3 | lead font-size | 16px | 18px | +2px | 🟡 afinable |
+| 4 | input width | 936px | 499px | -437px | 🔴 bloqueante |
 
 ### Paso 4 — Espera OK del usuario
 

@@ -338,12 +338,13 @@ Si el campo tiene longitud fija o casi fija, **`size` es más limpio** que `w-44
 - ❌ Aplicar `attributes.size` a un campo variable (lo corta siempre)
 - ❌ No aplicar NADA (deja el ancho intrínseco que rompe la grid)
 - ❌ Mezclar `w-full` y `attributes.size` en el mismo input (confunde los dos mecanismos)
+- ❌ Poner el ancho de columna (`lg:w-2/5`, `lg:w-1/5`) en el `c-form-group`. En una página el reparto lo hace `col-span-*` sobre la rejilla madre (`desy-implement-layout-patterns`) y el input lleva su propio ancho (`w-full`, `w-44 lg:w-full`, `attributes.size`).
 
 ### Referencia
 
 Patrón verificado en el Paso 3 (Dirección postal) del wizard oficial: inputs `Vía`, `Número`, `Escalera`, `Piso`, `Puerta` llevan `w-full`; el CP lleva `w-44 lg:w-full`; selects `Provincia`/`Municipio` llevan `lg:w-full`.
 
-Para el patrón de AGRUPACIÓN en grid (fieldset+legend sr-only, `lg:grid-cols-4 gap-x-4`, grid anidado, acciones en `<section>`) consulta el nuevo skill **`desy-implement-layout-patterns`** (PR paralelo).
+Para el patrón de AGRUPACIÓN en grid (fieldset+legend sr-only, `grid grid-cols-2 lg:grid-cols-4 gap-lg`, grid anidado, acciones en `<section>`) consulta **`desy-implement-layout-patterns`**. En una página, la rejilla madre la manda ese skill: aquí solo se decide el ancho del input (`w-full`, `w-44 lg:w-full`, `attributes.size`). No pongas `lg:w-2/5`/`lg:w-1/5` en el `c-form-group`: el reparto horizontal se hace con `col-span-*` sobre la rejilla madre.
 
 ## Workflow
 
