@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { ejecutarCaso } from "../src/ejecutar.js";
 import type { Caso } from "../src/caso.js";
 import type { Pin } from "../src/pin.js";
@@ -33,7 +35,11 @@ const ejercutarCon = (stdout: string, stderr: string, code: number) =>
         workDir: ".",
         home: ".",
         configDir: ".",
-        skillsDir: ".",
+        // Un directorio que no existe (nombre único, como el precedente de
+        // caso-loader): el sandbox falso no tiene skills que hashear. Con `"."`,
+        // `runCaso` recorría el repo entero (incluidos `reports/` y
+        // `node_modules/`) y agotaba el heap del worker.
+        skillsDir: join(tmpdir(), `desy-test-sin-skills-${Date.now()}`),
         copySkills: () => {},
         configurar: () => {},
         listArtefactos: () => [],
