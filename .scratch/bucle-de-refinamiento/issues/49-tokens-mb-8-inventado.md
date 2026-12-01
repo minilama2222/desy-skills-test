@@ -7,10 +7,10 @@ de dar la página por terminada.
 **Blocked by:** —
 
 **Status:** ready-for-human — medido con 0 fallos de `tokens-del-sistema` en 6
-entregas (dos corridas de 3); pendiente de merge y `bump-pin`.
+entregas (dos corridas de 3); [PR #48](https://github.com/minilama2222/desy-skills/pull/48)
+mergeado en `aa2d389`, pendiente `bump-pin`.
 
-**Status depende de:** merge del [PR #48](https://github.com/minilama2222/desy-skills/pull/48)
-(`improve/design-match-barrido-tokens`) y `bump-pin`.
+**Status depende de:** `bump-pin` a `aa2d389`.
 
 - [x] Diagnosticar la clase ofensora y la sección que la permite
 - [x] Decidir si el arreglo va en `desy-design-match` (barrido de tokens al
@@ -56,7 +56,8 @@ página; el modelo la copió a un `fieldset`.
 ## El cambio
 
 Rama `improve/design-match-barrido-tokens` de `desy-skills`, commit `7d0bbb3`,
-sobre `94c0fb1`. PR: <https://github.com/minilama2222/desy-skills/pull/48>.
+sobre `94c0fb1`. [PR #48](https://github.com/minilama2222/desy-skills/pull/48)
+mergeado en `aa2d389`.
 
 - La tabla de medidas ya no ofrece `mb-8` como margen escribible: el 32 px es
   interno de la macro y, si hace falta, se redondea a `mb-lg` (28) o `mb-xl`
@@ -95,5 +96,5 @@ agenda y no se mezclan con el cierre de tokens.
 
 ## Cierre (pendiente)
 
-La rama está medida; el cierre sobre el pin queda pendiente del merge del PR y
-del `bump-pin`, que firma el humano.
+El PR #48 está mergeado en `aa2d389`. El cierre sobre el pin queda pendiente
+del `bump-pin` a ese commit, que firma el humano.
