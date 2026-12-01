@@ -1,9 +1,12 @@
 # 50: `fidelidad-gap` cae cuando `design-match` infiere la rejilla del bitmap
 
-**What to build:** que `desy-design-match` no deduzca la rejilla madre de la
+**What to build:** que `desy-design-match` no deduzca la **rejilla madre** de la
 captura: en un bitmap la rejilla no se ve; se exige la canónica de
 `desy-implement-layout-patterns` (`grid grid-cols-2 lg:grid-cols-4 gap-lg`) y su
-ausencia es bloqueante aunque la referencia parezca de una columna.
+ausencia es bloqueante aunque la referencia parezca de una columna. Una sola
+columna en móvil se consigue con `col-span-2` en el hijo, no con `grid-cols-1`.
+Las rejillas anidadas no son la madre: siguen el patrón del catálogo (p. ej.
+`grid lg:grid-cols-5 gap-x-base`) y no se aplanan.
 
 **Blocked by:** —
 
@@ -47,6 +50,10 @@ suspenden.
   modelo la sustituyó por su lectura del contenedor.
 - `desy-implement-layout-patterns` ya fija la canónica: «Se escribe siempre
   `grid grid-cols-2 lg:grid-cols-4 gap-lg`; no se omite `grid-cols-2`».
+- La canónica es solo de la **rejilla madre**. Las rejillas anidadas (domicilio
+  postal: `grid lg:grid-cols-4 gap-x-base`, `grid lg:grid-cols-5 gap-x-base`)
+  siguen el patrón del catálogo; este ticket no las toca. En móvil, una sola
+  columna es `col-span-2` en el hijo, no `grid-cols-1` en la madre.
 
 Decisión pendiente. Recomendación: que `desy-design-match` declare la rejilla
 madre como excepción al bitmap —no se infiere de los píxeles; se exige la
@@ -60,12 +67,16 @@ el Gold es un formulario de página.
 - No tocar el pin ni `vendor/`.
 - No pedir al SUT que lea el `gold.html`: no está en su sandbox y sería leer la
   respuesta.
+- No convertir una rejilla anidada en la madre ni borrar sus `col-span-*`.
+- No cambiar `grid-cols-2` por `grid-cols-1` para conseguir una columna en
+  móvil: se usa `col-span-2` en el hijo.
 
 ## Medida propuesta
 
 Caso `implement-pattern/patron-pagina-paso-1-nombre-nif`, dos corridas de 3
-entregas con `--n 3 --tope 3`, `fidelidad-gap` verde en las seis y la rejilla
-`grid grid-cols-2 lg:grid-cols-4 gap-lg` en cada entrega.
+entregas con `--n 3 --tope 3`, `fidelidad-gap` verde en las seis y la madre
+`grid grid-cols-2 lg:grid-cols-4 gap-lg` en cada entrega, con las rejillas
+anidadas del patrón intactas.
 
 ## Fuera de este ticket
 
