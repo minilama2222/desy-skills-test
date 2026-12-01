@@ -1,0 +1,75 @@
+# 50: `fidelidad-gap` cae cuando `design-match` infiere la rejilla del bitmap
+
+**What to build:** que `desy-design-match` no deduzca la rejilla madre de la
+captura: en un bitmap la rejilla no se ve; se exige la canónica de
+`desy-implement-layout-patterns` (`grid grid-cols-2 lg:grid-cols-4 gap-lg`) y su
+ausencia es bloqueante aunque la referencia parezca de una columna.
+
+**Blocked by:** —
+
+**Status:** needs-triage
+
+- [ ] Diagnosticar por qué 82 y 84 no escriben la rejilla madre
+- [ ] Decidir si el arreglo va en `desy-design-match` (excepción bitmap en la
+      fila de la rejilla) o en `desy-implement-layout-patterns` (reforzar la
+      canónica)
+- [ ] Medir con el Caso `implement-pattern/patron-pagina-paso-1-nombre-nif`
+- [ ] Cerrar con 0 fallos de `fidelidad-gap` en 2 corridas de 3 entregas
+
+## La evidencia
+
+Dos corridas de 3 intentos sobre la rama `improve/design-match-barrido-tokens`
+(árbol `3ee2e402…`), en la medida del ticket 49:
+
+| Corrida | Ejecución | Rejilla escrita | Lo que dijo `design-match` |
+|---|---|---|---|
+| 1 | 82 | ninguna | «el gold es de una columna (sin reparto), no hay rejilla que exigir» |
+| 1 | 84 | ninguna (`lg:w-3/4`) | «rejilla `container` + `lg:w-3/4` ✓» |
+
+El Gold trae `grid grid-cols-2 lg:grid-cols-4 gap-lg`; el check `fidelidad-gap`
+es un Guard del Framework sin ancla (ticket 17) y detecta la ausencia. Las otras
+cuatro entregas (83, 85, 86, 87) escriben la rejilla y pasan el check: 2 de 6
+suspenden.
+
+## Diagnóstico
+
+- En el sandbox del SUT el Gold llega **solo como `gold.png`**:
+  `adjuntarImagenDeCaso` copia la captura al `workDir` y la adjunta con `--file`;
+  el `gold.html` se queda en el harness (para `utilidadesDelGold` y para la
+  captura). El SUT no puede leer el DOM del Gold, y no debe: sería leer la
+  respuesta.
+- `desy-design-match` dice en «Tipos de referencia» que con un bitmap hay que
+  «inferir las clases del sistema de diseño a partir del rendering visual». El
+  modelo aplicó esa regla a la rejilla madre.
+- La rejilla es estructural y no se ve en el bitmap: los campos van apilados
+  dentro de un `col-span-3`, y el reparto de 4 columnas no se deduce de los
+  píxeles. La fila canónica ya está en el Paso 3 desde el ticket 48, pero el
+  modelo la sustituyó por su lectura del contenedor.
+- `desy-implement-layout-patterns` ya fija la canónica: «Se escribe siempre
+  `grid grid-cols-2 lg:grid-cols-4 gap-lg`; no se omite `grid-cols-2`».
+
+Decisión pendiente. Recomendación: que `desy-design-match` declare la rejilla
+madre como excepción al bitmap —no se infiere de los píxeles; se exige la
+canónica de layout— y que la fila no pueda cerrarse con «no hay rejilla» cuando
+el Gold es un formulario de página.
+
+## Lo que no debe hacer
+
+- No tocar el check `fidelidad-gap`.
+- No tocar el Gold ni el prompt del Caso.
+- No tocar el pin ni `vendor/`.
+- No pedir al SUT que lea el `gold.html`: no está en su sandbox y sería leer la
+  respuesta.
+
+## Medida propuesta
+
+Caso `implement-pattern/patron-pagina-paso-1-nombre-nif`, dos corridas de 3
+entregas con `--n 3 --tope 3`, `fidelidad-gap` verde en las seis y la rejilla
+`grid grid-cols-2 lg:grid-cols-4 gap-lg` en cada entrega.
+
+## Fuera de este ticket
+
+En la misma medida, 83 y 87 (2 de 6) suspenden `encadenado-canonico` porque no
+invocan `validate-accessibility`, y 82 suspende `fidelidad-escala-h1` por usar
+`c-h2`. Son ejes distintos: se quedan en la agenda y no se mezclan con este
+ticket.
