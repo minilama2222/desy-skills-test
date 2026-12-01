@@ -6,11 +6,9 @@ de dar la página por terminada.
 
 **Blocked by:** —
 
-**Status:** ready-for-human — medido con 0 fallos de `tokens-del-sistema` en 6
-entregas (dos corridas de 3); [PR #48](https://github.com/minilama2222/desy-skills/pull/48)
-mergeado en `aa2d389`, pendiente `bump-pin`.
-
-**Status depende de:** `bump-pin` a `aa2d389`.
+**Status:** done — [PR #48](https://github.com/minilama2222/desy-skills/pull/48)
+mergeado en `aa2d389` y pin bumpeado a ese commit; 6/6 entregas con
+`tokens-del-sistema` verde en la medida de la rama.
 
 - [x] Diagnosticar la clase ofensora y la sección que la permite
 - [x] Decidir si el arreglo va en `desy-design-match` (barrido de tokens al
@@ -94,7 +92,9 @@ ejecutó el barrido de tokens al cerrar en las seis entregas.
 `fidelidad-escala-h1` (`c-h2`). Son ejes distintos: se dejan escritos para la
 agenda y no se mezclan con el cierre de tokens.
 
-## Cierre (pendiente)
+## Cierre (2026-12-01)
 
-El PR #48 está mergeado en `aa2d389`. El cierre sobre el pin queda pendiente
-del `bump-pin` a ese commit, que firma el humano.
+PR #48 mergeado en `aa2d389` y `pin.json` + `vendor/desy-skills` bumpeados a
+ese commit. La medida de la rama (6/6 `tokens-del-sistema` verde) es la del
+mismo skill que ahora sirve el pin; no se repitió la corrida sobre el pin.
+Cerrado.

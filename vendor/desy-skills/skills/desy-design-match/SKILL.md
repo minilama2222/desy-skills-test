@@ -49,7 +49,8 @@ tiene que ser sobre el HTML que se entrega.
 - ❌ **Viewport 1265×... en lugar de 1280×900**: produce layouts distintos aunque el HTML sea idéntico. La causa: viewport por defecto de algunas herramientas queda por debajo del breakpoint `lg:` (1024px).
 - ❌ **Viewport 1280×900 que corta el footer fuera**: el viewport estándar NO incluye el footer en la mayoría de páginas. Usar `--window-size=1280,4000` y recortar al alto real con Python+PIL.
 - ❌ **Servir el built con `python -m http.server` y el CSS precompilado**: el precompilado de `desy-html` puede NO incluir todas las utilities de Tailwind v4 (ej. `lg:grid-cols-5`). Usar SIEMPRE Vite o regenerar el CSS con Tailwind CLI.
-- ❌ **Márgenes intermedios** cuando los canónicos son {8, 16, 28, 32}px.
+- ❌ **Márgenes intermedios** cuando los canónicos son {8, 16, 28}px.
+- ❌ **Escribir `mb-8` en la página** porque la tabla de medidas lo nombre: es la escala numérica de Tailwind que arrastra el CSS interno de `.c-h0`/`.c-form-group`, no un token del sistema. El check `tokens-del-sistema` la suspende; redondea a `mb-lg` o `mb-xl`.
 - ❌ **"Está suficientemente bien"** con > 4px de desviación: el usuario nota 4px en un header; 8px lo nota todo el mundo.
 - ❌ **Aplicar fix sin esperar OK**: el usuario puede preferir "déjalo así" si la discrepancia es menor.
 - ❌ **Sobreescribir 4-5 márgenes de una pasada** sin verificar cada uno por separado.
@@ -83,7 +84,7 @@ Extraídas de la documentación oficial de tipografía de DESY. Antes de inventa
 
 | Elemento | Clase | font-size | line-height | margin-bottom |
 |---|---|---|---|---|
-| h1 grande | `.c-h0` | 40px | 50px | mb-8 (32px) |
+| h1 grande | `.c-h0` | 40px | 50px | 32px (interno de la macro: no escribas `mb-8`) |
 | **h1 estándar** | **`.c-h1`** | **30px** | **37.5px** | **mb-lg (28px)** |
 | h2 | `.c-h2` | 24px | 30px | mb-base (16px) |
 | h3 | `.c-h3` | 18px | 22.5px | mb-sm (8px) |
@@ -92,7 +93,7 @@ Extraídas de la documentación oficial de tipografía de DESY. Antes de inventa
 | **Párrafo por defecto** | **`.c-paragraph-base`** | **16px** | **24px** | **mb-base (16px)** |
 | Párrafo pequeño | `.c-paragraph-sm` | 14px | 20px | mb-sm (8px) |
 
-**Canónico = {8, 16, 28, 32}px** (mb-sm, mb-base, mb-lg, mb-8). Nada intermedio a no ser que la referencia lo pida explícitamente.
+**Márgenes canónicos para lo que escribes tú: {8, 16, 28}px** (mb-sm, mb-base, mb-lg). El 32 px de `.c-h0` lo pone la macro: `mb-8` es la escala numérica de Tailwind que usa su CSS interno (y el de `.c-form-group`), **no un token de página**. Si necesitas esa separación, usa `mb-lg` (28) o `mb-xl` (40), el más cercano a la referencia. Nada intermedio a no ser que la referencia lo pida explícitamente.
 
 ### Convenciones tipográficas del gold
 
@@ -229,10 +230,25 @@ Para cada discrepancia aprobada:
 
 La página solo está "terminada" cuando el usuario lo confirma. La 1ª pasada es "esqueleto listo", no "página lista". No te auto-declares terminado.
 
+**Antes de cerrar, barre los tokens.** La tabla sin bloqueantes no basta: la
+página tampoco puede llevar valores arbitrarios ni la escala numérica de
+Tailwind. Pasa el mismo grep de `desy-styles-reference` sobre el fuente de la
+página:
+
+```bash
+grep -oE '(class=|"classes": )"[^"]*"' src/<pagina>.html | grep -E '\[[^]]+\]|(^|[ ":])-?[mp][trblxy]?-[1-9][0-9.]*( |"|!)|(^|[ ":])gap(-[xy])?-[1-9][0-9.]*( |"|!)|[a-z0-9]!( |")'
+```
+
+Tiene que salir **vacío**. Si hay una coincidencia, no cierres: vuelve a
+`desy-styles-reference`, redondea al token más cercano y repite la vuelta. La
+única excepción es una clase copiada tal cual de un patrón oficial (p. ej.
+`mt-1` en `cabecera-item`): déjala, pero no la copies a otra clase.
+
 **En una sesión autónoma** no hay usuario que confirme, así que el cierre es el
-encadenado: la tabla sin bloqueantes y `desy-validate-accessibility` pasado sobre
-el HTML final. Si esta vuelta cambió la página y no has revalidado, **no has
-terminado**, aunque el build esté en verde.
+encadenado: la tabla sin bloqueantes, el barrido de tokens vacío y
+`desy-validate-accessibility` pasado sobre el HTML final. Si esta vuelta cambió
+la página y no has revalidado, **no has terminado**, aunque el build esté en
+verde.
 
 ## Tipos de referencia
 
