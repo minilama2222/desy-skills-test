@@ -6,9 +6,7 @@ mida como un bloqueante, no como un detalle visual.
 
 **Blocked by:** —
 
-**Status:** ready-for-human — medido con 0 fallos de `fidelidad-gap`.
-
-**Status depende de:** merge del [PR #47](https://github.com/minilama2222/desy-skills/pull/47) en `desy-skills` y `bump-pin`.
+**Status:** done — [PR #47](https://github.com/minilama2222/desy-skills/pull/47) mergeado (`94c0fb1`), pin bumpeado y medido sobre el pin.
 
 - [x] Diagnosticar la rejilla que escribió cada entrega frente al Gold
 - [x] Decidir si el arreglo va en `desy-design-match` (medirla como bloqueante) o
@@ -101,3 +99,27 @@ rejilla madre; si se quiere alinear también, es otro ticket.
 
 No se ha tocado el check `fidelidad-gap`, el Gold, el prompt del Caso, el pin
 ni `vendor/`.
+
+### Medida sobre el pin (2026-12-01)
+
+Pin `94c0fb1` (merge del PR #47), árbol `6594c19e…`, dos corridas de 3
+intentos con `--n 3 --tope 3` y sin `--skills-local`:
+
+| Corrida | Ejecución | Grade | `fidelidad-gap` | Rejilla escrita |
+|---|---|---|---|---|
+| 5 | 76 | EXCELENTE | ✅ | `grid grid-cols-2 lg:grid-cols-4 gap-lg` |
+| 5 | 77 | EXCELENTE | ✅ | `grid grid-cols-2 lg:grid-cols-4 gap-lg` |
+| 5 | 78 | EXCELENTE | ✅ | `grid grid-cols-2 lg:grid-cols-4 gap-lg` |
+| 6 | 79 | EXCELENTE | ✅ | `grid grid-cols-2 lg:grid-cols-4 gap-lg` |
+| 6 | 80 | INACEPTABLE | ✅ | `grid grid-cols-2 lg:grid-cols-4 gap-lg` |
+| 6 | 81 | EXCELENTE | ✅ | `grid grid-cols-2 lg:grid-cols-4 gap-lg` |
+
+**6 de 6 entregas con `fidelidad-gap` verde** sobre el pin. La 80 suspende
+`tokens-del-sistema` (guard de tokens), no la rejilla; los demás ejes quedan
+fuera de esta medida.
+
+### Cierre (2026-12-01)
+
+PR #47 mergeado en `94c0fb1`; `pin.json` y `vendor/desy-skills` bumpeados a
+ese commit. Dos corridas de 3 intentos sobre el pin, 6 de 6 con
+`fidelidad-gap` verde. Cerrado.
