@@ -1,0 +1,10 @@
+{
+  "checks": [
+    {
+      "id": "gap-de-la-rejilla",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "contiene_texto", "texto": "gap-x-base" }
+    }
+  ]
+}

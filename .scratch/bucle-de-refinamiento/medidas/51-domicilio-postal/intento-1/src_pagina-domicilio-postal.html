@@ -1,0 +1,172 @@
+{% set title = "Domicilio postal. Gobierno de Aragón" %}
+
+{% extends "pages/_template.edit-fixed.njk" %}
+
+{% from "components/input/_macro.input.njk" import componentInput %}
+{% from "components/select/_macro.select.njk" import componentSelect %}
+{% from "components/button/_macro.button.njk" import componentButton %}
+
+{#- El h1 único de la página vive en la cabecera fija de la plantilla. -#}
+{% block headerTitleEditBlock %}
+  <h1 class="uppercase">
+    Editando domicilio
+    <span class="c-h3 block mt-xs normal-case">Domicilio postal</span>
+  </h1>
+{% endblock %}
+
+{#- Patrón atómico «Domicilio postal», tuneado sobre el patrón oficial
+    `patrones-domicilio-postal`:
+    - La escala numérica del catálogo (`gap-x-4`) se traduce a tokens (`gap-x-base`).
+    - Calle/número/piso/puerta van en un fieldset «Domicilio» (grid anidado de 5).
+    - Código postal/provincia/municipio van en un fieldset «Ubicación» (grid de 5).
+    - Cada fieldset lleva su legend sr-only: el título visible es el h1 de la cabecera.
+    - Las acciones de la página están en la cabecera fija de la plantilla, y el
+      cuerpo repite «Guardar» y «Volver» al pie del formulario. -#}
+
+{% block contentBlock %}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+    <div class="col-span-2 lg:col-span-3">
+      <p class="-mt-base c-paragraph-base lg:c-paragraph-lg">
+        Necesitamos estos datos para enviarte avisos puntuales sobre tus trámites y notificaciones.
+      </p>
+    </div>
+  </div>
+
+  <form action="#" method="post" aria-label="Domicilio postal">
+
+    {# Domicilio #}
+    <fieldset class="mb-base">
+      <legend class="sr-only">Domicilio postal (calle, número, piso y puerta)</legend>
+      <div class="grid lg:grid-cols-5 gap-x-base">
+        {{ componentInput({
+          "id": "domicilio-calle",
+          "name": "domicilio-calle",
+          "label": {
+            "text": "Calle"
+          },
+          "autocomplete": "address-line1",
+          "classes": "w-full",
+          "formGroup": {
+            "classes": "lg:col-span-4"
+          }
+        }) }}
+
+        {{ componentInput({
+          "id": "domicilio-numero",
+          "name": "domicilio-numero",
+          "label": {
+            "text": "Número"
+          },
+          "classes": "w-full",
+          "formGroup": {
+            "classes": "lg:col-span-1"
+          }
+        }) }}
+
+        {{ componentInput({
+          "id": "domicilio-piso",
+          "name": "domicilio-piso",
+          "label": {
+            "text": "Piso"
+          },
+          "classes": "w-full",
+          "formGroup": {
+            "classes": "lg:col-span-1"
+          }
+        }) }}
+
+        {{ componentInput({
+          "id": "domicilio-puerta",
+          "name": "domicilio-puerta",
+          "label": {
+            "text": "Puerta"
+          },
+          "classes": "w-full",
+          "formGroup": {
+            "classes": "lg:col-span-1"
+          }
+        }) }}
+      </div>
+    </fieldset>
+
+    {# Ubicación #}
+    <fieldset class="mb-base">
+      <legend class="sr-only">Ubicación (código postal, provincia y municipio)</legend>
+      <div class="grid lg:grid-cols-5 gap-x-base">
+        {{ componentInput({
+          "id": "domicilio-codigo-postal",
+          "name": "domicilio-codigo-postal",
+          "label": {
+            "text": "Código postal"
+          },
+          "autocomplete": "postal-code",
+          "inputmode": "numeric",
+          "pattern": "[0-9]{5}",
+          "classes": "w-44 lg:w-full",
+          "formGroup": {
+            "classes": "lg:col-span-1"
+          }
+        }) }}
+
+        {{ componentSelect({
+          "id": "domicilio-provincia",
+          "name": "domicilio-provincia",
+          "label": {
+            "text": "Provincia"
+          },
+          "classes": "lg:w-full",
+          "formGroup": {
+            "classes": "lg:col-span-2"
+          },
+          "items": [
+            { "value": "", "text": "Selecciona una provincia", "selected": true, "disabled": true },
+            { "value": "Teruel", "text": "Teruel" },
+            { "value": "Zaragoza", "text": "Zaragoza" },
+            { "value": "Huesca", "text": "Huesca" }
+          ]
+        }) }}
+
+        {{ componentSelect({
+          "id": "domicilio-municipio",
+          "name": "domicilio-municipio",
+          "label": {
+            "text": "Municipio"
+          },
+          "classes": "lg:w-full",
+          "formGroup": {
+            "classes": "lg:col-span-2"
+          },
+          "items": [
+            { "value": "", "text": "Selecciona un municipio", "selected": true, "disabled": true },
+            { "value": "Teruel", "text": "Teruel" },
+            { "value": "Zaragoza", "text": "Zaragoza" },
+            { "value": "Huesca", "text": "Huesca" },
+            { "value": "Calatayud", "text": "Calatayud" },
+            { "value": "Utebo", "text": "Utebo" }
+          ]
+        }) }}
+      </div>
+    </fieldset>
+
+    {# Acciones de página #}
+    <section class="mt-base mb-base lg:mt-0 lg:mb-0" aria-labelledby="acciones-domicilio">
+      <h2 id="acciones-domicilio" class="sr-only">Acciones de página</h2>
+      <ul class="flex flex-wrap gap-sm">
+        <li>
+          {{ componentButton({
+            "text": "Guardar",
+            "type": "submit",
+            "classes": "c-button--primary"
+          }) }}
+        </li>
+        <li>
+          {{ componentButton({
+            "text": "Volver",
+            "href": "#",
+            "classes": "c-button--transparent"
+          }) }}
+        </li>
+      </ul>
+    </section>
+  </form>
+{% endblock %}

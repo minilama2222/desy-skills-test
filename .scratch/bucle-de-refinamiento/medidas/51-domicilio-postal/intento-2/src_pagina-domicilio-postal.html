@@ -1,0 +1,170 @@
+{% set title = "Domicilio postal. Gobierno de Aragón" %}
+
+{% extends "pages/_template.logged-out.njk" %}
+
+{% from "components/fieldset/_macro.fieldset.njk" import componentFieldset %}
+{% from "components/input/_macro.input.njk" import componentInput %}
+{% from "components/select/_macro.select.njk" import componentSelect %}
+{% from "components/button/_macro.button.njk" import componentButton %}
+
+{# Grupo 1: vía, número, piso, puerta. Rejilla anidada del patrón oficial #}
+{% set domicilioGrupo %}
+  <div class="grid lg:grid-cols-4 gap-x-base">
+    <div class="col-span-2 lg:col-span-1">
+      {{ componentInput({
+        "id": "domicilio-tipo-via",
+        "name": "domicilio-tipo-via",
+        "label": { "text": "Tipo de vía" },
+        "classes": "w-full"
+      }) }}
+    </div>
+    <div class="col-span-2 lg:col-span-3">
+      {{ componentInput({
+        "id": "domicilio-via",
+        "name": "domicilio-via",
+        "label": { "text": "Vía" },
+        "autocomplete": "address-line1",
+        "classes": "w-full"
+      }) }}
+    </div>
+    <div class="col-span-2 lg:col-span-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-base">
+        <div>
+          {{ componentInput({
+            "id": "domicilio-numero",
+            "name": "domicilio-numero",
+            "label": { "text": "Número" },
+            "inputmode": "numeric",
+            "classes": "w-full"
+          }) }}
+        </div>
+        <div>
+          {{ componentInput({
+            "id": "domicilio-piso",
+            "name": "domicilio-piso",
+            "label": { "text": "Piso" },
+            "classes": "w-full"
+          }) }}
+        </div>
+        <div>
+          {{ componentInput({
+            "id": "domicilio-puerta",
+            "name": "domicilio-puerta",
+            "label": { "text": "Puerta" },
+            "classes": "w-full"
+          }) }}
+        </div>
+        <div>
+          {{ componentInput({
+            "id": "domicilio-escalera",
+            "name": "domicilio-escalera",
+            "label": { "text": "Escalera" },
+            "classes": "w-full"
+          }) }}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endset %}
+
+{# Grupo 2: CP (1 de 5) + provincia y municipio (2 de 5 cada uno) #}
+{% set ubicacionGrupo %}
+  <div class="grid lg:grid-cols-5 gap-x-base">
+    <div>
+      {{ componentInput({
+        "id": "domicilio-codigo-postal",
+        "name": "domicilio-codigo-postal",
+        "label": { "text": "Código postal" },
+        "autocomplete": "postal-code",
+        "inputmode": "numeric",
+        "pattern": "[0-9]{5}",
+        "attributes": { "maxlength": "5" },
+        "classes": "w-44 lg:w-full"
+      }) }}
+    </div>
+    <div class="col-span-2">
+      {{ componentSelect({
+        "id": "domicilio-provincia",
+        "name": "domicilio-provincia",
+        "label": { "text": "Provincia" },
+        "classes": "lg:w-full",
+        "items": [
+          { "value": "", "text": "Selecciona una provincia", "selected": true, "disabled": true },
+          { "value": "huesca", "text": "Huesca" },
+          { "value": "teruel", "text": "Teruel" },
+          { "value": "zaragoza", "text": "Zaragoza" }
+        ]
+      }) }}
+    </div>
+    <div class="col-span-2">
+      {{ componentSelect({
+        "id": "domicilio-municipio",
+        "name": "domicilio-municipio",
+        "label": { "text": "Municipio" },
+        "classes": "lg:w-full",
+        "items": [
+          { "value": "", "text": "Selecciona un municipio", "selected": true, "disabled": true },
+          { "value": "huesca", "text": "Huesca" },
+          { "value": "teruel", "text": "Teruel" },
+          { "value": "zaragoza", "text": "Zaragoza" }
+        ]
+      }) }}
+    </div>
+  </div>
+{% endset %}
+
+{% block contentBlock %}
+  <div class="pb-lg"></div>
+
+  <h1 class="c-h1">Domicilio postal</h1>
+  <p class="c-paragraph-base">Indica tu domicilio para recibir avisos y notificaciones.</p>
+
+  <form action="#" method="post">
+    <div class="mt-lg">
+      {# Patrón oficial "Domicilio postal": la rejilla madre reparte los dos grupos a lo ancho
+         y cada grupo lleva su rejilla anidada. Las clases numéricas del catálogo (gap-x-4)
+         se han traducido al token equivalente del sistema (gap-x-base). #}
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+        {{ componentFieldset({
+          "classes": "col-span-2 lg:col-span-4",
+          "legend": {
+            "text": "Domicilio",
+            "classes": "sr-only"
+          },
+          "caller": domicilioGrupo
+        }) }}
+
+        {{ componentFieldset({
+          "classes": "col-span-2 lg:col-span-4",
+          "legend": {
+            "text": "Ubicación",
+            "classes": "sr-only"
+          },
+          "caller": ubicacionGrupo
+        }) }}
+      </div>
+    </div>
+
+    <section class="mt-base mb-base lg:mt-0 lg:mb-0" aria-labelledby="acciones-de-pagina">
+      <h2 id="acciones-de-pagina" class="sr-only">Acciones de página</h2>
+      <ul class="flex flex-wrap gap-sm">
+        <li>
+          {{ componentButton({
+            "text": "Guardar domicilio",
+            "type": "submit",
+            "classes": "c-button--primary"
+          }) }}
+        </li>
+        <li>
+          {{ componentButton({
+            "text": "Volver",
+            "href": "/",
+            "classes": "c-button--transparent"
+          }) }}
+        </li>
+      </ul>
+    </section>
+  </form>
+
+  <div class="pb-lg"></div>
+{% endblock %}

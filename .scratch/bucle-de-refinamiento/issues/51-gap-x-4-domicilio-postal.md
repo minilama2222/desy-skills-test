@@ -7,13 +7,16 @@ corrige en origen (repo `desy-html`), mejor, pero aquí se protege al SUT.
 
 **Blocked by:** —
 
-**Status:** needs-triage
+**Status:** ready-for-human — PR #49 abierto; falta merge y bump-pin.
 
-- [ ] Diagnosticar si el `gap-x-4` del patrón llega al artefacto cuando el SUT
+**Status depende de:** el merge del PR #49 y el `bump-pin` humano; la medida de
+la rama ya está hecha.
+
+- [x] Diagnosticar si el `gap-x-4` del patrón llega al artefacto cuando el SUT
       copia el patrón
-- [ ] Decidir si el arreglo va en `desy-implement-pattern` (nota de traducción)
+- [x] Decidir si el arreglo va en `desy-implement-pattern` (nota de traducción)
       o en la doc oficial de `desy-html` (corregir el patrón en origen)
-- [ ] Medir: no hay Caso que use el patrón de domicilio; decidir si se añade uno
+- [x] Medir: no hay Caso que use el patrón de domicilio; decidir si se añade uno
       o se mide con un grep del fuente que escribe el SUT
 - [ ] Cerrar con 0 `gap-x-4` y `gap-x-base` en el artefacto
 
@@ -75,3 +78,59 @@ Los ejemplos internos de `docs/ds` del repo `desy-html` usan `gap-5` en 10
 sitios (`_ds.example.border.njk`, `_ds.example.colores-*.njk`,
 `_ds.section.color.njk`). Son las rejillas de las páginas de colores, no el
 código de los patrones que copia el SUT; se quedan fuera.
+
+## Comments
+
+### Diagnóstico (2026-12-01)
+
+El `gap-x-4` **sí llega al artefacto** si el SUT copia el patrón sin la nota de
+traducción: el código del catálogo lo trae en las tres rejillas y el check
+`tokens-del-sistema` lo suspende si no viene del Gold. El skill
+`desy-implement-layout-patterns` ya dice «nunca `gap-x-4`» y escribe
+`gap-x-base`, pero el que copia el patrón oficial es `desy-implement-pattern` y
+no decía nada de los tokens del código copiado.
+
+La autoridad es `desy-styles-reference`: `gap-x-4` es la escala numérica de
+Tailwind y su token es `gap-x-base` (1rem). La excepción de
+`desy-preflight-check` para lo «copiado tal cual de un patrón oficial» no puede
+cubrir una clase que la autoridad de tokens prohíbe.
+
+### Decisión (2026-12-01)
+
+El arreglo va en **`desy-implement-pattern`**, no en el origen. El patrón oficial
+vive en `gorilas/desy.aragon.es`, fuera de este repo y del `desy-html` local;
+corregirlo allí es lo limpio, pero la nota en el skill protege al SUT mientras
+tanto. Se añaden dos líneas al skill: una regla en «Paso 3: Adapta el macro» y
+un anti-pattern en «Anti-patterns de tuneo», junto al de
+`flex-column-reverse`.
+
+Petición:
+[`peticion-gap-x-base-domicilio-postal.md`](../peticiones/peticion-gap-x-base-domicilio-postal.md).
+
+### Medida (2026-12-01)
+
+Se descarta añadir un Caso nuevo al catálogo y se mide con un **grep del fuente
+que escribe el SUT**, como permite el ticket. El prompt y el medidor viven en
+[`medidas/51-domicilio-postal/`](../medidas/51-domicilio-postal/); no entran en
+`casos/` ni en la suite.
+
+Worktree `improve/patron-domicilio-gap` de `desy-skills`, commit `54fd180` sobre
+`aa2d389`, árbol `ba0aced9a9147b3e40862921e669841c83955b5a7b665af6fba1dcdadb032c51`.
+Dos intentos reales del SUT:
+
+| Intento | Grade | Entrega | `gap-x-4` en clases | `gap-x-base` en clases | Flujo |
+|---|---|---|---|---|---|
+| 1 | EXCELENTE | con-artefacto | 0 | 3 | preflight → implement-pattern → choose-page-template → implement-layout-patterns → implement-component → styles-reference → design-match → validate-accessibility |
+| 2 | EXCELENTE | con-artefacto | 0 | 3 | preflight → implement-pattern → choose-page-template → styles-reference → implement-layout-patterns → implement-component → validate-accessibility |
+
+Las dos entregas pasan `tokens-del-sistema` y el Quality `gap-de-la-rejilla`.
+Las dos dejan un comentario Nunjucks que dice que la escala numérica del
+catálogo se ha traducido al token; ese comentario **nombra** `gap-x-4`, pero no
+se renderiza y no es una clase. El grep de clases lo excluye con
+`sinComentariosNunjucks`, la misma regla que usa el grader.
+
+### Cierre pendiente (2026-12-01)
+
+[PR #49](https://github.com/minilama2222/desy-skills/pull/49) abierto. El merge
+y el `bump-pin` los firma el humano; después se repite la medida sobre el pin.
+La casilla de cierre sigue abierta por eso, no por falta de medida.
