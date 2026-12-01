@@ -74,7 +74,7 @@ escribe su **testigo** en `## Testigos`. Márcalo solo si cumple el criterio:
 | `preflight-check` | `plan creado` | el plan existe con los cinco pasos |
 | `choose-page-template` | `plantilla: <id>` | la plantilla está elegida y anotada |
 | `implement-*` | `fichero: src/<pagina>.html` | el fichero existe |
-| `design-match` | `tabla: <N> filas, <M> bloqueantes` | la **última** vuelta, sobre el HTML final, deja `0 bloqueantes` o una desviación declarada |
+| `design-match` | `tabla: <N> filas, <M> bloqueantes` | la **última** vuelta, sobre el HTML final, deja `0 bloqueantes`; una excepción declarada no sustituye a un bloqueante (la rejilla madre no se declara) |
 | `validate-accessibility` | `h1 ✓ fieldset ✓ labels ✓ skip-link ✓` | los cuatro pasan |
 
 `design-match` puede llamarse **varias veces**: una línea por vuelta en
@@ -83,9 +83,11 @@ escribe su **testigo** en `## Testigos`. Márcalo solo si cumple el criterio:
 bloqueantes. La línea final es `tabla: <N> filas, 0 bloqueantes`: la historia de
 correcciones va en `## Notas`, no en el testigo.
 
-Márcalo solo si cumple el criterio; si no, escribe
-`desviación: <paso> — <motivo>` o vuelve al paso. Al terminar, escribe `LISTO`
-solo si los cinco pasos están hechos o declarados como desviación.
+Márcalo solo si cumple el criterio; si no, vuelve al paso. Una
+`desviación: <paso> — <motivo>` declara un paso que no se pudo hacer, nunca un
+bloqueante de `design-match`: si la tabla tiene un bloqueante, se corrige. Al
+terminar, escribe `LISTO` solo si los cinco pasos están hechos o declarados como
+desviación.
 
 El plan es **estado**, no un entregable: vive en `.desy/`, no en `src/` ni en
 `dist/`, y se escribe con las herramientas de ficheros. Los cinco pasos de la

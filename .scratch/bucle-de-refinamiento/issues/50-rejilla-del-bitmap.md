@@ -10,8 +10,8 @@ Las rejillas anidadas no son la madre: siguen el patrón del catálogo (p. ej.
 
 **Blocked by:** —
 
-**Status:** ready-for-human
-**Status depende de:** [PR #50](https://github.com/minilama2222/desy-skills/pull/50) pendiente de merge y `bump-pin`.
+**Status:** done — [PR #50](https://github.com/minilama2222/desy-skills/pull/50)
+mergeado en `e8f7d05`; pin bumpeado a ese commit, árbol `b3427548…`.
 
 - [x] Diagnosticar por qué 82 y 84 no escriben la rejilla madre
 - [x] Decidir si el arreglo va en `desy-design-match` (excepción bitmap en la
@@ -152,7 +152,8 @@ se dejan escritas para la agenda.
 
 ### Cierre (2026-12-01)
 
-Medida hecha sobre el árbol `b3427548…` (commit `093e2f5`): 6 de 6. Falta el
-merge del [PR #50](https://github.com/minilama2222/desy-skills/pull/50) y el
-`bump-pin` a su commit; por eso el ticket queda `ready-for-human` con las
-casillas hechas.
+Medida hecha sobre el árbol `b3427548…` (commit `093e2f5`): 6 de 6.
+[PR #50](https://github.com/minilama2222/desy-skills/pull/50) mergeado en
+`e8f7d05`; `pin.json` y `vendor/desy-skills` bumpeados a ese commit. El árbol del
+pin vuelve a dar `b3427548…`, el mismo que se midió: la medida de la rama es la
+del pin y no se repite la corrida. Cerrado.

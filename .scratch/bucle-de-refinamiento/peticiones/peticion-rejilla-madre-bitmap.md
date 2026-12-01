@@ -7,9 +7,8 @@
 guard `fidelidad-gap`, Ejecuciones 82 y 84 del árbol `3ee2e402…` (medida del
 ticket 49), más el diagnóstico del ticket 50.
 
-**Estado:** aplicada (rama `improve/design-match-rejilla-bitmap`, commit
-`093e2f5`, [PR #50](https://github.com/minilama2222/desy-skills/pull/50)); medida
-6/6 en dos corridas de 3 entregas.
+**Estado:** aplicada y mergeada ([PR #50](https://github.com/minilama2222/desy-skills/pull/50),
+`e8f7d05`; pin bumpeado); medida 6/6 en dos corridas de 3 entregas.
 
 ---
 
@@ -118,7 +117,8 @@ Esa «o» dejaba cerrar con un bloqueante anotado como excepción.
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
 Aplicado en `desy-skills`, rama `improve/design-match-rejilla-bitmap`, commit
-`093e2f5` sobre `0bc61cf`; [PR #50](https://github.com/minilama2222/desy-skills/pull/50).
+`093e2f5` sobre `0bc61cf`; [PR #50](https://github.com/minilama2222/desy-skills/pull/50)
+mergeado en `e8f7d05` y pin bumpeado.
 
 Medido en `desy-skills-test` con `--skills-local` sobre la rama, árbol
 `b3427548…`, dos corridas de 3 entregas: **6 de 6** con

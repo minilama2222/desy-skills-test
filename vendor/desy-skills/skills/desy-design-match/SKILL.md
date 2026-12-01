@@ -185,9 +185,14 @@ Alternativas equivalentes según el entorno:
 
 **Mide primero la rejilla y los anchos, y después los márgenes.** Una rejilla con otras columnas o un contenedor demasiado ancho cambian los saltos de línea y la altura de todo lo que va debajo; afinar márgenes antes de corregir eso es trabajo perdido.
 
-1. **Rejilla madre: bloqueante, antes que los anchos.** Mide la primera rejilla de la página contra la referencia: sus columnas y su gap. En la retícula DESY la rejilla madre es `grid grid-cols-2 lg:grid-cols-4 gap-lg` (`desy-implement-layout-patterns`). Si la referencia organiza el contenido en rejilla y la página no la reproduce —falta `grid-cols-2`, se escribe `grid-cols-1` o un `lg:grid-cols-N` distinto, o el gap no es el de la referencia—, es **🔴 bloqueante**, no un detalle afinable: la rejilla cambia el reparto de todo el contenido. Una página de una sola columna, sin rejilla en la referencia, no tiene rejilla madre que exigir. Se corrige en la página, no bajando el listón de la medida.
+1. **Rejilla madre: bloqueante, antes que los anchos.** La **primera rejilla de la página** es la madre: en la retícula DESY, `grid grid-cols-2 lg:grid-cols-4 gap-lg` (`desy-implement-layout-patterns`). Si la página no la reproduce —falta `grid-cols-2`, se escribe `grid-cols-1` o un `lg:grid-cols-N` distinto, o el gap no es el de la referencia—, es **🔴 bloqueante**, no un detalle afinable: la rejilla cambia el reparto de todo el contenido.
+   - **La tabla siempre lleva esta fila** en una página de contenido con reparto (formulario, ficha, listado, home), aunque la página no tenga ninguna rejilla: si no hay rejilla, la fila es **🔴 bloqueante** y se escribe la canónica. Una tabla sin la fila de la rejilla madre no está cerrada.
+   - **No se infiere del bitmap**: la captura no muestra las columnas. La zona de contenido (`<main>`) casi siempre se organiza con la rejilla madre —formularios, fichas, listados y home—, así que la madre se escribe aunque la referencia «parezca de una columna» o el contenido ocupe el ancho visible; que la página no sea el patrón completo no la exime. La excepción es una página de texto sin reparto (un artículo, un aviso legal).
+   - **Una columna en móvil es `col-span-2` en el hijo**, no `grid-cols-1` en la madre.
+   - **Las rejillas anidadas no son la madre**: siguen el patrón del catálogo (p. ej. `grid lg:grid-cols-5 gap-x-base`), no se aplanan ni se borran sus `col-span-*`. Sólo una página de contenido sin reparto (un artículo, un texto corrido) no tiene rejilla madre que exigir.
+   - **No se anota como excepción en el plan** (`desviación: <paso> — <motivo>` de `desy-preflight-check`): si falta, la tabla tiene un bloqueante y se corrige antes de cerrar; no se compensa con «el formulario va a ancho completo» ni con «la página no pide el patrón completo».
 2. **Anchos**, en este orden:
-   - Contenedor del contenido: ¿ocupa todo el `container` o una parte? En formularios y fichas DESY lo habitual son 3 de 4 columnas en desktop: `<div class="grid grid-cols-2 lg:grid-cols-4 gap-lg"><div class="col-span-2 lg:col-span-3">…</div></div>` (o `lg:w-3/4`).
+   - Contenedor del contenido: ¿ocupa todo el `container` o una parte? En formularios y fichas DESY lo habitual son 3 de 4 columnas en desktop: `<div class="grid grid-cols-2 lg:grid-cols-4 gap-lg"><div class="col-span-2 lg:col-span-3">…</div></div>`. El reparto va en `col-span-*` sobre la madre; `lg:w-3/4` no sustituye a la rejilla.
    - Cada input frente a su columna: `w-full lg:w-2/5`, `w-full`, `w-44 lg:w-full` o `attributes.size` (los patrones de ancho de `desy-implement-component`). El ancho va en el input, no en el `c-form-group`: el grupo agrupa label y control, y el reparto horizontal de la página lo hace `col-span-*` sobre la rejilla madre.
    - Párrafos: si los saltos de línea no coinciden con la referencia, el ancho está mal (suele sobrar un `max-w-*`).
    - Columnas de tabla: si las filas salen más altas que en la referencia, alguna columna es demasiado estrecha.
@@ -245,7 +250,8 @@ Tiene que salir **vacío**. Si hay una coincidencia, no cierres: vuelve a
 `mt-1` en `cabecera-item`): déjala, pero no la copies a otra clase.
 
 **En una sesión autónoma** no hay usuario que confirme, así que el cierre es el
-encadenado: la tabla sin bloqueantes, el barrido de tokens vacío y
+encadenado: la tabla sin bloqueantes —ninguna excepción declarada sustituye a
+un bloqueante—, el barrido de tokens vacío y
 `desy-validate-accessibility` pasado sobre el HTML final. Si esta vuelta cambió
 la página y no has revalidado, **no has terminado**, aunque el build esté en
 verde.
@@ -255,6 +261,14 @@ verde.
 ### Imagen bitmap (mockup, screenshot de Figma, JPG/PNG sin DOM) — **caso más habitual**
 
 **Limitación:** no hay DOM que inspeccionar. Tienes que analizar píxeles y **inferir las clases del sistema de diseño a partir del rendering visual**.
+
+**La rejilla madre no se infiere del bitmap, ni se anota como excepción en el
+plan.** La captura no muestra las columnas que producen el reparto: unos campos
+apilados se ven igual dentro de una madre de 4 columnas con `col-span-3` que sin
+rejilla. En la zona de contenido de una página con reparto (formulario, ficha,
+listado, home) se exige la canónica de `desy-implement-layout-patterns` —
+`grid grid-cols-2 lg:grid-cols-4 gap-lg`— aunque la referencia «parezca de una
+columna»; la fila y sus excepciones están en «Paso 3».
 
 Cómo medir:
 1. Captura tu implementación con la herramienta que tengas (siempre al mismo viewport que el gold, ej. 1280×900).
