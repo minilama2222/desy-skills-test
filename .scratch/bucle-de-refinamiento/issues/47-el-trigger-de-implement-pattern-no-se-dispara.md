@@ -8,14 +8,18 @@ en una página.
 
 **Blocked by:** —
 
-**Status:** needs-triage
+**Status:** ready-for-human
 
-- [ ] Diagnosticar la ruta: leer la `description`, el prompt del Caso y los
+**Status depende de:** la medida está hecha sobre la rama
+`improve/preflight-patron-en-pagina` (commit `535e315`, árbol `14d60f1b…`);
+queda el PR/merge y el `bump-pin`.
+
+- [x] Diagnosticar la ruta: leer la `description`, el prompt del Caso y los
       Flujos de las Ejecuciones que no lo llamaron
-- [ ] Decidir si el arreglo va en `desy-preflight-check` (ruta de página con
+- [x] Decidir si el arreglo va en `desy-preflight-check` (ruta de página con
       patrón) o en el frontmatter de `implement-pattern`
-- [ ] Medir con el Caso `implement-pattern/patron-pagina-paso-1-nombre-nif`
-- [ ] Cerrar con el criterio que salga del diagnóstico (propuesta: 3 entregas en
+- [x] Medir con el Caso `implement-pattern/patron-pagina-paso-1-nombre-nif`
+- [x] Cerrar con el criterio que salga del diagnóstico (propuesta: 3 entregas en
       3 intentos con el skill invocado y 0 hallazgos de trigger)
 
 ## La evidencia
@@ -59,3 +63,75 @@ caso que cambia de veredicto es este; el resto de la suite se sostiene, incluido
 `implement-component/boton-primario` (3/3 en las tres). El detalle por corrida
 está en `reports/versiones/fc5e1f4f…json` y en los Scorecards locales
 `reports/pin-5590aa7-2` y `reports/pin-5590aa7-3`.
+
+### Diagnóstico (2026-12-01)
+
+El fallo **no está en la `description` de `desy-implement-pattern`**. Las
+Ejecuciones que no lo invocaron ya habían cargado `desy-preflight-check` y
+`desy-component-recognizer`; el skill estaba en la tabla del orquestador. Lo que
+no había era una instrucción que dijera que el patrón va **antes** y que no
+compite con layout ni con component.
+
+- Los 16 intentos que no lo invocaron siguen el mismo flujo:
+  `preflight-check → component-recognizer → choose-page-template →
+  implement-layout-patterns → implement-component → styles-reference →
+  design-match → validate-accessibility`.
+- Los 2 que sí lo invocaron lo hicieron **después** de layout y component (uno
+  después de `styles-reference`). Es el patrón como ocurrencia tardía, no como
+  paso de la ruta.
+- La fila 3 de `desy-preflight-check` decía «Según la tabla del recognizer:
+  patrón, estructura (fieldset, grid, acciones) **o** el componente». El «o»
+  convierte las tres skills en alternativas; la tabla del recognizer devuelve
+  componentes (input, checkbox, button), no patrones. El agente elige layout +
+  component, que cubren fieldset, rejilla y acciones, y no llega al patrón.
+- La misma secuencia se repite en el Paso 4 («Las skills de implementación que
+  pida la tabla del recognizer») y en «Siguiente skill típica», sin nombrar el
+  patrón de negocio.
+- Las dos skills que se leen entre el paso 2 y el paso 3 también decían el orden
+  viejo: `desy-component-recognizer` («`implement-pattern`, layout **o**
+  component… según la tabla de salida») y `desy-choose-page-template` («layout
+  para estructurar `contentBlock`, pattern para el patrón dentro»). La segunda se
+  lee justo antes de implementar.
+
+Decisión: el arreglo va en **`desy-preflight-check`**, no en el frontmatter de
+`implement-pattern`. Es el espejo del ticket 43: el orquestador no tenía una
+rama que pusiera el patrón delante de layout y component.
+
+Petición:
+[`peticion-patron-antes-de-layout.md`](../peticiones/peticion-patron-antes-de-layout.md).
+
+### Medida (2026-12-01)
+
+Aplicada en `desy-skills`, rama `improve/preflight-patron-en-pagina`, commit
+`535e315` sobre `5590aa7`. Tres ficheros: la ruta de `desy-preflight-check` y
+las frases «Siguiente skill típica» de `desy-component-recognizer` y
+`desy-choose-page-template`. Árbol medido `14d60f1b…`. Dos corridas de 3
+intentos con `--n 3 --tope 3` y `--skills-local`:
+
+| Corrida | Intentos | Entregas | Alcanzaron el skill | Correctas | Hallazgos de trigger | Encadenado | Plan |
+|---|---|---|---|---|---|---|---|
+| 1 | 3 | 3 | 3 | 2 | 0 | 2/3 | 1/3 |
+| 2 | 3 | 3 | 3 | 3 | 0 | 3/3 | 0/3 |
+
+Las dos dan **PASA** y cumplen el criterio: **3 entregas en 3 intentos, 3
+Ejecuciones con el skill invocado y 0 hallazgos de trigger**. El flujo observado
+mantiene el principio (`preflight-check → component-recognizer →
+choose-page-template`) y ahora invoca `implement-pattern` **antes** de
+`implement-layout-patterns` y `implement-component` en las seis Ejecuciones.
+
+Los ejes que no son de trigger no se tocan: en la corrida 1, una entrega se
+saltó `design-match` (encadenado 2/3) y falló `un-solo-h1`; en la corrida 2 las
+tres entregas fueron correctas. El `plan` dio 1/3 y 0/3; el ticket excluye
+expresamente convertirlo en el disparador, así que no se toca aquí. Si el eje se
+sostiene bajo, es otro ticket.
+
+### Regresión (suite completa, 2026-12-01)
+
+`npm run suite -- --skills-local … --reports reports/suite-preflight-patron
+--n 3`: **14/14 PASA**, 42 intentos y 42 entregas, 0 SUSPENDE y 0
+INDETERMINADO. Contra el pin `5590aa7`, el único Caso que cambia es este:
+`patron-pagina-paso-1-nombre-nif` pasa de INDETERMINADO 0/6 con 4 hallazgos de
+trigger a PASA 3/3 con 0. Los otros 13 Casos conservan veredicto y entregas.
+
+Queda el PR/merge y el `bump-pin`; el ticket pasa a `ready-for-human` con esa
+dependencia declarada.
