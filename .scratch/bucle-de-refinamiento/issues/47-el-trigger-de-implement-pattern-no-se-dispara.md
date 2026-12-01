@@ -8,11 +8,7 @@ en una página.
 
 **Blocked by:** —
 
-**Status:** ready-for-human
-
-**Status depende de:** la medida está hecha sobre la rama
-`improve/preflight-patron-en-pagina` (commit `535e315`, árbol `14d60f1b…`);
-queda el PR/merge y el `bump-pin`.
+**Status:** done — PR #46 mergeado (`ac957c6`) y pin bumpeado; medido sobre el pin.
 
 - [x] Diagnosticar la ruta: leer la `description`, el prompt del Caso y los
       Flujos de las Ejecuciones que no lo llamaron
@@ -133,5 +129,17 @@ INDETERMINADO. Contra el pin `5590aa7`, el único Caso que cambia es este:
 `patron-pagina-paso-1-nombre-nif` pasa de INDETERMINADO 0/6 con 4 hallazgos de
 trigger a PASA 3/3 con 0. Los otros 13 Casos conservan veredicto y entregas.
 
-Queda el PR/merge y el `bump-pin`; el ticket pasa a `ready-for-human` con esa
-dependencia declarada.
+### Cierre (2026-12-01)
+
+PR #46 mergeado en `ac957c6`; `pin.json` y `vendor/desy-skills` bumpeados a ese
+commit. Dos corridas del Caso sobre el pin, sin `--skills-local`:
+
+| Corrida | Intentos | Entregas | Alcanzaron el skill | Correctas | Hallazgos de trigger | Encadenado | Plan |
+|---|---|---|---|---|---|---|---|
+| 1 | 3 | 3 | 3 | 1 | 0 | 3/3 | 3/3 |
+| 2 | 3 | 3 | 3 | 2 | 0 | 2/3 | 2/3 |
+
+Las dos dan **PASA** y cumplen el criterio: **3 entregas en 3 intentos, 3/3 con
+`implement-pattern` invocado y 0 hallazgos de trigger**. Los fallos de página
+(`fidelidad-gap`, `tokens-del-sistema`) siguen ahí y no son de trigger; si se
+quieren atacar, son otro ticket. Cerrado.

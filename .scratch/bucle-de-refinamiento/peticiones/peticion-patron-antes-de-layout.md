@@ -6,7 +6,7 @@
 
 **Origen:** Caso `implement-pattern/patron-pagina-paso-1-nombre-nif`, árbol `fc5e1f4f…`: las seis Ejecuciones de `reports/suite/…`, las 3, 4 y 6 de `reports/pin-5590aa7-2/…` y las 1, 2, 4, 5 y 6 de `reports/pin-5590aa7-3/…`. Es un hallazgo de trigger: no hay un Check que falle.
 
-**Estado:** aplicada (medida; pendiente PR/merge y `bump-pin`).
+**Estado:** aplicada (PR #46 mergeado; pin `ac957c6`).
 
 ---
 
@@ -144,11 +144,12 @@ layout ni con component.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-**Medida hecha; pendiente PR/merge y `bump-pin`.** Aplicado en `desy-skills`,
-rama `improve/preflight-patron-en-pagina`, commit `535e315` sobre `5590aa7`.
-Tres ficheros: `desy-preflight-check` (la ruta), `desy-component-recognizer` y
-`desy-choose-page-template` (las dos frases «Siguiente skill típica» que decían
-el orden viejo). Árbol medido:
+**Aplicada y mergeada.** PR #46, merge `ac957c6`; `pin.json` y
+`vendor/desy-skills` bumpeados a `ac957c6`. El cambio se midió primero en la
+rama `improve/preflight-patron-en-pagina`, commit `535e315` sobre `5590aa7`, y
+después sobre el pin. Tres ficheros: `desy-preflight-check` (la ruta),
+`desy-component-recognizer` y `desy-choose-page-template` (las dos frases
+«Siguiente skill típica» que decían el orden viejo). Árbol medido:
 `14d60f1b32ee6dbe3a9f6f8946242a92a9f0e592608c6ddd3cdf261b5e0c2e35`.
 
 ### Ensayo previo
@@ -188,4 +189,15 @@ para que pasen. El eje `plan` dio 1/3 y 0/3; el plan es estado y el ticket
 excluye expresamente convertirlo en el disparador. Si el eje se sostiene bajo,
 es otro ticket.
 
-Queda el PR/merge y el `bump-pin`.
+### Medida sobre el pin
+
+Dos corridas del Caso sobre `ac957c6`, sin `--skills-local`:
+
+| Corrida | Intentos | Entregas | Alcanzaron el skill | Correctas | Hallazgos de trigger | Encadenado | Plan |
+|---|---|---|---|---|---|---|---|
+| 1 | 3 | 3 | 3 | 1 | 0 | 3/3 | 3/3 |
+| 2 | 3 | 3 | 3 | 2 | 0 | 2/3 | 2/3 |
+
+Las dos dan **PASA** y cumplen el criterio. Los fallos de página
+(`fidelidad-gap`, `tokens-del-sistema`) no son de trigger y quedan fuera de esta
+petición. Cerrada.
