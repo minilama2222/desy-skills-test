@@ -1,3 +1,4 @@
 # La Evidencia completa lleva el transcript del SUT y pesa cientos de KB.
 # Se conserva el fuente que escribió y el resumen de la medida.
 intento-*/ejecucion.json
+pin-intento-*/ejecucion.json

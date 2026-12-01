@@ -1,0 +1,149 @@
+{% set title = "Domicilio postal. Gobierno de Aragón" %}
+{% extends "pages/_template.logged-out.njk" %}
+
+{% from "components/input-group/_macro.input-group.njk" import componentInputGroup %}
+
+{% block contentBlock %}
+  <div class="pb-lg">
+    <h1 id="page-title-domicilio" class="c-h1">Domicilio postal</h1>
+    <p class="c-paragraph-base">Indica dónde quieres recibir las notificaciones y los avisos de tus trámites.</p>
+  </div>
+
+  <form action="#" method="post" aria-labelledby="page-title-domicilio">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-base gap-x-lg">
+
+      {# Domicilio postal: calle, número, piso, puerta, código postal, provincia y municipio #}
+      <div class="col-span-2 lg:col-span-4">
+        <fieldset>
+          <legend class="sr-only">Domicilio postal</legend>
+
+          {# Fila 1: calle (3/4) + número (1/4) #}
+          <div class="grid lg:grid-cols-4 gap-x-base mb-base">
+            <div class="lg:col-span-3">
+              {{ componentInputGroup({
+                "id": "direccion-via",
+                "namePrefix": "direccion",
+                "items": [
+                  {
+                    "name": "calle",
+                    "label": { "text": "Calle" },
+                    "type": "text",
+                    "autocomplete": "address-line1",
+                    "required": true,
+                    "classes": "w-full"
+                  }
+                ]
+              }) }}
+            </div>
+            <div class="lg:col-span-1">
+              {{ componentInputGroup({
+                "id": "direccion-numero",
+                "namePrefix": "direccion",
+                "items": [
+                  {
+                    "name": "numero",
+                    "label": { "text": "Número" },
+                    "type": "text",
+                    "required": true,
+                    "classes": "w-full"
+                  }
+                ]
+              }) }}
+            </div>
+          </div>
+
+          {# Fila 2: piso + puerta (mitad izquierda), hueco a la derecha #}
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-base mb-base">
+            <div class="col-span-1">
+              {{ componentInputGroup({
+                "id": "direccion-piso",
+                "namePrefix": "direccion",
+                "items": [
+                  {
+                    "name": "piso",
+                    "label": { "text": "Piso" },
+                    "type": "text",
+                    "classes": "w-full"
+                  }
+                ]
+              }) }}
+            </div>
+            <div class="col-span-1">
+              {{ componentInputGroup({
+                "id": "direccion-puerta",
+                "namePrefix": "direccion",
+                "items": [
+                  {
+                    "name": "puerta",
+                    "label": { "text": "Puerta" },
+                    "type": "text",
+                    "classes": "w-full"
+                  }
+                ]
+              }) }}
+            </div>
+          </div>
+
+          {# Fila 3: código postal (1/4) + provincia (1/4) + municipio (2/4) #}
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-base">
+            <div class="col-span-2 lg:col-span-1">
+              {{ componentInputGroup({
+                "id": "direccion-codigo-postal",
+                "namePrefix": "direccion",
+                "items": [
+                  {
+                    "name": "codigo-postal",
+                    "label": { "text": "Código postal" },
+                    "type": "text",
+                    "autocomplete": "postal-code",
+                    "required": true,
+                    "classes": "w-44 lg:w-full"
+                  }
+                ]
+              }) }}
+            </div>
+            <div class="col-span-1">
+              {{ componentInputGroup({
+                "id": "direccion-provincia",
+                "namePrefix": "direccion",
+                "items": [
+                  {
+                    "name": "provincia",
+                    "label": { "text": "Provincia" },
+                    "isSelect": true,
+                    "required": true,
+                    "classes": "lg:w-full",
+                    "selectItems": [
+                      { "value": "", "text": "Selecciona una provincia", "selected": true },
+                      { "value": "huesca", "text": "Huesca" },
+                      { "value": "teruel", "text": "Teruel" },
+                      { "value": "zaragoza", "text": "Zaragoza" }
+                    ]
+                  }
+                ]
+              }) }}
+            </div>
+            <div class="col-span-1 lg:col-span-2">
+              {{ componentInputGroup({
+                "id": "direccion-municipio",
+                "namePrefix": "direccion",
+                "items": [
+                  {
+                    "name": "municipio",
+                    "label": { "text": "Municipio" },
+                    "type": "text",
+                    "autocomplete": "address-level2",
+                    "required": true,
+                    "classes": "w-full"
+                  }
+                ]
+              }) }}
+            </div>
+          </div>
+
+        </fieldset>
+      </div>
+
+    </div>
+  </form>
+{% endblock %}

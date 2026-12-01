@@ -8,7 +8,7 @@ y medida de dos intentos del SUT sobre el árbol local
 `ba0aced9a9147b3e40862921e669841c83955b5a7b665af6fba1dcdadb032c51`
 (worktree `improve/patron-domicilio-gap`, commit `54fd180`).
 
-**Estado:** propuesta — PR #49 abierto.
+**Estado:** aplicada — PR #49 mergeado en `0bc61cf`; pin y vendor bumpeados.
 
 ---
 
@@ -96,9 +96,10 @@ El skill `desy-implement-layout-patterns` ya dice «nunca `gap-x-4`» y escribe
       `npx tsx .scratch/bucle-de-refinamiento/medidas/51-domicilio-postal/medir.ts /root/work/desy-skills-domicilio 1 2`
 - [x] Dos intentos con entrega, `gap-x-4` en clases = 0 y `gap-x-base` presente
       en los dos.
-- [ ] PASA sostenido del Caso del catálogo: este cambio no tiene Caso; la medida
-      es el grep del ticket 51, no un Caso nuevo.
-- [ ] Si no supera esto, el cambio no se mergea.
+- [x] Sobre el pin `0bc61cf`, sin `--skills-local`:
+      `npx tsx .scratch/bucle-de-refinamiento/medidas/51-domicilio-postal/medir.ts --pin 2 1`
+- [x] No hay Caso del catálogo que cubra este patrón: la validación es el grep
+      del ticket 51, con la misma vara en la rama y en el pin.
 
 ## 6. Skills sugeridos para el agente
 
@@ -114,11 +115,15 @@ El skill `desy-implement-layout-patterns` ya dice «nunca `gap-x-4`» y escribe
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-**Aplicada en rama, PR abierto.** Rama `improve/patron-domicilio-gap` de
-`desy-skills`, commit `54fd180` sobre `aa2d389`; PR #49. Dos líneas en
-`skills/desy-implement-pattern/SKILL.md`: una regla en «Paso 3: Adapta el
-macro» y un anti-pattern en «Anti-patterns de tuneo».
+**Aplicada y mergeada.** Rama `improve/patron-domicilio-gap` de `desy-skills`,
+commit `54fd180` sobre `aa2d389`; [PR #49](https://github.com/minilama2222/desy-skills/pull/49)
+mergeado en `0bc61cf`. Dos líneas en `skills/desy-implement-pattern/SKILL.md`:
+una regla en «Paso 3: Adapta el macro» y un anti-pattern en «Anti-patterns de
+tuneo».
 
 La medida de la rama da **2 de 2 entregas con `gap-x-4` en clases = 0 y
-`gap-x-base` en las tres rejillas**, las dos EXCELENTE. Queda el merge del PR y
-el `bump-pin`, que firma el humano; la medida sobre el pin se hará después.
+`gap-x-base` en las tres rejillas**, las dos EXCELENTE. La medida sobre el pin
+`0bc61cf`, sin `--skills-local`, da **2 de 2 entregas EXCELENTE**, con
+`gap-x-4` en clases = 0 y `gap-x-base` en 2 y 3 rejillas; en el pin ni siquiera
+el texto nombra `gap-x-4`. `pin.json` y `vendor/desy-skills` están en ese
+commit.

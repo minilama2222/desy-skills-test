@@ -99,6 +99,7 @@ Cambia según necesidad:
   * NIF muy fijos: `attributes.size: "19"` (sin `w-full`).
 * `formGroup.classes` — `lg:col-span-N` para items anidados en la grid.
 * **Fieldset+legend sr-only** — SIEMPRE (patrón del skill `desy-implement-layout-patterns`).
+* **Traduce la escala numérica del catálogo.** El código de los `_pattern.*.njk` es legado en los tokens: el patrón de domicilio postal trae `gap-x-4` en sus tres rejillas. Al copiarlo, escribe `gap-x-base` (1rem) y, en general, el token de `desy-styles-reference` que corresponda; no copies `gap-x-4` «porque está en el patrón oficial».
 
 ### Paso 4: Renderiza
 
@@ -147,6 +148,7 @@ A veces lo que necesitas no es un patrón de los 55, pero está cerca. Por ejemp
 * ❌ Inventar nombres de utility classes (`w-[150px]`, `bg-custom-blue`) — usa solo las de DESY/Tailwind.
 * ❌ Cambiar el patrón por completo en vez de tomar uno cercano y tunearlo.
 * ❌ **Usar `flex-column-reverse` (con guion).** Esta clase NO existe en Tailwind — es un bug del repo `gorilas/desy.aragon.es`. La clase correcta es `flex-col-reverse`. Aparece en 5 archivos del repo (e.g. `_pattern.acciones-de-cabecera.njk`). Si copias el código tal cual, el patrón de acciones no funcionará en mobile. **Siempre reemplaza `flex-column-reverse` por `flex-col-reverse` al implementar.**
+* ❌ **Copiar `gap-x-4` del patrón oficial.** El código del catálogo es legado en la escala numérica de Tailwind: el domicilio postal usa `gap-x-4` en sus tres rejillas y el token equivalente es `gap-x-base` (1rem). El patrón oficial no es la autoridad de tokens; lo es `desy-styles-reference`.
 
 ## Los 55 patrones atómicos
 

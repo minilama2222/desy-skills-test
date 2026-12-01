@@ -4,16 +4,18 @@
  * entra en la suite ni en los guardarraíles.
  *
  * Uso:
- *   npx tsx .scratch/bucle-de-refinamiento/medidas/51-domicilio-postal/medir.ts <checkout> [intentos]
+ *   npx tsx .scratch/bucle-de-refinamiento/medidas/51-domicilio-postal/medir.ts <checkout> [intentos] [desde]
+ *   npx tsx .scratch/bucle-de-refinamiento/medidas/51-domicilio-postal/medir.ts --pin [intentos] [desde]
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PIN_PATH } from "../../../../src/bump.js";
 import { cargarCaso } from "../../../../src/caso-loader.js";
 import { ejecutarCaso } from "../../../../src/ejecutar.js";
 import { sinComentariosNunjucks } from "../../../../src/grader.js";
 import { problemasDeArbolLocalSucio } from "../../../../src/guardarrail-pin.js";
-import { pinLocal, rutaEnElRepo } from "../../../../src/pin.js";
+import { pinLocal, readPin, rutaEnElRepo } from "../../../../src/pin.js";
 import { REPO_ROOT } from "../../../../src/repo.js";
 import { createSandbox, realCommand, SCAFFOLD_CACHE_DIR } from "../../../../src/runner.js";
 
@@ -22,6 +24,8 @@ const casoDir = join(aqui, "implement-pattern", "componente", "domicilio-postal"
 const checkout = process.argv[2];
 const intentos = Number(process.argv[3] ?? "2");
 const desde = Number(process.argv[4] ?? "1");
+const modoPin = checkout === "--pin";
+const prefijo = modoPin ? "pin-intento" : "intento";
 
 /**
  * Las clases del fuente, sin los comentarios Nunjucks: lo comentado no se
@@ -45,18 +49,22 @@ function contar(clases: string[], buscada: string): number {
 }
 
 if (checkout === undefined) {
-  console.error("Uso: medir.ts <checkout-de-desy-skills> [intentos]");
+  console.error("Uso: medir.ts <checkout-de-desy-skills | --pin> [intentos] [desde]");
   process.exit(2);
 }
 
-const hallazgos = problemasDeArbolLocalSucio(checkout);
-if (hallazgos.length > 0) {
-  console.error(hallazgos.join("\n"));
-  process.exit(1);
+if (!modoPin) {
+  const hallazgos = problemasDeArbolLocalSucio(checkout);
+  if (hallazgos.length > 0) {
+    console.error(hallazgos.join("\n"));
+    process.exit(1);
+  }
 }
 
 const caso = cargarCaso(casoDir);
-const pin = pinLocal(rutaEnElRepo(REPO_ROOT, checkout), new Date().toISOString().slice(0, 10));
+const pin = modoPin
+  ? readPin(PIN_PATH)
+  : pinLocal(rutaEnElRepo(REPO_ROOT, checkout), new Date().toISOString().slice(0, 10));
 
 for (let intento = desde; intento < desde + intentos; intento++) {
   const deps = {
@@ -67,7 +75,7 @@ for (let intento = desde; intento < desde + intentos; intento++) {
     command: realCommand,
   };
   const r = await ejecutarCaso(caso, pin, deps);
-  const dir = join(aqui, `intento-${intento}`);
+  const dir = join(aqui, `${prefijo}-${intento}`);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "ejecucion.json"), JSON.stringify(r, null, 2));
   for (const [nombre, contenido] of Object.entries(r.artefactos)) {
@@ -79,6 +87,8 @@ for (let intento = desde; intento < desde + intentos; intento++) {
     JSON.stringify(
       {
         intento,
+        pin: r.pin,
+        arbolHash: r.arbolHash,
         grade: r.grade,
         entrega: r.entrega,
         exitCode: r.exitCode,

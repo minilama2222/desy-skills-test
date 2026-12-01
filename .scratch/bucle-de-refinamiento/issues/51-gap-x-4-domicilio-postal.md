@@ -7,10 +7,8 @@ corrige en origen (repo `desy-html`), mejor, pero aquí se protege al SUT.
 
 **Blocked by:** —
 
-**Status:** ready-for-human — PR #49 abierto; falta merge y bump-pin.
-
-**Status depende de:** el merge del PR #49 y el `bump-pin` humano; la medida de
-la rama ya está hecha.
+**Status:** done — PR #49 mergeado en `0bc61cf`, pin bumpeado y medida sobre el
+pin: 2 de 2 entregas con 0 `gap-x-4` y `gap-x-base` presente.
 
 - [x] Diagnosticar si el `gap-x-4` del patrón llega al artefacto cuando el SUT
       copia el patrón
@@ -18,7 +16,7 @@ la rama ya está hecha.
       o en la doc oficial de `desy-html` (corregir el patrón en origen)
 - [x] Medir: no hay Caso que use el patrón de domicilio; decidir si se añade uno
       o se mide con un grep del fuente que escribe el SUT
-- [ ] Cerrar con 0 `gap-x-4` y `gap-x-base` en el artefacto
+- [x] Cerrar con 0 `gap-x-4` y `gap-x-base` en el artefacto
 
 ## La evidencia
 
@@ -129,8 +127,18 @@ catálogo se ha traducido al token; ese comentario **nombra** `gap-x-4`, pero no
 se renderiza y no es una clase. El grep de clases lo excluye con
 `sinComentariosNunjucks`, la misma regla que usa el grader.
 
-### Cierre pendiente (2026-12-01)
+### Cierre (2026-12-01)
 
-[PR #49](https://github.com/minilama2222/desy-skills/pull/49) abierto. El merge
-y el `bump-pin` los firma el humano; después se repite la medida sobre el pin.
-La casilla de cierre sigue abierta por eso, no por falta de medida.
+[PR #49](https://github.com/minilama2222/desy-skills/pull/49) mergeado en
+`0bc61cf`. `pin.json` y `vendor/desy-skills` bumpeados a ese commit; la medida
+se repite sobre el pin, sin `--skills-local`:
+
+| Intento | Grade | Entrega | `gap-x-4` en clases | `gap-x-base` en clases | Flujo |
+|---|---|---|---|---|---|
+| 1 | EXCELENTE | con-artefacto | 0 | 2 | preflight → implement-pattern → implement-layout-patterns → choose-page-template → styles-reference → implement-component → design-match → validate-accessibility |
+| 2 | EXCELENTE | con-artefacto | 0 | 3 | preflight → choose-page-template → implement-pattern → implement-layout-patterns → implement-component → styles-reference → validate-accessibility |
+
+Las dos entregas pasan `tokens-del-sistema` y `gap-de-la-rejilla`, invocan
+`implement-pattern` y **no nombran `gap-x-4` ni en las clases ni en el texto**.
+El cierre queda medido sobre el árbol del pin
+`ba0aced9a9147b3e40862921e669841c83955b5a7b665af6fba1dcdadb032c51`.
