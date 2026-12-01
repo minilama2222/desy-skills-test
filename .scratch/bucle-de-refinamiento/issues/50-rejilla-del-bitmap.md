@@ -56,10 +56,10 @@ suspenden.
   siguen el patrón del catálogo; este ticket no las toca. En móvil, una sola
   columna es `col-span-2` en el hijo, no `grid-cols-1` en la madre.
 
-Decisión pendiente. Recomendación: que `desy-design-match` declare la rejilla
-madre como excepción al bitmap —no se infiere de los píxeles; se exige la
-canónica de layout— y que la fila no pueda cerrarse con «no hay rejilla» cuando
-el Gold es un formulario de página.
+Decisión: el arreglo va en `desy-design-match` —la rejilla no se infiere del
+bitmap y la fila es bloqueante— y en el testigo de `desy-preflight-check`, que
+dejaba anotar el bloqueante como excepción en el plan. La canónica de
+`desy-implement-layout-patterns` no se toca.
 
 ## Lo que no debe hacer
 
@@ -92,55 +92,67 @@ ticket.
 
 El arreglo va en `desy-design-match`, no en `desy-implement-layout-patterns`: la
 canónica ya está en layout y el fallo era que `design-match` la sustituía por su
-lectura del bitmap. La primera medida de la rama destapó una segunda puerta: la
-Ejecución 90 **vio** la rejilla que faltaba y la declaró «desviación no
-bloqueante» («el formulario va a ancho completo»). El texto cierra las dos: la
-rejilla no se infiere y no se declara; si falta, es bloqueante.
+lectura del bitmap. La medida de la rama destapó dos puertas más: la Ejecución
+90 **vio** la rejilla que faltaba y la declaró excepción no bloqueante («el
+formulario va a ancho completo»), y la 98 no incluyó siquiera la fila («14
+filas, 0 bloqueantes»). El texto cierra las tres: la tabla lleva siempre la fila
+de la rejilla madre, no se infiere del bitmap y no se anota como excepción; si
+falta, es bloqueante. El testigo de `desy-preflight-check` deja de aceptar «0
+bloqueantes o una excepción declarada».
 
 Petición:
 [`peticion-rejilla-madre-bitmap.md`](../peticiones/peticion-rejilla-madre-bitmap.md).
 
 ### Cambio (2026-12-01)
 
-Rama `improve/design-match-rejilla-bitmap` de `desy-skills`, commit `6905928`
+Rama `improve/design-match-rejilla-bitmap` de `desy-skills`, commit `093e2f5`
 sobre `0bc61cf`. [PR #50](https://github.com/minilama2222/desy-skills/pull/50).
 
 - «Tipos de referencia» → bitmap: la rejilla madre no se infiere de los píxeles
-  ni se declara como desviación; en página de formulario o ficha se exige la
-  canónica, aunque la referencia «parezca de una columna» o el formulario ocupe
-  el ancho visible. Que la página no sea el patrón completo no la exime.
-- «Paso 3», fila 1: «que la referencia parezca de una columna» no cierra la
-  fila; sólo una página de contenido sin reparto no tiene madre. Una columna en
-  móvil es `col-span-2` en el hijo. Las anidadas no son la madre y no se aplanan.
-  La rejilla no se anota como desviación declarada.
-- «Paso 6»: el cierre autónomo exige tabla sin bloqueantes, y una desviación
-  declarada no puede ser un bloqueante de la tabla.
+  ni se anota como excepción en el plan; la zona de contenido (`<main>`) casi
+  siempre se organiza con la madre, y en una página con reparto (formulario,
+  ficha, listado, home) se exige la canónica aunque la referencia «parezca de
+  una columna» o el contenido ocupe el ancho visible. La excepción es una página
+  de texto sin reparto.
+- «Paso 3», fila 1: la tabla lleva siempre la fila de la rejilla madre en una
+  página con reparto; si no hay rejilla, es bloqueante. Una columna en móvil es
+  `col-span-2` en el hijo. Las anidadas no son la madre, no se aplanan ni se les
+  borran sus `col-span-*`. La rejilla no se anota como excepción.
+- «Paso 3», fila 2: `lg:w-3/4` deja de ofrecerse como equivalente a la madre.
+- «Paso 6»: el cierre autónomo exige tabla sin bloqueantes; ninguna excepción
+  declarada sustituye a un bloqueante.
+- `desy-preflight-check`: el testigo de `design-match` deja de aceptar «0
+  bloqueantes o una excepción declarada»; una excepción declara un paso que no
+  se pudo hacer, nunca un bloqueante.
 
 ### Medida (2026-12-01)
 
 Caso `implement-pattern/patron-pagina-paso-1-nombre-nif`, `--skills-local` sobre
-la rama, `--n 3 --tope 3`, árbol `2d7c83c1…`. Dos corridas de 3 entregas:
+la rama, `--n 3 --tope 3`, árbol `b3427548…`. Dos corridas de 3 entregas:
 
 | Corrida | Ejecución | Grade | Rejilla madre | `fidelidad-gap` | Otros fallos |
 |---|---|---|---|---|---|
-| A | 91 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
-| A | 92 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
-| A | 93 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
-| B | 94 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
-| B | 95 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | `encadenado-canonico` |
-| B | 96 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
+| D | 100 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
+| D | 101 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
+| D | 102 | INACEPTABLE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | `labels-visibles` |
+| E | 103 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
+| E | 104 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
+| E | 105 | EXCELENTE | `grid grid-cols-2 lg:grid-cols-4 gap-lg` | ✅ | — |
 
 **6 de 6 entregas** con la madre canónica y `fidelidad-gap` verde. Las seis
-invocan `design-match`. La 95 lo invoca antes de `preflight-check` y suspende
-`encadenado-canonico`: eje distinto, fuera de este ticket.
+invocan `design-match`. La 102 suspende `labels-visibles` (a11y, otro eje) pero
+la rejilla está y `fidelidad-gap` pasa.
 
-Observación fuera de la medida: la 92 escribe dos rejillas canónicas (intro y
-campos) en vez de una sola madre, y la 96 anida una segunda con las clases de la
-madre. `fidelidad-gap` mide la primera y pasa; no son fallos de este check, se
-dejan escritos para la agenda.
+Las rejillas anidadas del patrón quedan intactas: la 103 usa
+`grid grid-cols-2 lg:grid-cols-4 gap-x-base` con hijos `col-span-2 lg:col-span-1`,
+y la 105 `grid grid-cols-2 gap-x-base` con los mismos `col-span-*`. La 102
+escribe dos rejillas canónicas (intro y campos) en vez de una sola madre;
+`fidelidad-gap` mide la primera y pasa. Son observaciones fuera de este check,
+se dejan escritas para la agenda.
 
 ### Cierre (2026-12-01)
 
-Medida hecha: 6 de 6. Falta el merge del
-[PR #50](https://github.com/minilama2222/desy-skills/pull/50) y el `bump-pin` a
-su commit; por eso el ticket queda `ready-for-human` con las casillas hechas.
+Medida hecha sobre el árbol `b3427548…` (commit `093e2f5`): 6 de 6. Falta el
+merge del [PR #50](https://github.com/minilama2222/desy-skills/pull/50) y el
+`bump-pin` a su commit; por eso el ticket queda `ready-for-human` con las
+casillas hechas.
