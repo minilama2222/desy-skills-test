@@ -422,13 +422,15 @@ describe("Bloque C · angular-translator/boton-primario-angular", () => {
     "</desy-button>",
   ].join("\n");
 
-  const gradeHtml = (html: string) => {
+  const gradeFiles = (files: Record<string, string>) => {
     const caso = cargarCaso(DIR);
     return grado(
-      { artefactos: { files: { "boton.component.html": html } }, transcript: { invocaciones: ["angular-translator"] } },
+      { artefactos: { files }, transcript: { invocaciones: ["angular-translator"] } },
       { tipo: caso.tipo, checks: caso.checks },
     );
   };
+
+  const gradeHtml = (html: string) => gradeFiles({ "boton.component.html": html });
 
   it("existe el Caso en disco con su input/, expected/ y rubric.md", () => {
     expect(existsSync(join(DIR, "input", "prompt.md"))).toBe(true);
@@ -458,6 +460,40 @@ describe("Bloque C · angular-translator/boton-primario-angular", () => {
     ).toBe(false);
   });
 
+  it("nombrar el macro en un comentario no es dejarlo sin traducir", () => {
+    // El Paso 3 del skill anota la procedencia: `classes?: string; // <-- de
+    // "classes": "c-button--primary"`. Nombrar el macro está permitido.
+    const resultado = gradeFiles({
+      "boton-primario-angular.component.ts": [
+        "export class BotonPrimarioAngularComponent {",
+        "  // Traducido desde: {{ componentButton({ text: 'Enviar' }) }}",
+        "  text: string = 'Enviar';",
+        "  classes: string = 'c-button--primary';",
+        "}",
+      ].join("\n"),
+      "boton-primario-angular.component.html": [
+        '<desy-button [text]="text" [classes]="classes">{{ text }}</desy-button>',
+      ].join("\n"),
+    });
+    expect(
+      resultado.detalle.find((d) => d.id === "no-deja-el-macro-nunjucks")?.passed,
+    ).toBe(true);
+  });
+
+  it("dejar la llamada al macro junto al selector sí pierde la Quality", () => {
+    const resultado = gradeHtml([
+      '<desy-button [text]="text" [classes]="classes">',
+      '  {{ componentButton({ "text": "Enviar" }) }}',
+      "</desy-button>",
+    ].join("\n"));
+    expect(
+      resultado.detalle.find((d) => d.id === "usa-selector-desy-button")?.passed,
+    ).toBe(true);
+    expect(
+      resultado.detalle.find((d) => d.id === "no-deja-el-macro-nunjucks")?.passed,
+    ).toBe(false);
+  });
+
   it("perder la variante primaria baja el Grade (Quality de la clase)", () => {
     const sinVariante = [
       '<desy-button [text]="text">',
@@ -465,6 +501,47 @@ describe("Bloque C · angular-translator/boton-primario-angular", () => {
       "</desy-button>",
     ].join("\n");
     const resultado = gradeHtml(sinVariante);
+    expect(resultado.grade).not.toBe("EXCELENTE");
+  });
+
+  it("la forma del pipeline (binding + propiedad TS) conserva la variante", () => {
+    // El skill documenta las dos formas: el literal en la tabla y el binding
+    // con la propiedad TS en el ejemplo del Paso 3 → Paso 4.
+    const resultado = gradeFiles({
+      "boton-primario-angular.component.ts": [
+        "export class BotonPrimarioAngularComponent {",
+        "  text: string = 'Enviar';",
+        "  classes: string = 'c-button--primary';",
+        "}",
+      ].join("\n"),
+      "boton-primario-angular.component.html": [
+        "<desy-button",
+        '  [text]="text"',
+        '  [classes]="classes"',
+        ">",
+        "  {{ text }}",
+        "</desy-button>",
+      ].join("\n"),
+    });
+    expect(
+      resultado.detalle.find((d) => d.id === "conserva-la-variante-primaria")?.passed,
+    ).toBe(true);
+    expect(resultado.grade).toBe("EXCELENTE");
+  });
+
+  it("el binding sin la propiedad TS deja la variante fuera del entregable", () => {
+    // Lo que produjo el prompt que solo pedía el template: medio pipeline.
+    const resultado = gradeHtml([
+      "<desy-button",
+      '  [text]="text"',
+      '  [classes]="classes"',
+      ">",
+      "  {{ text }}",
+      "</desy-button>",
+    ].join("\n"));
+    expect(
+      resultado.detalle.find((d) => d.id === "conserva-la-variante-primaria")?.passed,
+    ).toBe(false);
     expect(resultado.grade).not.toBe("EXCELENTE");
   });
 });

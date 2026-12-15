@@ -449,6 +449,77 @@ Dos lecturas, y el informe no las decide:
 - `[classes]="classes"` es una traducción Angular legítima, y el check solo
   acepta el literal. Entonces el que está de más es el check.
 
+### Triage del 0/3: es el fixture (2026-12-15)
+
+Al abrir el skill entero, el dilema «skill o check» se disuelve: **el skill
+documenta las dos formas**.
+
+- Tabla de equivalencias, fila «Variantes CSS»: `classes="c-button--primary"`
+  (literal, «igual»).
+- Pipeline canónico, Paso 3 → Paso 4: `classes?: string` en la clase TS y
+  `[classes]="classes"` en el template. El ejemplo completo de `button` repite
+  esa forma con `classes: string = 'c-button--primary'`.
+
+Las tres ejecuciones eligieron la forma del pipeline, que está documentada. **No
+se desviaron del skill.** El check también es correcto: `contiene_texto` escanea
+**todos** los artefactos y exige que la variante sobreviva en alguno.
+
+El fallo es del **fixture**: el prompt pide solo el template
+(`src/boton-primario-angular.html`). El agente hizo medio pipeline — el Paso 4
+sin el Paso 3 — así que el literal se quedó en una clase TS que nadie le pidió.
+El resultado es un binding colgando (`[classes]="classes"` sin `classes`
+definido), y la variante desaparece del entregable. El check lo caza bien.
+
+**Arreglo:** pedir el componente entero (clase TS y template), como el skill
+describe. Así pasan las dos formas documentadas y un binding sin su clase sigue
+suspendiendo. No se toca el skill ni se debilita el check.
+
+#### Segundo acto: el comentario de procedencia
+
+Con el componente entero, las tres entregaron los dos ficheros y la variante
+sobrevivió. Pero 2 de 3 cayeron en `no-deja-el-macro-nunjucks` por un comentario:
+
+```ts
+// Traducido desde: {{ componentButton({ text: "Enviar", classes: "c-button--primary" }) }}
+classes: string = 'c-button--primary';
+```
+
+El check buscaba el **nombre** `componentButton` en todos los artefactos, y
+`textoDeclara` solo limpia comentarios HTML, no los `//` de TypeScript. La
+rúbrica ya decía que nombrar el macro está permitido (el Paso 3 del skill anota
+la procedencia así). Era un falso positivo.
+
+#### Tercer acto: un assert que mide la llamada
+
+El repo ya había resuelto dos veces este patrón (tickets 28 y 30): cuando
+`no_declara_decision` confunde «nombrar» con «hacer», se añade un assert preciso.
+Se añade **`no_llamada_a_macro`**: busca `{{ macro(` **fuera de comentarios**
+(HTML, Nunjucks, `//`, `/* */`). Un comentario que cita la llamada original es
+procedencia; una llamada viva es el defecto. Cuidado con `https://`: el `//` solo
+se come si abre línea o va tras espacio, nunca tras `:`.
+
+El assert tiene su traza en `trazaDeAssert` (el switch es exhaustivo; el `tsc` lo
+exigió), así que el informe por Caso también explica qué mide.
+
+#### Resultado final
+
+| Intento | Grade | Fallos |
+|---|---|---|
+| 4 | BUENO | `no-deja-el-macro-nunjucks` (nombre en comentario) |
+| 5 | BUENO | `no-deja-el-macro-nunjucks` (nombre en comentario) |
+| 6 | EXCELENTE | — |
+| 7 | BUENO | `no-deja-el-macro-nunjucks` (llamada citada en comentario) |
+| 8 | EXCELENTE | — |
+| 9 | BUENO | `no-deja-el-macro-nunjucks` (llamada citada en comentario) |
+| 10 | EXCELENTE | — |
+| 11 | EXCELENTE | — |
+| 12 | EXCELENTE | — |
+
+**3 de 3 con el assert que distingue la llamada del comentario.** El Caso mide
+ahora la traducción completa: selector, variante, binding de texto y macro
+traducido de verdad. Un binding sin su clase sigue suspendiendo; una llamada viva
+sigue suspendiendo; citar la original para documentar, no.
+
 ### Resultado: checklist (2026-12-15)
 
 | Intento | Grade | Fallos |
@@ -473,6 +544,11 @@ skill y detecta los cuatro fallos en dos de tres. En la cuarta se le escapan dos
 
 El margen perdido es, en cuatro de los seis, exactamente el que el prompt
 regalaba. En los otros dos el Caso ya era flojo y sigue flojo.
+
+**El 0/3 de angular no era del skill:** era el fixture pidiendo media traducción
+más un assert que castigaba citar la procedencia. Corregidos los dos, da **3/3**
+(ver «Triage del 0/3»). El resto de la tabla sigue igual; el fallo de cada fila
+está pendiente de triaje.
 
 ## Los tests exigían la fuga
 

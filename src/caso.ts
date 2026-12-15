@@ -61,6 +61,22 @@ export interface AssertMacroSinClase {
 }
 
 /**
+ * Hecho de **no-llamada**: el fuente no deja la llamada al macro Nunjucks
+ * (`{{ componentButton(...) }}`) como código vivo.
+ *
+ * Nace del falso positivo del 15/12 en `angular-translator`: `no_declara_decision`
+ * cazaba el nombre del macro dentro de un comentario de procedencia
+ * (`// Traducido desde: {{ componentButton(…) }}`), que la rúbrica declara
+ * permitido y que el Paso 3 del skill usa para anotar de dónde viene cada input.
+ * Lo que se mide es la **llamada**, no la mención en un comentario.
+ */
+export interface AssertNoLlamadaAMacro {
+  kind: "no_llamada_a_macro";
+  /** El macro cuya llamada no puede quedar en el fuente (`componentButton`). */
+  macro: string;
+}
+
+/**
  * Hechos estructurales del Gold-HTML que el artefacto debe reproducir (ver
  * `src/fidelidad.ts`): el ancho del container, la escala tipográfica del h1 y el
  * gap de la rejilla principal. La fuente de verdad es el Gold del Caso, no una
@@ -225,6 +241,7 @@ export type Assert =
   | AssertMacroConClase
   | AssertSinPropsInventados
   | AssertMacroSinClase
+  | AssertNoLlamadaAMacro
   | AssertFidelidadEstructural
   | AssertEstructuraGrid
   | AssertContieneTexto
@@ -578,6 +595,7 @@ const ASSERT_KINDS = new Set([
   "macro_con_clase",
   "sin_props_inventados",
   "macro_sin_clase",
+  "no_llamada_a_macro",
   "fidelidad_estructural",
   "estructura_grid",
   "contiene_texto",
@@ -649,6 +667,11 @@ function parseAssert(raw: unknown, contexto: string): Assert {
         kind: "macro_sin_clase",
         macro: exigirString(raw, "macro", contexto),
         clase: exigirString(raw, "clase", contexto),
+      };
+    case "no_llamada_a_macro":
+      return {
+        kind: "no_llamada_a_macro",
+        macro: exigirString(raw, "macro", contexto),
       };
     case "fidelidad_estructural": {
       const hecho = exigirString(raw, "hecho", contexto);

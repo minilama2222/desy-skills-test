@@ -94,6 +94,11 @@ export function trazaDeAssert(assert: Assert): TrazaCheck {
         exige: `La llamada a \`${assert.macro}\` no lleva \`${assert.clase}\`.`,
         tumba: `alguna llamada a \`${assert.macro}\` pone \`${assert.clase}\` en \`classes\``,
       };
+    case "no_llamada_a_macro":
+      return {
+        exige: `El fuente no deja la llamada viva a \`${assert.macro}\` (los comentarios no cuentan).`,
+        tumba: `queda una llamada \`{{ ${assert.macro}(…) }}\` fuera de un comentario`,
+      };
     case "fidelidad_estructural":
       return {
         exige: `El artefacto reproduce el hecho «${assert.hecho}» que fija el Gold-HTML, sobre el mismo elemento.`,

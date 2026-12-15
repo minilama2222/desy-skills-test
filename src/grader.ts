@@ -271,6 +271,8 @@ function evaluar(
       return llamadasAMacro(htmlText, assert.macro).every(
         (props) => !clasesDeString(props.classes).includes(assert.clase),
       );
+    case "no_llamada_a_macro":
+      return !llamadaAMacro(htmlText, assert.macro);
     case "fidelidad_estructural":
       return fidelidadEstructural(assert.hecho, htmlText, gold);
     case "estructura_grid":
@@ -417,6 +419,26 @@ function esNegacion(antes: string): boolean {
 /** Quita los comentarios HTML: lo que va dentro no es una decisión del SUT (ticket 32). */
 function sinComentariosHtml(texto: string): string {
   return texto.replace(/<!--[\s\S]*?-->/g, "");
+}
+
+/**
+ * Quita los comentarios de código antes de buscar una **llamada viva**: HTML,
+ * Nunjucks y JS/TS. En `//` se exige que abra la línea o vaya precedido de
+ * espacio, y no de `:` (para no comerse `https://`). Un comentario que cita la
+ * llamada original es procedencia, no código que se renderice.
+ */
+function sinComentariosDeCodigo(texto: string): string {
+  return texto
+    .replace(/\{#[\s\S]*?#\}/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[ \t])\/\/[^\n]*/gm, "$1");
+}
+
+function llamadaAMacro(texto: string, macro: string): boolean {
+  const limpio = normalizarTexto(sinComentariosDeCodigo(texto));
+  const aguja = normalizarTexto(macro).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\{\\{\\s*${aguja}\\s*\\(`).test(limpio);
 }
 
 /** Minúsculas, sin tildes, y espacios/guiones/guiones_bajos unificados a un espacio. */

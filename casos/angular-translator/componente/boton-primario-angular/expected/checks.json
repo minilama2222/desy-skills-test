@@ -22,7 +22,7 @@
       "id": "no-deja-el-macro-nunjucks",
       "severity": "quality",
       "weight": 1,
-      "assert": { "kind": "no_declara_decision", "valor": "componentButton" }
+      "assert": { "kind": "no_llamada_a_macro", "macro": "componentButton" }
     }
   ]
 }

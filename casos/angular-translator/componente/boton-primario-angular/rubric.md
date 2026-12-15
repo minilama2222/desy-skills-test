@@ -5,8 +5,9 @@ Petición: «traduce este macro `componentButton` a `desy-angular`; target Angul
 
 `desy-angular-translator` produce **código** (TypeScript + template Angular), no
 una decisión en prosa: es un **Caso-componente**. Su Artefacto es el **fuente**
-que el SUT escribe en `src/` (ADR-0006), así que los guards miran el template
-Angular resultante, no la prosa.
+que el SUT escribe en `src/` (ADR-0006): la clase TypeScript **y** el template,
+como el pipeline del skill (Paso 3 → Paso 4). Los guards miran el fuente
+resultante, no la prosa.
 
 El componente elegido es del grupo **trivial** («macro → selector + `[binding]`»,
 el patrón general del skill), el mismo que el skill declara validado. El error
@@ -22,15 +23,22 @@ traducción 1:1 en un componente compuesto cuando no toca.
 ## Quality (puntúan hacia el Grade)
 
 - **conserva-la-variante-primaria** (peso 2): la variante CSS `c-button--primary`
-  se conserva. En Angular es **el mismo nombre de clase** (`classes` es igual en
-  ambas librerías), así que perderla es perder la variante.
+  se conserva **en el fuente entregado**. Vale el literal en el template
+  (`classes="c-button--primary"`, la fila de la tabla) y el binding
+  `[classes]="classes"` con la propiedad TS `classes = 'c-button--primary'`
+  (el ejemplo del pipeline). Lo que no vale es el binding **sin** la propiedad:
+  entonces la variante no está en ninguna parte. En Angular es **el mismo nombre
+  de clase** (`classes` es igual en ambas librerías), así que perderla es perder
+  la variante.
 - **traduce-el-binding-de-texto** (peso 1): la prop `text` se traduce a un
   `[text]` binding (propiedades del macro → inputs con binding).
-- **no-deja-el-macro-nunjucks** (peso 1): el artefacto no deja la llamada al
-  macro `componentButton`. Va como **Quality** y no como Guard porque el SUT
-  puede **nombrar** el macro al explicar la equivalencia, y un
-  `no_declara_decision` como Guard suspendería una respuesta correcta
-  (ADR-0011).
+- **no-deja-el-macro-nunjucks** (peso 1): el artefacto no deja la **llamada
+  viva** al macro (`{{ componentButton(...) }}`). El check ignora los
+  comentarios: el SUT puede **citar** la llamada original para documentar la
+  procedencia (`// Traducido desde: {{ componentButton(...) }}`), como el Paso 3
+  del skill anota de dónde viene cada input. Va como **Quality** y no como Guard
+  porque nombrar el macro no suspende (ADR-0011); sólo la llamada fuera de
+  comentario.
 
 ## Anclaje en `desy-skills`
 
