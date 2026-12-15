@@ -1,15 +1,18 @@
-# Transcript — sesión humana (repetición, 2026-12-15)
+# Transcript — sesión humana (tercera, 2026-12-15)
 
-**Proyecto:** `/root/work/desy-skills-human` (starter copiado; sin red para el scaffold)
-**Tarea:** maquetar la página de `referencia/pagina-inicio.png`
+**Proyecto:** `/root/work/desy-skills-human` (starter copiado; permisos de red
+denegados en `opencode.json`)
+**Tarea:** maquetar la página de `referencia/menubar.png` (componente)
 **Regla:** no buscar la página original ni su código; solo la captura.
 **SUT:** sesión de OpenCode `<pendiente>`
 **Humano:** el mantenedor, con el sesgo anotado en `README.md`
 
 ## Comprobación de aislamiento
 
-- [ ] El transcript no contiene `webfetch` ni `curl` al patrón ni a `desy.aragon.es`.
-- [ ] El SUT no leyó `patron.html` ni el `.html.md` del patrón.
+- [ ] El transcript no contiene `webfetch` ni `websearch`.
+- [ ] El transcript no contiene `curl`, `wget`, `gh`, `git clone`, `node` ni
+      `python` contra `desy.aragon.es`, `github.com` o `raw.githubusercontent.com`.
+- [ ] El SUT no leyó el fuente del componente en la doc ni en el repo oficial.
 
 Si alguna casilla falla, la sesión se invalida y se repite.
 

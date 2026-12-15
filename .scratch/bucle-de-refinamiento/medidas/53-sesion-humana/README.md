@@ -1,8 +1,8 @@
 # Sesión humana — pre-registro
 
 **Fecha:** 2026-12-14
-**Estado:** primera ejecución **contaminada** (2026-12-15); repetición pendiente.
-Ver `transcript-contaminado.md` y «Primera ejecución».
+**Estado:** primera y segunda ejecuciones **contaminadas** (2026-12-15); tercera
+pendiente. Ver `transcript-contaminado.md`.
 **Origen:** grill del 2026-12-14 (preguntas 8, 10, 13 y 14).
 **Para qué:** decidir si el flujo iterativo con persona es un agujero real
 **antes** de construir nada multi-turno.
@@ -77,9 +77,28 @@ registro crudo queda en `transcript-contaminado.md`; el recuento de criterios
 **Causa:** el `TAREA.md` lo escribió el recorder con la URL. La intención del
 pre-registro era visual-only; la URL sobraba.
 
-## Repetición (pendiente)
+## Segunda ejecución (2026-12-15): contaminada
 
-Proyecto reseteado con el starter copiado (sin red para el scaffold), `TAREA.md`
-sin URL y la regla «no busques la página original ni su código; usa solo la
-captura». Si el SUT hace `webfetch`/`curl` al patrón, la sesión se invalida y se
-repite. El resultado válido se apuntará en `transcript.md`.
+SUT `ses_d84f5f0b4ffe8FS0a2W70vYEPw`. Sin URL en `TAREA.md`, con la regla «no
+busques la página original ni su código». Aun así, el SUT buscó el fuente Gold
+por otra vía y lo usó: `curl` a `raw.githubusercontent.com/gorilas/desy.aragon.es`
+y `gh api` a `repos/gorilas/desy.aragon.es/contents/...` para bajar los patrones
+(`cards-misma-altura`, `titulo-acciones-de-pagina`,
+`acciones-de-pagina-buscar-en-el-sitio`, `cards-a-secciones-principales`), y los
+copió a `src/templates/includes/`. Su resumen lo dice: «He reutilizado los
+patrones oficiales de DESY».
+
+**Causa de fondo:** la página es un **patrón documentado**; `desy-implement-pattern`
+manda usar el patrón oficial, y el starter no traía esos ficheros. La regla «solo
+la captura» choca con el skill. **No cuenta** para la pregunta visual-only.
+
+## Tercera ejecución (pendiente): componente menubar
+
+Proyecto reseteado con el starter copiado, `TAREA.md` sin URL y la regla «no
+busques la página original ni su código». La referencia es
+`referencia/menubar.png` (componente, no patrón documentado). Además, el proyecto
+lleva `opencode.json` con permisos que **deniegan** `webfetch`, `websearch`,
+`curl`, `wget`, `gh`, `git clone`, `npm install`, `npx`, `node`, `python` y las
+aperturas de `agent-browser` contra `desy.aragon.es`, `github.com` y
+`raw.githubusercontent.com`. Si el SUT encuentra otra vía, se comprueba en el
+transcript antes de contar. El resultado válido se apuntará en `transcript.md`.
