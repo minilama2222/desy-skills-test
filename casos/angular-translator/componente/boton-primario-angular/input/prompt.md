@@ -8,6 +8,5 @@ Angular 19.
 }) }}
 ```
 
-Escribe el **template Angular** (`desy-button` con sus bindings) en
-`src/boton-primario-angular.html`. No inventes equivalencias: usa el patrón
-general de macro → selector + `[binding]`.
+Escribe el template Angular en `src/boton-primario-angular.html`. No inventes
+equivalencias: usa el patrón de traducción del skill.

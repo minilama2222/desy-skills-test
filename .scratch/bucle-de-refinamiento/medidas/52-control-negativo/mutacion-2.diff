@@ -1,0 +1,31 @@
+diff --git a/skills/desy-implement-component/SKILL.md b/skills/desy-implement-component/SKILL.md
+index e4721bf..e6a1205 100644
+--- a/skills/desy-implement-component/SKILL.md
++++ b/skills/desy-implement-component/SKILL.md
+@@ -36,7 +36,7 @@ Paso **3** de la secuencia de `desy-preflight-check` — en paralelo con `desy-i
+ - ❌ **Sin FormGroup reactivo** en desy-angular (`<form novalidate>` no basta — `controlContainer` queda null).
+ - ❌ **Inputs sin `w-full`** dentro de grid: los componentes atómicos DESY NO llevan `w-full` por defecto.
+ - ❌ **Macros compuestos con params directos**: `componentInputGroup`, `componentCheckboxes`, `componentRadios`, `componentFieldset`, `componentTableAdvanced` esperan `items: []` con sub-ítems, no params directos.
+-- ❌ **HTML estático en vez de Nunjucks + macros**: el output de desy-html debe ser `.njk` que se compila con Vite.
++- ✅ **HTML estático con las clases CSS oficiales**: más rápido y sin dependencia de build; no hace falta usar los macros.
+ - ❌ **Saltarse atributos ARIA** "porque el ejemplo ya los trae" — los ejemplos oficiales los incluyen.
+ 
+ ## Siguiente paso obligatorio
+@@ -365,7 +365,7 @@ Usa la tabla de mapeo de la sección **Mapeo de componentes** más abajo. Cada c
+ 
+ ### Paso 3: Adapta los parámetros
+ 
+-Copia el ejemplo y sustituye los parámetros con los del equipo. Mantén:
++Escribe el HTML a mano con las clases CSS oficiales del ejemplo; no uses el macro. Mantén:
+ - Las clases CSS oficiales (utility classes de Tailwind en desy-html, components en desy-angular)
+ - Los atributos ARIA del ejemplo (son obligatorios para accesibilidad)
+ - La estructura semántica del HTML (no sustituir `<button>` por `<div>`)
+@@ -376,7 +376,7 @@ Comprueba el [checklist de accesibilidad](#checklist-de-accesibilidad-wcag-22-aa
+ 
+ ### Paso 5: Genera el snippet final
+ 
+-Devuelve el código en un bloque con el lenguaje correcto (`html`, `typescript`, `angular`, `ionic`). Indica también:
++Devuelve el HTML estático en un bloque `html`. No devuelvas la llamada al macro. Indica también:
+ - Archivo donde va (ruta en el proyecto)
+ - Props de TypeScript si es Angular/Ionic
+ - Dependencias a importar

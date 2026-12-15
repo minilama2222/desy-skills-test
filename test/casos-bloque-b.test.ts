@@ -87,10 +87,14 @@ describe("Bloque B · implement-pattern/politicas-privacidad", () => {
     expect(qualities.map((c) => c.assert.kind)).toContain("espaciado_del_sistema");
   });
 
-  it("el prompt pide el macro y el espaciado del sistema", () => {
+  it("el prompt pide el patrón como petición, sin dictar las reglas del skill", () => {
     const caso = cargarCaso(DIR);
-    expect(caso.prompt).toMatch(/componentCheckboxes|macro/);
-    expect(caso.prompt).toMatch(/tokens del sistema/);
+    // La necesidad: la casilla de consentimiento con su enlace.
+    expect(caso.prompt).toMatch(/pol[ií]tica de privacidad/i);
+    expect(caso.prompt).toMatch(/casilla|consentimiento/i);
+    // Las reglas las pone el skill, no el encargo (medidas/54).
+    expect(caso.prompt).not.toMatch(/componentCheckboxes|macro/);
+    expect(caso.prompt).not.toMatch(/tokens del sistema|mt-base/);
   });
 
   it("el patrón correcto da EXCELENTE", () => {
@@ -213,11 +217,14 @@ describe("Bloque B · implement-layout-patterns/fieldset-grid-acciones", () => {
     expect(kinds).toContain("estructura_grid");
   });
 
-  it("el prompt pide el fieldset+legend y la rejilla de 4 columnas", () => {
+  it("el prompt pide la sección como petición, sin dictar la rejilla ni el fieldset", () => {
     const caso = cargarCaso(DIR);
-    expect(caso.prompt).toMatch(/fieldset/);
-    expect(caso.prompt).toMatch(/sr-only/);
-    expect(caso.prompt).toMatch(/lg:grid-cols-4/);
+    // La necesidad: el grupo de contacto y sus acciones.
+    expect(caso.prompt).toMatch(/correo/i);
+    expect(caso.prompt).toMatch(/m[oó]vil/i);
+    expect(caso.prompt).toMatch(/Siguiente paso/);
+    // Las reglas las pone el skill, no el encargo (medidas/54).
+    expect(caso.prompt).not.toMatch(/fieldset|sr-only|lg:grid-cols-4|col-span/);
   });
 
   it("el layout correcto da EXCELENTE", () => {

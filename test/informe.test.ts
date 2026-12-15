@@ -135,7 +135,7 @@ describe("renderInformeCaso: el bloque de cada Check", () => {
   it("declara el prompt, los artefactos, el Flujo y el exit code del Caso", () => {
     const texto = renderInformeCaso([ejecucionReal(ARTEFACTO_BUENO)], contextoReal());
 
-    expect(texto).toContain("Genera un botón primario de tamaño estándar con el texto \"Enviar\".");
+    expect(texto).toContain("Genera un botón DESY para enviar un formulario, con el texto \"Enviar\".");
     expect(texto).toContain("`src/boton-enviar.njk`");
     expect(texto).toContain("`preflight-check` → `implement-component`");
     expect(texto).toContain("Exit code:** `0`");

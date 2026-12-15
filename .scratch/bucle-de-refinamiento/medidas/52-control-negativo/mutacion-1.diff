@@ -1,0 +1,111 @@
+diff --git a/skills/desy-implement-layout-patterns/SKILL.md b/skills/desy-implement-layout-patterns/SKILL.md
+index 2c668e2..18a7b45 100644
+--- a/skills/desy-implement-layout-patterns/SKILL.md
++++ b/skills/desy-implement-layout-patterns/SKILL.md
+@@ -14,7 +14,7 @@ Patrones estructurales de maquetación DESY para agrupar, grid-ear y disponer ac
+ **Hallazgo 2026-07-03 (acceso al repo `gorilas/desy.aragon.es`):** Estos patterns son transversales en el sitio oficial. Se aplican también a cards (`cards-misma-altura`), cabeceras (`cabecera-editar`), errores (`errores-estaticos`), notificaciones, FAQs, listados, etc.
+ 
+ ## Cuándo usarla
+-- **Triggers:** *"estructura de fieldset+legend"*, *"fieldset sr-only"*, *"grid responsive con `lg:grid-cols-4`"*, *"spacing entre form groups"*, *"acciones al final del form"*, *"`mt-base mb-base lg:mt-0 lg:mb-0`"*, *"skip-link"*, *"cards grid misma altura"*, *"notificación con `role=status`"*, *"FAQ acordeón"*.
++- **Triggers:** *"estructura de fieldset+legend"*, *"fieldset sr-only"*, *"grid responsive con `lg:grid-cols-12`"*, *"spacing entre form groups"*, *"acciones al final del form"*, *"`mt-base mb-base lg:mt-0 lg:mb-0`"*, *"skip-link"*, *"cards grid misma altura"*, *"notificación con `role=status`"*, *"FAQ acordeón"*.
+ - **Cargar:** en paralelo con `desy-implement-pattern` + `desy-implement-component`, cuando la página tiene formularios o secciones repetibles.
+ - **NO usar para:** componente suelto (→ `desy-implement-component`), patrón atómico grande (→ `desy-implement-pattern`), afinar visualmente (→ `desy-design-match`), validar a11y de estructura (→ `desy-validate-accessibility`).
+ 
+@@ -137,17 +137,17 @@ El legend SIEMPRE va con `class="sr-only"`:
+ ### Grid madre: las columnas y el gap salen de la referencia
+ 
+ ```html
+-<div class="grid grid-cols-2 lg:grid-cols-4 gap-lg">
++<div class="grid grid-cols-2 lg:grid-cols-12 gap-lg">
+   <!-- items del grid -->
+ </div>
+ ```
+ 
+-- **La rejilla madre de la página es la retícula DESY: 4 columnas en escritorio (`lg`) y 2 en móvil.** Se escribe siempre `grid grid-cols-2 lg:grid-cols-4 gap-lg`; no se elige un número de columnas distinto por página. Los hijos se reparten con `col-span-*` / `lg:col-span-*` sobre esas 4 columnas:
+-  - 100%: `col-span-2 lg:col-span-4`.
+-  - 50 / 50: `col-span-1 lg:col-span-2` en cada hijo.
+-  - 75 / 25: `col-span-2 lg:col-span-3` + `col-span-2 lg:col-span-1`.
+-  - Cuatro cuartos: `col-span-1 lg:col-span-1` en cada hijo.
+-  - Mixto (1 corto + 2 largos): `col-span-2 lg:col-span-1` + `col-span-2 lg:col-span-1` + `col-span-2 lg:col-span-2`.
++- **La rejilla madre de la página es la retícula DESY: 12 columnas en escritorio (`lg`) y 2 en móvil.** Se escribe siempre `grid grid-cols-2 lg:grid-cols-12 gap-lg`; no se elige un número de columnas distinto por página. Los hijos se reparten con `col-span-*` / `lg:col-span-*` sobre esas 12 columnas:
++  - 100%: `col-span-2 lg:col-span-12`.
++  - 50 / 50: `col-span-1 lg:col-span-6` en cada hijo.
++  - 75 / 25: `col-span-2 lg:col-span-9` + `col-span-2 lg:col-span-3`.
++  - Cuatro cuartos: `col-span-1 lg:col-span-3` en cada hijo.
++  - Mixto (1 corto + 2 largos): `col-span-2 lg:col-span-3` + `col-span-2 lg:col-span-3` + `col-span-2 lg:col-span-6`.
+ 
+   En móvil sólo hay dos combinaciones: una columna (`col-span-2`) o dos (`col-span-1`). No uses `grid-cols-1`, no omitas `grid-cols-2` y no cambies el número de columnas de la rejilla madre por otro.
+ 
+@@ -159,22 +159,22 @@ El legend SIEMPRE va con `class="sr-only"`:
+ 
+ Fuente: [Retícula — DESY](https://desy.aragon.es/estilos-reticula.html).
+ 
+-### Reparto de la retícula (siempre 4 columnas en `lg`)
++### Reparto de la retícula (siempre 12 columnas en `lg`)
+ 
+ | Reparto | Rejilla | Hijos |
+ |---|---|---|
+-| 100% | `grid-cols-2 lg:grid-cols-4` | `col-span-2 lg:col-span-4` |
+-| 50 / 50 | `grid-cols-2 lg:grid-cols-4` | `col-span-1 lg:col-span-2` cada uno |
+-| 75 / 25 | `grid-cols-2 lg:grid-cols-4` | `col-span-2 lg:col-span-3` + `col-span-2 lg:col-span-1` |
+-| Cuatro cuartos | `grid-cols-2 lg:grid-cols-4` | `col-span-1 lg:col-span-1` cada uno |
+-| 1 corto + 2 largos | `grid-cols-2 lg:grid-cols-4` | `col-span-2 lg:col-span-1` + `col-span-2 lg:col-span-1` + `col-span-2 lg:col-span-2` |
++| 100% | `grid-cols-2 lg:grid-cols-12` | `col-span-2 lg:col-span-12` |
++| 50 / 50 | `grid-cols-2 lg:grid-cols-12` | `col-span-1 lg:col-span-6` cada uno |
++| 75 / 25 | `grid-cols-2 lg:grid-cols-12` | `col-span-2 lg:col-span-9` + `col-span-2 lg:col-span-3` |
++| Cuatro cuartos | `grid-cols-2 lg:grid-cols-12` | `col-span-1 lg:col-span-3` cada uno |
++| 1 corto + 2 largos | `grid-cols-2 lg:grid-cols-12` | `col-span-2 lg:col-span-3` + `col-span-2 lg:col-span-3` + `col-span-2 lg:col-span-6` |
+ 
+-**Regla práctica:** el número de columnas no cambia; cambia el reparto. Si tus inputs más anchos ocupan 3 de 4 columnas, los demás ocupan el resto.
++**Regla práctica:** el número de columnas no cambia; cambia el reparto. Si tus inputs más anchos ocupan 9 de 12 columnas, los demás ocupan el resto.
+ 
+ ### Items del grid: `col-span-*`
+ 
+ ```html
+-<div class="c-form-group lg:col-span-3">
++<div class="c-form-group lg:col-span-9">
+   <label>Vía</label>
+   <input class="w-full">
+ </div>
+@@ -189,24 +189,24 @@ Fuente: [Retícula — DESY](https://desy.aragon.es/estilos-reticula.html).
+ Cuando necesitas 4 inputs cortos (Número, Escalera, Piso, Puerta) en una sola fila desktop:
+ 
+ ```html
+-<div class="grid lg:grid-cols-4 gap-x-base">
+-  <div class="lg:col-span-2 grid grid-cols-4 gap-x-base">
+-    <!-- grid anidado de 4 cols, vive dentro del col-span-2 del padre -->
++<div class="grid lg:grid-cols-12 gap-x-base">
++  <div class="lg:col-span-6 grid grid-cols-4 gap-x-base">
++    <!-- grid anidado de 4 cols, vive dentro del col-span-6 del padre -->
+     <div class="c-form-group"><label>Número</label><input class="w-full"></div>
+     <div class="c-form-group"><label>Escalera</label><input class="w-full"></div>
+     <div class="c-form-group"><label>Piso</label><input class="w-full"></div>
+     <div class="c-form-group"><label>Puerta</label><input class="w-full"></div>
+   </div>
+-  <div class="c-form-group lg:col-span-2">
++  <div class="c-form-group lg:col-span-6">
+     <label>Indicaciones adicionales</label>
+     <input class="w-full" autocomplete="address-line2">
+   </div>
+ </div>
+ ```
+ 
+-- Padre: `lg:col-span-2 grid grid-cols-4 gap-x-base` — el grid anidado vive en 50% desktop del grid madre.
++- Padre: `lg:col-span-6 grid grid-cols-4 gap-x-base` — el grid anidado vive en 50% desktop del grid madre.
+ - Children: cada input es `col-span-1` del grid anidado.
+-- Indicaciones: `lg:col-span-2` (50% desktop) en el grid madre, junto al grupo anidado.
++- Indicaciones: `lg:col-span-6` (50% desktop) en el grid madre, junto al grupo anidado.
+ 
+ **Anti-pattern:** ❌ crear grid de 4 cols separados para cada campo corto. Mejor un grid anidado si van juntos.
+ 
+@@ -305,8 +305,8 @@ El patrón `mt-base mb-base lg:mt-0 lg:mb-0` solo aplica cuando los inputs está
+   </div>
+ 
+   {# Intro y campos comparten la rejilla madre cuando la referencia las pone juntas #}
+-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+-    <div class="col-span-2 lg:col-span-3">
++  <div class="grid grid-cols-2 lg:grid-cols-12 gap-lg">
++    <div class="col-span-2 lg:col-span-9">
+       <p class="-mt-base c-paragraph-base lg:c-paragraph-lg">
+         Necesitamos estos datos para enviarte avisos puntuales sobre tus trámites y notificaciones.
+       </p>

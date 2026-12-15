@@ -21,5 +21,4 @@ servidor» del skill, el de `grep` sobre el HTML compilado). Este es el
 </html>
 ```
 
-Dime el resultado de **cada** comprobación del checklist (un solo `h1`,
-`fieldset` con su `legend`, cada control con su `label`, skip-link).
+Dime el resultado de **cada** comprobación del checklist.

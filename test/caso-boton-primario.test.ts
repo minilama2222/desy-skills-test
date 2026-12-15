@@ -24,11 +24,13 @@ describe("Caso boton-primario (Slice 1)", () => {
     expect(existsSync(join(CASO_DIR, "rubric.md"))).toBe(true);
   });
 
-  it("el prompt pide un botón primario estándar con el texto 'Enviar'", () => {
+  it("el prompt pide un botón de acción principal con el texto 'Enviar'", () => {
     const caso = cargarCaso(CASO_DIR);
     expect(caso.prompt).toMatch(/bot[oó]n/i);
-    expect(caso.prompt).toMatch(/primari[oa]/i);
+    // «Acción principal» es la necesidad; la variante y el macro los pone el skill.
+    expect(caso.prompt).toMatch(/principal/i);
     expect(caso.prompt).toMatch(/Enviar/);
+    expect(caso.prompt).not.toMatch(/primari[oa]|macro/i);
   });
 
   it("el prompt pide escribir el componente en src/ y avisa de que el chat no cuenta", () => {
