@@ -1,7 +1,7 @@
 # Transcript — sesión humana (tercera, 2026-12-15)
 
-**Proyecto:** `/root/work/desy-skills-human` (starter copiado; permisos de red
-denegados en `opencode.json`)
+**Proyecto:** `/root/work/desy-skills-human` (vacío; el SUT scaffoldea con
+`desy-scaffold-project`; permisos en `.opencode/opencode.json`)
 **Tarea:** maquetar la página de `referencia/menubar.png` (componente)
 **Regla:** no buscar la página original ni su código; solo la captura.
 **SUT:** sesión de OpenCode `<pendiente>`

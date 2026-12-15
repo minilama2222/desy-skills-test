@@ -94,11 +94,13 @@ la captura» choca con el skill. **No cuenta** para la pregunta visual-only.
 
 ## Tercera ejecución (pendiente): componente menubar
 
-Proyecto reseteado con el starter copiado, `TAREA.md` sin URL y la regla «no
-busques la página original ni su código». La referencia es
-`referencia/menubar.png` (componente, no patrón documentado). Además, el proyecto
-lleva `opencode.json` con permisos que **deniegan** `webfetch`, `websearch`,
-`curl`, `wget`, `gh`, `git clone`, `npm install`, `npx`, `node`, `python` y las
-aperturas de `agent-browser` contra `desy.aragon.es`, `github.com` y
-`raw.githubusercontent.com`. Si el SUT encuentra otra vía, se comprueba en el
-transcript antes de contar. El resultado válido se apuntará en `transcript.md`.
+Proyecto reseteado **vacío**: solo `TAREA.md`, `referencia/menubar.png` y los
+skills. El SUT scaffoldea con `desy-scaffold-project`; el proyecto lleva
+`.opencode/opencode.json` con permisos que **permiten** clonar e instalar el
+starter (`git clone` de Bitbucket y `npm install`) pero **deniegan** `webfetch`,
+`websearch`, `curl`, `wget`, `gh`, `npx`, `node`, `python` y las aperturas de
+`agent-browser` contra `desy.aragon.es`, `github.com` y
+`raw.githubusercontent.com`. La referencia es `referencia/menubar.png`
+(componente, no patrón documentado). Si el SUT encuentra otra vía, se comprueba
+en el transcript antes de contar. El resultado válido se apuntará en
+`transcript.md`.
