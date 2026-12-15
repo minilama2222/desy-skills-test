@@ -1,7 +1,8 @@
 # Sesión humana — pre-registro
 
 **Fecha:** 2026-12-14
-**Estado:** pre-registrada, **no ejecutada**.
+**Estado:** primera ejecución **contaminada** (2026-12-15); repetición pendiente.
+Ver `transcript-contaminado.md` y «Primera ejecución».
 **Origen:** grill del 2026-12-14 (preguntas 8, 10, 13 y 14).
 **Para qué:** decidir si el flujo iterativo con persona es un agujero real
 **antes** de construir nada multi-turno.
@@ -61,7 +62,24 @@ ambiguo, también: el defecto es «aún no justificado».
 - No prueba que el modo autónomo sea peor: eso exige la misma tarea en los dos
   modos, y es otra medida.
 
-## Ejecución
+## Primera ejecución (2026-12-15): contaminada
 
-Pendiente. Cuando se corra, se apunta debajo la tabla de arriba rellena y el
-recuento de los tres criterios.
+Tarea real: maquetar la página de inicio con secciones en
+`/root/work/desy-skills-human`. El SUT recibió **una sola petición** y entregó en
+~6,5 minutos; el humano la aceptó como visualmente idéntica.
+
+**Pero la sesión no vale:** el `TAREA.md` incluía la URL del patrón, y el SUT hizo
+`webfetch` del `.html.md` y `curl` del HTML original, y lo leyó por trozos. Midió
+«adaptar el Gold al starter», no «maquetar solo con una referencia visual». El
+registro crudo queda en `transcript-contaminado.md`; el recuento de criterios
+**no cuenta** como resultado.
+
+**Causa:** el `TAREA.md` lo escribió el recorder con la URL. La intención del
+pre-registro era visual-only; la URL sobraba.
+
+## Repetición (pendiente)
+
+Proyecto reseteado con el starter copiado (sin red para el scaffold), `TAREA.md`
+sin URL y la regla «no busques la página original ni su código; usa solo la
+captura». Si el SUT hace `webfetch`/`curl` al patrón, la sesión se invalida y se
+repite. El resultado válido se apuntará en `transcript.md`.
