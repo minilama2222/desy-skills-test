@@ -73,6 +73,19 @@ describe("Bloque A · component-recognizer/reconocimiento-perfil", () => {
     expect(resultado.grade).toBe("EXCELENTE");
   });
 
+  it("acepta la variante entre guillemets (`«primario»`) como la misma celda", () => {
+    // El SUT del 15/12 escribió la variante entre guillemets: es decoración de
+    // cita, no contenido (misma familia que el ticket 31 con tildes y asteriscos).
+    const conGuillemets = SALIDA_OK.replace(
+      "| button | primario |",
+      "| button | «primario» |",
+    );
+    const resultado = gradeDe(SKILL, ID, conGuillemets, ["component-recognizer"]);
+    expect(
+      resultado.detalle.find((d) => d.id === "reconoce-accion-primaria")?.passed,
+    ).toBe(true);
+  });
+
   it("acertar el componente con una variante de vocabulario propio NO suspende (la variante es Quality)", () => {
     // El hecho no-negociable es el COMPONENTE. Un SUT que identifica bien el
     // botón pero usa una etiqueta de variante que no está en el catálogo (el

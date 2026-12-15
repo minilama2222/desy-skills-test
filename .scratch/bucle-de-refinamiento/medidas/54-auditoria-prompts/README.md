@@ -547,8 +547,70 @@ regalaba. En los otros dos el Caso ya era flojo y sigue flojo.
 
 **El 0/3 de angular no era del skill:** era el fixture pidiendo media traducción
 más un assert que castigaba citar la procedencia. Corregidos los dos, da **3/3**
-(ver «Triage del 0/3»). El resto de la tabla sigue igual; el fallo de cada fila
-está pendiente de triaje.
+(ver «Triage del 0/3»). El resto de los rojos está triado en «Triaje de los
+rojos»: reconocimiento sube a **3/3** (guillemets); layout, políticas y checklist
+siguen igual, cada uno por su causa.
+
+## Triaje de los rojos (2026-12-15)
+
+Cada rojo de la tabla se abrió contra el skill, el check y el artefacto. Dos eran
+del harness y se han corregido; tres son hallazgos que el harness estaba midiendo
+bien.
+
+### layout: rojo real del agente
+
+El `mr-2` está en un icono SVG que la ejecución 12 añadió **sin que el prompt lo
+pidiera**. Las ejecuciones 13 y 14 no pusieron icono. El `desy-styles-reference`
+prohíbe la escala numérica (`mr-2`); el skill usa `mr-base` en sus iconos. El
+check `espaciado_del_sistema` hace bien en suspenderlo. **No se toca nada**: es
+la suite midiendo una elección del agente.
+
+### políticas: el skill documenta una prop que no existe
+
+La ejecución 1 usó `"namePrefix": "privacidad"` en `componentCheckboxes`, tal
+como el ejemplo del skill `desy-implement-component` (líneas 228–242). El
+catálogo del macro solo tiene `idPrefix` y `name`; `namePrefix` es prop de
+`input-group` y `date-input`. Las ejecuciones 2 y 3 usaron `idPrefix`/`name` y
+pasaron.
+
+**El check `sin_props_inventados` acierta.** El defecto es del skill: su ejemplo
+mezcla la API de `input-group` con la de `componentCheckboxes`. Se corrige
+upstream (vendor pinneado), no en el harness.
+
+### reconocimiento: guillemets + una decisión equivocada
+
+La ejecución 11 identificó los botones con la variante entre guillemets
+(`«primario»`, `«transparente»`), y `limpiarCelda` no los limpiaba: el check los
+leía como variantes distintas. Es la misma familia que el ticket 31 (tildes y
+asteriscos): decoración de cita, no contenido. Se añaden `«»` y `“”` a
+`limpiarCelda`.
+
+La ejecución 13 no fue un problema de formato: decidió que los campos eran
+`input` sueltos, «no `input-group`», aunque el mockup los agrupa en `<fieldset>`
+con `<legend>`. El check `reconoce-input-group` acierta. Con el arreglo de
+guillemets y tres ejecuciones nuevas: **3/3 EXCELENTE**.
+
+### checklist: una frase y un hecho distinto
+
+La ejecución 4 detectó el `fieldset` sin `legend` («Un `legend` por `fieldset` →
+0 → ❌ FALLA»), pero el check busca la frase «fieldset con su legend» y no la
+reconoce. Es rigidez de wording.
+
+En cambio, la misma ejecución **no** dijo que el `nif` no tiene `label`: dijo que
+no tiene `id` y que el bucle del `grep` no lo ve. Es un hallazgo distinto (un
+agujero del checklist), no la detección que pide el check. Por eso el Grade no
+cambia y no se toca: el Caso sigue midiendo lo que dice medir.
+
+### Marcador tras el triaje
+
+| Caso | Antes | Tras el triaje | Causa |
+|---|---|---|---|
+| layout | 2/3 | 2/3 | agente (icono con `mr-2`) |
+| botón | 3/3 | 3/3 | — |
+| políticas | 2/3 | 2/3 | skill (ejemplo con props de otro macro) |
+| reconocimiento | 1/3 | **3/3** | check (guillemets) + una decisión |
+| angular | 0/3 | **3/3** | fixture + check |
+| checklist | 2/3 | 2/3 | check (frase) + agente (hecho distinto) |
 
 ## Los tests exigían la fuga
 

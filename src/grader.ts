@@ -369,10 +369,13 @@ function filasDeTabla(texto: string): string[][] {
  * sigue sin casar con `header-mini`.
  */
 function limpiarCelda(celda: string): string {
+  // Las comillas tipográficas (`«»`, `“”`) son decoración de cita, como las
+  // tildes de código y los asteriscos (ticket 31): `«primario»` y `primario`
+  // declaran la misma variante.
   return celda
     .trim()
-    .replace(/^[`*_"'\s]+/, "")
-    .replace(/[`*_"'\s]+$/, "");
+    .replace(/^[`*_"'«»“”\s]+/, "")
+    .replace(/[`*_"'«»“”\s]+$/, "");
 }
 
 function celdaNombraComponente(celda: string, componente: string): boolean {
