@@ -577,6 +577,9 @@ pasaron.
 mezcla la API de `input-group` con la de `componentCheckboxes`. Se corrige
 upstream (vendor pinneado), no en el harness.
 
+**Corregido:** `desy-skills#52`, merge `213a78c` (2026-12-16). El ejemplo usa
+`idPrefix`, `name` y `text`; medido 2/2 EXCELENTE en `politicas-privacidad`.
+
 ### reconocimiento: guillemets + una decisión equivocada
 
 La ejecución 11 identificó los botones con la variante entre guillemets

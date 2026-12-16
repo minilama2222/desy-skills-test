@@ -8,9 +8,9 @@
 en [`medidas/54-auditoria-prompts`](../medidas/54-auditoria-prompts/README.md),
 sección «políticas: el skill documenta una prop que no existe».
 
-**Estado:** propuesta — PR #52 abierto; medida 2/2 EXCELENTE; pendiente merge.
+**Estado:** aplicada — PR #52 mergeado en `213a78c`; medida 2/2 EXCELENTE; `bump-pin` hecho.
 
-**PR:** https://github.com/minilama2222/desy-skills/pull/52 (draft)
+**PR:** https://github.com/minilama2222/desy-skills/pull/52 (mergeado en `213a78c`)
 
 ---
 
@@ -99,4 +99,4 @@ En «`componentCheckboxes` / `componentRadios` — similar a input-group»:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-**Medida:** ejecuciones 4 y 5 del Caso `politicas-privacidad`, con `--skills-local /root/work/desy-skills-checkboxes`: **EXCELENTE** las dos, flujo con `implement-component`, `sin-props-inventados` verde en las dos. Pendiente el merge y el `bump-pin`.
+**Aplicada y mergeada.** PR #52, merge `213a78c`. Medida: ejecuciones 4 y 5 del Caso `politicas-privacidad` con `--skills-local`, **EXCELENTE** las dos, flujo con `implement-component`, `sin-props-inventados` verde en las dos. `bump-pin` a `213a78c` hecho. Pendiente la suite de regresión.

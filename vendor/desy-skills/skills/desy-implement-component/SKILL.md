@@ -226,17 +226,15 @@ Screenshots de las 5 plantillas más representativas (1280x2400px) están dispon
 
 ```njk
 {{ componentCheckboxes({
-  "id": "privacidad",
-  "namePrefix": "privacidad",
+  "idPrefix": "privacidad",
+  "name": "acepta-privacidad",
   "fieldset": {
-    "legend": { "text": "Acepto la", "attributes": { "class": "sr-only" } }
+    "legend": { "text": "Política de privacidad y protección de datos", "classes": "sr-only" }
   },
   "items": [
     {
-      "name": "acepta-privacidad",
       "value": "si",
-      "label": { "text": "Acepto la" },
-      "required": true
+      "text": "Acepto la política de privacidad"
     }
   ]
 }) }}
