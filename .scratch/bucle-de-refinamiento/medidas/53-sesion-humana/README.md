@@ -146,10 +146,10 @@ todos reglas de esas skills (grid, componente por papel, clases oficiales,
 ambiguo; el del Pin sí. Varios de los 19 puntos ya están corregidos por los PR
 #44–#50 (ruta del componente suelto, plan, rejilla madre, tokens, `mr-sm`,
 `caption`). El veredicto sigue en pie para el árbol viejo, pero **los 19 puntos
-no son una Petición contra los skills actuales**: antes de abrir un ciclo hay que
-re-apuntar el proyecto al Pin y hacer el desk check. Los candidatos que
-sobreviven son los semánticos (migas vs subtítulo, recuadro de tabs, clases
-propias y footer por defecto).
+no son una Petición contra los skills actuales**. El proyecto humano ya está
+re-apuntado al Pin (`vendor/desy-skills/skills`) y el desk check deja **3 huecos
+de contenido** (migas vs subtítulo, recuadro de tabs y footer por defecto) y **2
+de juicio/check** (clases propias). Detalle en `transcript.md`.
 
 **Desviaciones anotadas:** la instrucción del presupuesto fueron 30 imágenes (no
 20) y la puso el humano en el prompt, no en `TAREA.md`; el handoff lo escribió el

@@ -53,6 +53,46 @@ y hacer un desk check de los 19 puntos contra `vendor/desy-skills`. Los que
 sobrevivan —a primera vista, los semánticos: migas vs subtítulo, recuadro de
 tabs, clases propias y footer por defecto— son los candidatos.
 
+**Re-apuntado (2026-12-16):** los 12 symlinks de
+`/root/work/desy-skills-human/.opencode/skills` apuntan ya a
+`/root/work/desy-skills-test/vendor/desy-skills/skills/<skill>`, el árbol del Pin
+`e8f7d05`. Verificado: el `desy-preflight-check` del proyecto tiene «Plan de
+página» y el paso 3 de «capas, no alternativas». No se ha tocado `vendor/` ni el
+Pin.
+
+## Desk check de los 19 puntos contra el Pin (2026-12-16)
+
+«Cubierto» significa que el texto del Pin ya lo dice; **no** que el SUT vaya a
+seguirlo. Eso se confirma con una corrida, no leyendo.
+
+| Punto | En el Pin | Qué queda |
+|---|---|---|
+| Sidebar = tree | Catálogo `Tree`; el recognizer no lo mapea explícitamente | Trigger/reconocimiento, no contenido |
+| Tabs = tabs | Catálogo `Pestañas` | Trigger/reconocimiento |
+| Tipografías | `styles-reference` + `design-match` | Cubierto; confirmar con corrida |
+| A. Grid | `layout-patterns` + `design-match` (bloqueante) | Cubierto |
+| B. Sidebar font | `styles-reference` | Cubierto |
+| C. Migas vs subtítulo | No hay regla | **Hueco de contenido** |
+| D. `c-paragraph-lg` | `styles-reference` (lead) | Cubierto |
+| E. Recuadro de tabs | No hay regla | **Hueco de contenido** |
+| F. Espacio antes del listado | `design-match` | Cubierto |
+| G. `c-h2` con `mb-0` | `styles-reference` / `component` | Cubierto |
+| H. `c-h3` | `component` (clases semánticas) | Cubierto |
+| I. Enlace W3C | `styles-reference` | Cubierto |
+| J. `caption` | `validate-accessibility` | Cubierto |
+| K. `mb` vs `mt` | `styles-reference` / `design-match` | Cubierto |
+| L. `docs-steps` | `styles-reference` permite overrides en `custom.css` | **Juicio/check** |
+| M. Lista tamaño | `styles-reference` | Cubierto |
+| N. `docs-header` | Igual que L | **Juicio/check** |
+| `plurifondo` | 5 variantes, sin regla de defecto | **Hueco de contenido** |
+| `mr-lg` | Ejemplo oficial `mr-sm` | Cubierto |
+
+**Lectura:** de 19, unos 12 están cubiertos por el texto del Pin; 3 son huecos
+de contenido (C, E y el footer por defecto) y 2 son juicio/check (las clases
+propias). Los 3 huecos son los candidatos claros a Petición. Los 2 de juicio no
+son un defecto del skill —`desy-styles-reference` considera legítimo un override
+en `custom.css`—: falta un criterio/check de cuándo es necesario.
+
 ## Presupuesto de imágenes
 
 - **Sesión 1:** 29 lecturas de imagen (el SUT se autoasignó 30/30). El humano
