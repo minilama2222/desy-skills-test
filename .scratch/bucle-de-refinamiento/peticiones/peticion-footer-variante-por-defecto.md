@@ -9,6 +9,8 @@
 
 **Estado:** propuesta
 
+**PR:** https://github.com/minilama2222/desy-skills/pull/51 (draft)
+
 ---
 
 ## 1. El cambio, en una frase
