@@ -140,6 +140,17 @@ todos reglas de esas skills (grid, componente por papel, clases oficiales,
 `caption`, `mb`). El lint de clases del preflight no caza clases propias
 (`docs-step`, `docs-header`), solo la escala numérica de Tailwind.
 
+**Corrección de base (2026-12-16):** la sesión midió el checkout
+`/root/work/desy-skills` en `07d6f72` (2026-10-16), **no** el Pin `e8f7d05`
+(2026-12-01). El preflight viejo no tiene el «Plan de página» y su paso 3 es más
+ambiguo; el del Pin sí. Varios de los 19 puntos ya están corregidos por los PR
+#44–#50 (ruta del componente suelto, plan, rejilla madre, tokens, `mr-sm`,
+`caption`). El veredicto sigue en pie para el árbol viejo, pero **los 19 puntos
+no son una Petición contra los skills actuales**: antes de abrir un ciclo hay que
+re-apuntar el proyecto al Pin y hacer el desk check. Los candidatos que
+sobreviven son los semánticos (migas vs subtítulo, recuadro de tabs, clases
+propias y footer por defecto).
+
 **Desviaciones anotadas:** la instrucción del presupuesto fueron 30 imágenes (no
 20) y la puso el humano en el prompt, no en `TAREA.md`; el handoff lo escribió el
 SUT, no el recorder. No invalidan la sesión, pero acotan lo que mide.

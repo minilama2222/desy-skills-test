@@ -27,6 +27,32 @@ las dos.
 
 **La sesión es válida.** No hay contaminación por el Gold.
 
+## La base de la medición (corrección posterior)
+
+**La sesión midió un árbol de skills viejo.** El proyecto humano enlaza
+`.opencode/skills/*` a `/root/work/desy-skills/skills`, y ese checkout está en la
+rama `docs/limpieza-marcas-historicas`, commit **`07d6f72` (2026-10-16)**. El Pin
+del repo y `vendor/desy-skills` están en **`e8f7d05` (2026-12-01)**.
+
+La diferencia no es cosmética:
+
+- El `desy-preflight-check` viejo **no tiene** la sección «Plan de página» y su
+  paso 3 dice «según la tabla del recognizer: patrón, estructura o componente
+  suelto». El del Pin tiene el plan en `.desy/<pagina>.plan.md` y dice que
+  `implement-pattern`, `implement-layout-patterns` e `implement-component` «son
+  capas, no alternativas».
+- Varios de los 19 puntos ya están corregidos en el Pin por los PR #44–#50:
+  la ruta del componente suelto, el plan de página, la rejilla madre como
+  bloqueante, el barrido de tokens, el `mr-sm` del menubar y el `caption` de la
+  tabla.
+
+**Consecuencia:** el veredicto «la iteración está justificada» sigue en pie para
+el árbol viejo, pero los 19 puntos **no son una Petición contra los skills
+actuales**. Antes de abrir un ciclo hay que re-apuntar el proyecto humano al Pin
+y hacer un desk check de los 19 puntos contra `vendor/desy-skills`. Los que
+sobrevivan —a primera vista, los semánticos: migas vs subtítulo, recuadro de
+tabs, clases propias y footer por defecto— son los candidatos.
+
 ## Presupuesto de imágenes
 
 - **Sesión 1:** 29 lecturas de imagen (el SUT se autoasignó 30/30). El humano
