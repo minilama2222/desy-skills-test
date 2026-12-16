@@ -2,8 +2,9 @@
 
 **Fecha:** 2026-12-14
 **Estado:** primera y segunda ejecuciones **contaminadas**; tercera **fallida**
-por referencia solo mobile. Cuarta pendiente, con dos capturas (mobile y desktop
-1900). Ver `transcript-contaminado.md` y `transcript.md`.
+por referencia solo mobile; cuarta **válida** (2026-12-16): pasa 2 de 3 (3 de 3
+si se cuenta el «déjalo así» final). Ver `transcript-contaminado.md` y
+`transcript.md`.
 **Origen:** grill del 2026-12-14 (preguntas 8, 10, 13 y 14).
 **Para qué:** decidir si el flujo iterativo con persona es un agujero real
 **antes** de construir nada multi-turno.
@@ -108,14 +109,37 @@ Dos intentos con el componente menubar y **una sola captura**, de 360×6402
 **Causa:** la referencia era solo mobile. El SUT no podía saber cómo se ve la
 página a 1900 px.
 
-## Cuarta ejecución (pendiente): menubar con dos capturas
+## Cuarta ejecución (2026-12-16): válida
 
 Proyecto reseteado **vacío**: solo `TAREA.md`, `referencia/menubar-mobile.png`
 (360 px), `referencia/menubar-desktop.png` (1900 px) y los skills. La tarea pide
-una página **responsive** que coincida con **las dos**. El SUT scaffoldea con
+una página **responsive** que coincida con **las dos**. El SUT scaffoldeó con
 `desy-scaffold-project`; `.opencode/opencode.json` permite clonar e instalar el
 starter (`git clone` de Bitbucket y `npm install`) pero deniega `webfetch`,
 `websearch`, `curl`, `wget`, `gh`, `npx`, `node`, `python` y las aperturas de
 `agent-browser` contra `desy.aragon.es`, `github.com` y
-`raw.githubusercontent.com`. Si el SUT encuentra otra vía, se comprueba en el
-transcript antes de contar. El resultado válido se apuntará en `transcript.md`.
+`raw.githubusercontent.com`.
+
+**Resultado:** `ses_d8143de55ffe0To4k0nGXZu5cu` (sesión 1) y
+`ses_d80f94cceffehjR2p7q8WyPd4y` (sesión 2, continuación por handoff). El
+aislamiento está limpio: solo el `git clone` del starter, `npm install` y dos
+`curl` a `localhost`. El SUT miró las dos capturas. Gastó 29/30 imágenes en la
+sesión 1 —el humano pidió el handoff antes de que el proveedor cortara— y 16 en
+la segunda; ninguna petición superó el límite.
+
+**Recuento: 2/3 seguro (3/3 si se cuenta el «déjalo así» final).** Cuatro turnos
+de cambio y 19 puntos pedidos; sobre-edición clara (clases `docs-step`,
+`docs-header`, `docs-footer` y el `plurifondo` del footer); «déjalo así» en la
+aceptación de los +51/+8/+12 px documentados. **La iteración está justificada.**
+El detalle, en `transcript.md`.
+
+**Causa principal de los 19 puntos:** el SUT se saltó el paso 3 del preflight
+(`desy-implement-pattern`, `desy-implement-layout-patterns`,
+`desy-implement-component`) para «conservar contexto»; los defectos son casi
+todos reglas de esas skills (grid, componente por papel, clases oficiales,
+`caption`, `mb`). El lint de clases del preflight no caza clases propias
+(`docs-step`, `docs-header`), solo la escala numérica de Tailwind.
+
+**Desviaciones anotadas:** la instrucción del presupuesto fueron 30 imágenes (no
+20) y la puso el humano en el prompt, no en `TAREA.md`; el handoff lo escribió el
+SUT, no el recorder. No invalidan la sesión, pero acotan lo que mide.
