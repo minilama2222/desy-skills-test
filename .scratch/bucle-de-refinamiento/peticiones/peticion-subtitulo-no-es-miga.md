@@ -7,7 +7,7 @@
 `ses_d80f94cceffehjR2p7q8WyPd4y` (sesión 2); punto C del mensaje A–N. Registro en
 [`medidas/53-sesion-humana/transcript.md`](../medidas/53-sesion-humana/transcript.md).
 
-**Estado:** propuesta
+**Estado:** aplicada — PR #51 mergeado en `2d937a0` (2026-12-16); pendiente de medir.
 
 **PR:** https://github.com/minilama2222/desy-skills/pull/51 (draft)
 
@@ -80,4 +80,4 @@ por la forma, no por la función.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<Pendiente.>
+**Aplicada y mergeada.** PR #51, merge `2d937a0` sobre `e8f7d05`. Pendiente la medida de PASA sostenido: el footer en el Caso-página; migas, tabs y clases propias en un Caso-decisión o una corrida del menubar.

@@ -60,11 +60,11 @@ tabs, clases propias y footer por defecto— son los candidatos.
 página» y el paso 3 de «capas, no alternativas». No se ha tocado `vendor/` ni el
 Pin.
 
-**PR abierto (2026-12-16):** los cuatro cambios del desk check están en
-[`desy-skills#51`](https://github.com/minilama2222/desy-skills/pull/51), en
-**draft** y pendientes de la medida de PASA sostenido. La rama es
-`improve/menubar-clases`, worktree `/root/work/desy-skills-menubar`, sobre
-`e8f7d05`.
+**PR mergeado (2026-12-16):** los cuatro cambios del desk check están en
+[`desy-skills#51`](https://github.com/minilama2222/desy-skills/pull/51),
+mergeados en `2d937a0` sobre `e8f7d05`. La rama era
+`improve/menubar-clases`, worktree `/root/work/desy-skills-menubar`. Pendiente
+el `bump-pin` y la medida de PASA sostenido.
 
 ## Desk check de los 19 puntos contra el Pin (2026-12-16)
 

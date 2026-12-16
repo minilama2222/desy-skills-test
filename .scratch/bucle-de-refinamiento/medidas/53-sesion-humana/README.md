@@ -152,8 +152,9 @@ de contenido** (migas vs subtítulo, recuadro de tabs y footer por defecto) y **
 de juicio/check** (clases propias). Detalle en `transcript.md`.
 
 **PR:** los cuatro cambios están en
-[`desy-skills#51`](https://github.com/minilama2222/desy-skills/pull/51), en
-**draft** y pendientes de la medida de PASA sostenido. No se mergea hasta medir.
+[`desy-skills#51`](https://github.com/minilama2222/desy-skills/pull/51),
+**mergeados** en `2d937a0` (2026-12-16). Pendiente el `bump-pin` y la medida de
+PASA sostenido.
 
 **Desviaciones anotadas:** la instrucción del presupuesto fueron 30 imágenes (no
 20) y la puso el humano en el prompt, no en `TAREA.md`; el handoff lo escribió el
