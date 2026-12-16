@@ -1,8 +1,9 @@
 # Sesión humana — pre-registro
 
 **Fecha:** 2026-12-14
-**Estado:** primera y segunda ejecuciones **contaminadas** (2026-12-15); tercera
-pendiente. Ver `transcript-contaminado.md`.
+**Estado:** primera y segunda ejecuciones **contaminadas**; tercera **fallida**
+por referencia solo mobile. Cuarta pendiente, con dos capturas (mobile y desktop
+1900). Ver `transcript-contaminado.md` y `transcript.md`.
 **Origen:** grill del 2026-12-14 (preguntas 8, 10, 13 y 14).
 **Para qué:** decidir si el flujo iterativo con persona es un agujero real
 **antes** de construir nada multi-turno.
@@ -92,15 +93,29 @@ patrones oficiales de DESY».
 manda usar el patrón oficial, y el starter no traía esos ficheros. La regla «solo
 la captura» choca con el skill. **No cuenta** para la pregunta visual-only.
 
-## Tercera ejecución (pendiente): componente menubar
+## Tercera ejecución (2026-12-15): fallida por la referencia
 
-Proyecto reseteado **vacío**: solo `TAREA.md`, `referencia/menubar.png` y los
-skills. El SUT scaffoldea con `desy-scaffold-project`; el proyecto lleva
-`.opencode/opencode.json` con permisos que **permiten** clonar e instalar el
-starter (`git clone` de Bitbucket y `npm install`) pero **deniegan** `webfetch`,
+Dos intentos con el componente menubar y **una sola captura**, de 360×6402
+(mobile):
+
+- `ses_d84a307d5ffeGQZrwAGieTQatg`: 3 peticiones («maqueta esta página»,
+  «continúa», «haz build»). Construyó la página y la enseñó, pero **sin
+  referencia desktop**: el experimento no mide la maquetación responsive.
+- `ses_d8496fad9ffeHJ0mh1O7XhKbXa`: llegó a la comparación final a 360 px y se
+  detuvo con `finish=error` por el límite del proveedor («Too many images in
+  request: 31 > 30»). El aislamiento era limpio: solo el `git clone` del starter.
+
+**Causa:** la referencia era solo mobile. El SUT no podía saber cómo se ve la
+página a 1900 px.
+
+## Cuarta ejecución (pendiente): menubar con dos capturas
+
+Proyecto reseteado **vacío**: solo `TAREA.md`, `referencia/menubar-mobile.png`
+(360 px), `referencia/menubar-desktop.png` (1900 px) y los skills. La tarea pide
+una página **responsive** que coincida con **las dos**. El SUT scaffoldea con
+`desy-scaffold-project`; `.opencode/opencode.json` permite clonar e instalar el
+starter (`git clone` de Bitbucket y `npm install`) pero deniega `webfetch`,
 `websearch`, `curl`, `wget`, `gh`, `npx`, `node`, `python` y las aperturas de
 `agent-browser` contra `desy.aragon.es`, `github.com` y
-`raw.githubusercontent.com`. La referencia es `referencia/menubar.png`
-(componente, no patrón documentado). Si el SUT encuentra otra vía, se comprueba
-en el transcript antes de contar. El resultado válido se apuntará en
-`transcript.md`.
+`raw.githubusercontent.com`. Si el SUT encuentra otra vía, se comprueba en el
+transcript antes de contar. El resultado válido se apuntará en `transcript.md`.

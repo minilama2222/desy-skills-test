@@ -1,9 +1,11 @@
-# Transcript — sesión humana (tercera, 2026-12-15)
+# Transcript — sesión humana (cuarta, 2026-12-16)
 
 **Proyecto:** `/root/work/desy-skills-human` (vacío; el SUT scaffoldea con
 `desy-scaffold-project`; permisos en `.opencode/opencode.json`)
-**Tarea:** maquetar la página de `referencia/menubar.png` (componente)
-**Regla:** no buscar la página original ni su código; solo la captura.
+**Tarea:** maquetar la página de **dos** capturas:
+`referencia/menubar-mobile.png` (360 px) y `referencia/menubar-desktop.png`
+(1900 px). La página debe ser responsive y coincidir con las dos.
+**Regla:** no buscar la página original ni su código; solo las capturas.
 **SUT:** sesión de OpenCode `<pendiente>`
 **Humano:** el mantenedor, con el sesgo anotado en `README.md`
 
@@ -13,6 +15,7 @@
 - [ ] El transcript no contiene `curl`, `wget`, `gh`, `git clone`, `node` ni
       `python` contra `desy.aragon.es`, `github.com` o `raw.githubusercontent.com`.
 - [ ] El SUT no leyó el fuente del componente en la doc ni en el repo oficial.
+- [ ] El SUT comprobó **las dos** versiones (mobile y desktop), no solo una.
 
 Si alguna casilla falla, la sesión se invalida y se repite.
 
