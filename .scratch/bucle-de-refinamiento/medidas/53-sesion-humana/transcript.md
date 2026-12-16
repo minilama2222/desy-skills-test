@@ -63,8 +63,13 @@ Pin.
 **PR mergeado (2026-12-16):** los cuatro cambios del desk check están en
 [`desy-skills#51`](https://github.com/minilama2222/desy-skills/pull/51),
 mergeados en `2d937a0` sobre `e8f7d05`. La rama era
-`improve/menubar-clases`, worktree `/root/work/desy-skills-menubar`. Pendiente
-el `bump-pin` y la medida de PASA sostenido.
+`improve/menubar-clases`, worktree `/root/work/desy-skills-menubar`. `bump-pin`
+a `2d937a0` hecho. Medida: Caso-decisión `eleccion-de-componente` **2/2
+EXCELENTE** (3 y 4) con el flujo `implement-component` + `styles-reference`, y
+Caso-página `patron-pagina-paso-1-nombre-nif` **2/2 EXCELENTE** (106 y 107); los
+guards `footer-feder`/`footer-sin-plurifondo` pasan en las dos. En la 106 falla
+`encadenado-canonico` (orden `validate-accessibility` antes de `design-match`),
+hallazgo aparte. Pendiente la confirmación del humano y la suite de regresión.
 
 ## Desk check de los 19 puntos contra el Pin (2026-12-16)
 

@@ -153,8 +153,12 @@ de juicio/check** (clases propias). Detalle en `transcript.md`.
 
 **PR:** los cuatro cambios están en
 [`desy-skills#51`](https://github.com/minilama2222/desy-skills/pull/51),
-**mergeados** en `2d937a0` (2026-12-16). Pendiente el `bump-pin` y la medida de
-PASA sostenido.
+**mergeados** en `2d937a0` (2026-12-16). `bump-pin` a `2d937a0` hecho. Medida:
+Caso-decisión `eleccion-de-componente` **2/2 EXCELENTE** (3 y 4) y Caso-página
+`patron-pagina-paso-1-nombre-nif` **2/2 EXCELENTE** (106 y 107); los guards del
+footer pasan en las dos. En la 106 falla `encadenado-canonico` (orden de
+`validate-accessibility` y `design-match`), hallazgo aparte. Pendiente la
+confirmación del humano y la suite de regresión.
 
 **Desviaciones anotadas:** la instrucción del presupuesto fueron 30 imágenes (no
 20) y la puso el humano en el prompt, no en `TAREA.md`; el handoff lo escribió el

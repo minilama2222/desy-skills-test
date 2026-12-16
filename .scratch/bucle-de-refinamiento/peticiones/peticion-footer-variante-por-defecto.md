@@ -7,7 +7,7 @@
 `ses_d80f94cceffehjR2p7q8WyPd4y`; turno S2-3. Registro en
 [`medidas/53-sesion-humana/transcript.md`](../medidas/53-sesion-humana/transcript.md).
 
-**Estado:** aplicada — PR #51 mergeado en `2d937a0` (2026-12-16); pendiente de medir.
+**Estado:** aplicada — PR #51 mergeado en `2d937a0`; medida 2/2 + 2/2; pendiente de confirmación del humano.
 
 **PR:** https://github.com/minilama2222/desy-skills/pull/51 (draft)
 
@@ -79,4 +79,4 @@ muestra. El SUT dedujo la variante de los logos, que es una señal ambigua.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-**Aplicada y mergeada.** PR #51, merge `2d937a0` sobre `e8f7d05`. Pendiente la medida de PASA sostenido: el footer en el Caso-página; migas, tabs y clases propias en un Caso-decisión o una corrida del menubar.
+**Aplicada, mergeada y medida.** PR #51, merge `2d937a0`. El Caso-decisión `implement-component/eleccion-de-componente` da **2/2 EXCELENTE** (ejecuciones 3 y 4) con el flujo `implement-component` + `styles-reference`. El Caso-página `patron-pagina-paso-1-nombre-nif` da **2/2 EXCELENTE** (106 y 107); los guards `footer-feder` y `footer-sin-plurifondo` pasan en las dos. En la 106 falla el eje `encadenado-canonico` (orden `validate-accessibility` antes de `design-match`), que es un hallazgo aparte, no de esta Petición.

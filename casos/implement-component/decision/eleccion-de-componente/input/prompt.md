@@ -1,6 +1,7 @@
-Estás maquetando una página de documentación DESY. Responde solo con las cuatro
-decisiones, una por línea, con el formato «1. <decisión>» y el vocabulario entre
-paréntesis:
+Estás maquetando una página de documentación DESY. Usa el skill
+`desy-implement-component` (y `desy-styles-reference` para el círculo) y responde
+solo con las cuatro decisiones, una por línea, con el formato «1. <decisión>» y
+el vocabulario entre paréntesis:
 
 1. Antes del `h1` hay un texto «Paso 1 de 3», sin enlace. ¿Es una miga de pan o
    un párrafo/subtítulo? (miga / párrafo)
