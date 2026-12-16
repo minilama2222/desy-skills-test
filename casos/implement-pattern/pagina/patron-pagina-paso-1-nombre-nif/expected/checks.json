@@ -44,6 +44,18 @@
       "severity": "quality",
       "weight": 1,
       "assert": { "kind": "contiene_texto", "texto": "Volver" }
+    },
+    {
+      "id": "footer-feder",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "contiene_texto", "texto": "c-footer__logo--feder" }
+    },
+    {
+      "id": "footer-sin-plurifondo",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "no_declara_decision", "valor": "plurifondo" }
     }
   ]
 }

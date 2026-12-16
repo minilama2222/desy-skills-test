@@ -40,6 +40,11 @@ Su fallo ⇒ INACEPTABLE. El Caso no los declara: los aporta el Framework.
   rojo y el eje `encadenado` baja**, pero **no capa el Grade**: el Grade mide la
   página y el encadenado mide el proceso (ADR-0022). Es la razón de ser del Slice
   2: probar que el **encadenado** funciona de punta a punta, medido como eje.
+- **footer-feder**: la página lleva la financiación por defecto del footer
+  (`c-footer__logo--feder`). El Gold ya la tiene; una variante distinta
+  (`plurifondo`) suspende.
+- **footer-sin-plurifondo**: el footer no elige `plurifondo` cuando el Gold no
+  lo muestra.
 
 ## Quality (puntúan hacia el Grade)
 
@@ -64,6 +69,8 @@ queda **literal**: el ancla se suma, no sustituye.
 - checkbox-rgpd: desy-implement-layout-patterns → «Patrón de un único checkbox (privacidad, términos)»
 - accion-siguiente: desy-implement-layout-patterns → «Acciones de página al final del form»
 - accion-volver: desy-implement-layout-patterns → «Acciones de página al final del form»
+- footer-feder: desy-implement-component → «Mapeo de componentes (subset crítico)»
+- footer-sin-plurifondo: desy-implement-component → «Mapeo de componentes (subset crítico)»
 
 - Encadenado y checklist de salida: `desy-preflight-check` → «Posición en el
   workflow DESY» (los 5 pasos) y «Checklist de salida».

@@ -397,6 +397,11 @@ Las URLs siguen el patrón: `https://desy.aragon.es/componente-<nombre>-codigo.h
 | **Footer** | `componente-footer-codigo.html.md` | `angular-md/demo-footer.md` | 5 variantes de financiación UE (FEDER/FEADER/FSE+/Plurifondo/Sólo UE) |
 | **Skip-link** | `componente-cabeceras-skiplink-codigo.html.md` | `angular-md/demo-skip-link.md` | Obligatorio para accesibilidad en cada cabecera |
 
+> **Footer:** si el gold no muestra una financiación concreta, usa la variante
+> por defecto (**FEDER**): el componente sin `logo.type` cae en FEDER. No
+> deduzcas `plurifondo` de los logos de la captura; elige la variante solo si la
+> referencia la identifica sin ambigüedad.
+
 ### Formularios
 
 | Componente | URL HTML | URL Angular |
@@ -452,6 +457,16 @@ Las URLs siguen el patrón: `https://desy.aragon.es/componente-<nombre>-codigo.h
 | **Globo de ayuda (tooltip)** | `componente-tooltip-codigo.html.md` | `angular-md/demo-tooltip.md` |
 | **Interruptor (toggle)** | `componente-toggle-codigo.html.md` | `angular-md/demo-toggle.md` |
 | **Pestañas (tabs)** | `componente-tabs-codigo.html.md` | `angular-md/demo-tabs.md` |
+
+> **Migas de pan:** son navegación jerárquica. Un texto que solo presenta la
+> sección (por ejemplo, «Paso 1 de 3» antes del `h1`) es un párrafo o un
+> subtítulo, no una miga: no uses `componentBreadcrumbs` para texto que no
+> navega.
+>
+> **Pestañas (tabs):** el panel del componente trae `p-base border mt-base`. Si
+> el gold muestra una línea continua sin caja alrededor del contenido, quita el
+> borde lateral e inferior del panel (`border-x-0 border-b-0`); no inventes una
+> clase propia para eso.
 
 > Para el **catálogo completo** y componentes no listados: `https://desy.aragon.es/componentes.html.md`
 

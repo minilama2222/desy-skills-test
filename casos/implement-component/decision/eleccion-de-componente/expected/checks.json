@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "id": "subtitulo-no-es-miga",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "no_declara_decision", "valor": "miga" }
+    },
+    {
+      "id": "subtitulo-parrafo",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "declara_decision", "valor": "párrafo" }
+    },
+    {
+      "id": "tabs-border-x-0",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "declara_decision", "valor": "border-x-0" }
+    },
+    {
+      "id": "tabs-border-b-0",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "declara_decision", "valor": "border-b-0" }
+    },
+    {
+      "id": "footer-feder",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "declara_decision", "valor": "FEDER" }
+    },
+    {
+      "id": "footer-sin-plurifondo",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "no_declara_decision", "valor": "plurifondo" }
+    },
+    {
+      "id": "sin-clase-propia",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "no_declara_decision", "valor": "clase propia" }
+    },
+    {
+      "id": "sin-clase-propia-utilidad",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "declara_decision", "valor": "utilidad" }
+    }
+  ]
+}

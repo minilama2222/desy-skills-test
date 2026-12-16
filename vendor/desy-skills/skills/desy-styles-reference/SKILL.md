@@ -274,6 +274,14 @@ grep -oE '(class=|"classes": )"[^"]*"' src/<pagina>.html | grep -E '\[[^]]+\]|(^
 - Estás modificando `custom.css` del proyecto para overrides específicos del proyecto → usa este skill como referencia pero el override es legítimo
 - Estás en un proyecto que **no** es un starter DESY → este skill no aplica, el sistema de diseño es otro
 
+**Criterio para overrides en `custom.css`:** un override es legítimo solo si no
+hay utilidad ni token que lo resuelva; debe ser mínimo, con un comentario de por
+qué, y no duplicar una clase oficial. Antes de crear una clase propia, comprueba
+si Tailwind o una clase de DESY ya lo resuelven (por ejemplo, un círculo
+numerado se resuelve con `rounded-full`, `aspect-auto`, `text-center` y los
+tokens de tamaño y color; no hace falta una clase nueva). Si el override no se
+puede justificar en una línea, no lo hagas.
+
 ## Anti-patterns
 
 - ❌ Usar `text-blue-*`, `text-red-*`, `text-green-*` de Tailwind por defecto

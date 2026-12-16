@@ -62,7 +62,7 @@ Los Casos viven en `casos/<skill>/<tipo>/<id>/`, con `input/prompt.md`,
 `decision`) determina el Framework de checks base que el grader combina con los
 checks del Caso.
 
-Hay **14** Casos:
+Hay **15** Casos:
 
 - `casos/implement-component/componente/boton-primario/` (**Caso-componente**,
   Slice 1): un botón primario de tamaño estándar. Sus guards cubren el uso del
@@ -81,6 +81,10 @@ Hay **14** Casos:
   (recomienda `desy-html` para un portal público). No producen HTML: su artefacto
   es el texto de la decisión del SUT y sus checks son de **decisión**
   (`declara_decision` / `no_declara_decision` / `reconoce_componente`).
+- Un **Caso-decisión** (Bloque D — elección de componente):
+  `casos/implement-component/decision/eleccion-de-componente/` (cuatro
+  elecciones: subtítulo vs migas, panel de tabs, footer por defecto y clase
+  propia). No produce HTML: su artefacto es la respuesta.
 - Dos **Casos-componente** (Bloque B — implementación de patrones y layouts):
   `casos/implement-pattern/componente/politicas-privacidad/` (el patrón atómico
   «Aceptar políticas de privacidad» con el macro `componentCheckboxes`) y
