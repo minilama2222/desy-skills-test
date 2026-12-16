@@ -157,8 +157,8 @@ de juicio/check** (clases propias). Detalle en `transcript.md`.
 Caso-decisión `eleccion-de-componente` **2/2 EXCELENTE** (3 y 4) y Caso-página
 `patron-pagina-paso-1-nombre-nif` **2/2 EXCELENTE** (106 y 107); los guards del
 footer pasan en las dos. En la 106 falla `encadenado-canonico` (orden de
-`validate-accessibility` y `design-match`), hallazgo aparte. Pendiente la
-confirmación del humano y la suite de regresión.
+`validate-accessibility` y `design-match`), hallazgo aparte. Confirmada por el humano
+(2026-12-16); suite de regresión lanzada a continuación.
 
 **Desviaciones anotadas:** la instrucción del presupuesto fueron 30 imágenes (no
 20) y la puso el humano en el prompt, no en `TAREA.md`; el handoff lo escribió el

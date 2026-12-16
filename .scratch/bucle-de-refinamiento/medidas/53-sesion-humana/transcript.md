@@ -69,7 +69,7 @@ EXCELENTE** (3 y 4) con el flujo `implement-component` + `styles-reference`, y
 Caso-página `patron-pagina-paso-1-nombre-nif` **2/2 EXCELENTE** (106 y 107); los
 guards `footer-feder`/`footer-sin-plurifondo` pasan en las dos. En la 106 falla
 `encadenado-canonico` (orden `validate-accessibility` antes de `design-match`),
-hallazgo aparte. Pendiente la confirmación del humano y la suite de regresión.
+hallazgo aparte. Confirmada por el humano (2026-12-16); suite de regresión lanzada a continuación.
 
 ## Desk check de los 19 puntos contra el Pin (2026-12-16)
 
