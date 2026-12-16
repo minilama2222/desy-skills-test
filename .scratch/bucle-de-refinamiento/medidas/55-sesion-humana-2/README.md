@@ -1,7 +1,8 @@
 # Sesión humana 2 — pre-registro
 
 **Fecha:** 2026-12-16
-**Estado:** preparada; pendiente de ejecutar.
+**Estado:** ejecutada (3 sesiones); resultado al final. El pre-registro queda
+como se fijó antes de correr.
 **Origen:** la primera sesión humana
 ([`medidas/53`](../53-sesion-humana/README.md)) cerró con «la iteración está
 justificada» (2/3, 3/3 con el «déjalo así» final) y 19 puntos. Las cuatro
@@ -83,3 +84,42 @@ mismo.
 - Los turnos, los cambios, los «déjalo así», las sobre-ediciones y las
   preguntas.
 - Las clases de defecto, con su instancia y el check/Caso que la cubre.
+
+## Resultado (2026-12-16)
+
+**Sesiones:** `ses_d7f59f928ffeTwwxeg2ir7amRx` (S1),
+`ses_d7f37906fffe8qeeliE2j9rDii` (S2) y `ses_d7f150876ffeYIAkbCgNErMKSn` (S3).
+Detalle en [`transcript.md`](./transcript.md).
+
+| Criterio | Resultado |
+|---|---|
+| ≥2 cambios tras la primera entrega | **Sí**: 8 puntos A–H + 1 SVG = 9 |
+| Al menos un «déjalo así» | **Sí, explícito**: «deja de medir tanto, no es necesario pixel perfect» |
+| Al menos una sobre-edición | **Sí**: 61 imágenes, 12 + 18 min de escaneo de píxeles; 5 clases `docs-*` |
+| **Proceso** | **3/3** |
+| Primera entrega con ≤1 cambio | **No**: 8 puntos |
+| 0 clases nuevas | **No**: 2 (iconografía y peso tipográfico) |
+| **Generalización** | **Parcial, no «mejora creíble»** |
+
+**Clases nuevas:** el **icono de enlace externo** (el humano pide dónde
+documentarlo; no hay SVG en los skills) y el **peso tipográfico** (`strong` es
+semibold; el gold usa bold). Las demás son instancias de las 5 conocidas:
+submenú del header, tamaños del sidebar/summary, `c-link--full`, borde→texto y
+las clases `docs-*`.
+
+**Confound principal:** el proyecto **no arrancó limpio**. La sesión anterior
+(menubar), que seguía viva, escribió `HANDOFF.md` a las 20:55, después del
+reset, con el flujo y el plan de recortes. S1 lo leyó como primera acción. Y en
+S2/S3 el SUT **no cargó ningún skill DESY**: los del proyecto son symlinks,
+`find` no los sigue, concluyó que estaban en la Papelera y leyó un
+`desy-styles-reference` del 16 de octubre. La mitad de los puntos son reglas que
+están en `implement-layout-patterns` / `styles-reference` o trampas que el
+`design-match` no comprueba. **La sesión mide, en parte, si el SUT encuentra los
+skills, no si generalizan.**
+
+**Lectura:** el skill mejorado cubre el núcleo (9 puntos frente a 19; 3/3 otra
+vez), pero no la letra pequeña de una página de documentación. Antes de abrir
+otra Petición de contenido hay que arreglar el arranque: cerrar la sesión
+anterior, borrar `HANDOFF.md` y `webroot-copia-*`, usar un temp dir propio,
+copiar los skills en vez de symlinkearlos y aplicar el presupuesto de imágenes
+desde el harness.
