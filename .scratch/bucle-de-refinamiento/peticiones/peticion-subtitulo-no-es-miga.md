@@ -16,8 +16,8 @@
 ## 1. El cambio, en una frase
 
 Que el catálogo de componentes diga que las migas de pan son **navegación
-jerárquica** y que un texto que solo presenta la sección (por ejemplo, «Mostrar
-y ocultar» antes del `h1`) es un párrafo o un subtítulo, no una miga.
+jerárquica** y que un texto que solo presenta la sección (por ejemplo, «Paso 1
+de 3» antes del `h1`) es un párrafo o un subtítulo, no una miga.
 
 ## 2. Por qué (evidencia)
 
