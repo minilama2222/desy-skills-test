@@ -124,6 +124,9 @@ anterior, borrar `HANDOFF.md` y `webroot-copia-*`, usar un temp dir propio,
 copiar los skills en vez de symlinkearlos y aplicar el presupuesto de imágenes
 desde el harness.
 
-**Petición aplicada:** el peso tipográfico (C) está en
+**Peticiones:** el peso tipográfico (C) está en
 [`peticion-peso-tipografico-bold.md`](../../peticiones/peticion-peso-tipografico-bold.md),
-mergeada en `desy-skills#53` (`751a3d3`) y con regresión 2/2.
+mergeada en `desy-skills#53` (`751a3d3`) y con regresión 2/2. El icono de enlace
+externo (E) está en
+[`peticion-icono-enlace-externo.md`](../../peticiones/peticion-icono-enlace-externo.md),
+pendiente de PR.
