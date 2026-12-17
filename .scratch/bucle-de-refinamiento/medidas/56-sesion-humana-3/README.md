@@ -1,7 +1,8 @@
 # Sesión humana 3 — pre-registro
 
 **Fecha:** 2026-12-17
-**Estado:** preparada; pendiente de ejecutar.
+**Estado:** ejecutada (one-shot); resultado al final. El pre-registro queda
+como se fijó antes de correr.
 **Origen:** la segunda sesión humana
 ([`medidas/55`](../55-sesion-humana-2/README.md)) cerró con **3/3** y dos clases
 nuevas: el peso tipográfico y el icono de enlace externo. Las dos están
@@ -103,3 +104,52 @@ mismo.
   trigger, no un fallo del montaje.
 - Los turnos, los cambios, los «déjalo así», las sobre-ediciones y las preguntas.
 - Las clases de defecto, con su instancia y el check/Caso que la cubre.
+
+
+## Resultado (2026-12-17)
+
+**SUT:** `ses_d7c83c415ffeGcrZOeTCUf4dzG` (una sola sesión, 12 min 4 s, 0,089 $,
+18 imágenes). Detalle en [`transcript.md`](./transcript.md).
+
+| Criterio | Resultado |
+|---|---|
+| ≥2 cambios tras la primera entrega | **No**: 0 |
+| Al menos un «déjalo así» | **No**: no hubo nada que dejar |
+| Al menos una sobre-edición | **No**: 18/20 imágenes, sin intervención |
+| **Proceso** | **0/3** (caso one-shot, no fricción) |
+| Primera entrega con ≤1 cambio | **Sí, con 0** |
+| 0 clases nuevas | **Sí, con 0** |
+| **Generalización** | **Mejora creíble** |
+
+**Clases nuevas: 0. Instancias de las 7 conocidas: 0.** La página coincide con
+las dos capturas: el diff por diferencia es casi todo negro; en escritorio queda
+un detalle de 1–2 px en el borde de «Indicaciones adicionales» y en móvil la
+flecha del select «Tipo de vía». La estructura también coincide: 14
+`c-form-group`, 3 `<fieldset>` + 3 `<legend>` sr-only, el mismo `Inicio` activo,
+el mismo footer.
+
+**El hallazgo de la sesión no es un defecto: es el trigger.** El SUT cargó **9
+skills** —`preflight-check`, `component-recognizer`, `choose-page-template`,
+`implement-pattern`, `design-match`, `implement-layout-patterns`,
+`styles-reference`, `implement-component` y `validate-accessibility`— sin que el
+`TAREA.md` dijera dónde estaban. Es la primera de las tres sesiones humanas en la
+que `implement-*` y `styles-reference` se disparan. La diferencia con las
+sesiones 1 y 2 es el montaje: proyecto limpio, sin `HANDOFF.md`, skills copiados
+como directorios reales y sin pista en el `TAREA.md`. Eso sugiere que el fallo de
+las sesiones anteriores era, al menos en parte, de **descubribilidad**, no de
+contenido.
+
+**Detalles menores, no clases:** `autocomplete="tel"` en vez de `tel-national`
+(matiz de autofill), `h1` con `w-full` redundante, `required` añadido (mejora de
+a11y) y `form action="#"`/`href="#"` como placeholders. Ninguno justifica una
+Petición.
+
+**Lectura:** la página de formulario es el mejor resultado de las tres sesiones:
+0 cambios, 0 clases nuevas y los skills cargados. No prueba que el skill
+generalice a todo el backlog; sí prueba que, cuando se cargan, el pin cubre un
+formulario de perfil de usuario.
+
+**Siguiente eje:** no repetir formularios. Una página de **tablas/datos**,
+**tarjetas/listados** o **estados de error** estresaría checks que esta sesión no
+tocó. La Petición del icono y la del peso ya están aplicadas; no hay Petición
+nueva de esta sesión.
