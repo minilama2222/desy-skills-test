@@ -254,7 +254,6 @@ Screenshots de las 5 plantillas más representativas (1280x2400px) están dispon
 
 ```njk
 {{ componentTableAdvanced({
-  "id": "expedientes",
   "caption": "Lista de expedientes",
   "idPrefix": "expedientes",
   "firstCellIsHeader": true,
@@ -286,6 +285,8 @@ Screenshots de las 5 plantillas más representativas (1280x2400px) están dispon
 - `hasCheckboxes` añade la columna de casillas; `firstCellIsHeader` convierte la
   primera celda de cada fila en `<th scope="row">`; `hasFilter` añade el filtro
   dentro de la celda de cabecera.
+- `idPrefix` es el que da id a las casillas de cada fila; `componentTableAdvanced`
+  **no** tiene un `id` propio (no está en el yaml ni lo lee el template).
 - En paginación, `hasPrevious`/`hasNext` **deshabilitan**; `showPrevious`/
   `showNext` **ocultan**; `hasFirst`/`hasLast` y `showFirst`/`showLast` hacen lo
   mismo con primera/última.
