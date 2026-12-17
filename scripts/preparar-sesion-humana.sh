@@ -73,9 +73,6 @@ La página debe ser responsive y coincidir con las dos.
 Regla: no busques la página original ni su código. Usa solo las capturas y la
 librería DESY del starter.
 
-Los skills DESY están en \`.opencode/skills\` ($N skills del pin \`$PIN\`).
-Cárgalos con la herramienta de skills cuando toque.
-
 Presupuesto de imágenes: no leas más de 20 imágenes en toda la sesión. Si llegas
 a 20, deja de leer imágenes y cierra con lo que tengas. Guarda los recortes en
 \`.tmp/\`; no uses \`/tmp/opencode\`.

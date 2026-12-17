@@ -11,7 +11,9 @@ determinado en la documentación de DESY y que no sé si está en algún skill o
 documentarlo en alguna skill». Artefacto: `src/pagina-tipografia.html`,
 `externalIcon()`.
 
-**Estado:** propuesta
+**Estado:** propuesta — PR #54 abierto; medida 2/2 EXCELENTE; pendiente merge.
+
+**PR:** https://github.com/minilama2222/desy-skills/pull/54 (draft)
 
 ---
 
@@ -85,13 +87,15 @@ Después de la nota de `componentLink`, una subsección «Enlaces externos»:
 
 ## 6. Cómo se valida
 
-- [ ] **Desk check:** el SVG pegado en el skill es idéntico al de la doc
+- [x] **Desk check:** el SVG pegado en el skill es idéntico al de la doc
       (`viewBox="0 0 16 16"`, `0.8em`, `fill="currentcolor"`, `evenodd`,
       `role="presentation"`).
-- [ ] En `desy-skills-test`, sobre el worktree del cambio:
+- [x] En `desy-skills-test`, sobre el worktree del cambio:
       `npm run run -- --skill implement-component --case boton-primario --skills-local <ruta de desy-skills> --n 2`
-- [ ] **PASA sostenido**: dos corridas consecutivas, sin mover el veredicto. El
-      Caso no tiene un enlace externo, así que esto es solo no-regresión.
+- [x] **PASA sostenido**: ejecuciones 14 y 15 de
+      `implement-component/boton-primario` con `--skills-local`: **EXCELENTE**
+      las dos, flujo con `implement-component`, sin fallos. El Caso no tiene un
+      enlace externo, así que es no-regresión.
 - [ ] La medida directa del punto E exigiría un Caso nuevo (una página con un
       enlace `target="_blank"`). No entra en esta Petición.
 
@@ -110,4 +114,7 @@ Después de la nota de `componentLink`, una subsección «Enlaces externos»:
 
 ## 9. Declaración de cierre (la rellena el agente que aplica)
 
-<Pendiente.>
+**Medida:** ejecuciones 14 y 15 del Caso `implement-component/boton-primario`
+con `--skills-local /root/work/desy-skills-icono`: **EXCELENTE** las dos, flujo
+con `implement-component`, sin fallos. El árbol local es `e4bca8e0…`. Pendiente
+el merge y el `bump-pin`.
