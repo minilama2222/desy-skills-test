@@ -95,17 +95,18 @@ export function trazaDeAssert(assert: Assert): TrazaCheck {
         tumba: `alguna llamada a \`${assert.macro}\` pone \`${assert.clase}\` en \`classes\``,
       };
     case "macro_con_prop": {
-      const valor =
-        assert.valor !== undefined
-          ? `el valor \`${assert.valor}\``
-          : `un valor que contiene \`${assert.contiene}\``;
-      const ambos =
-        assert.valor !== undefined && assert.contiene !== undefined
-          ? ` y contiene \`${assert.contiene}\``
-          : "";
+      const condiciones: string[] = [];
+      if (assert.valor !== undefined) condiciones.push(`el valor \`${assert.valor}\``);
+      if (assert.contiene !== undefined) {
+        condiciones.push(`un valor que contiene \`${assert.contiene}\``);
+      }
+      if (assert.distintoDe !== undefined) {
+        condiciones.push(`un valor distinto de \`${assert.distintoDe}\``);
+      }
+      const condicion = condiciones.join(" y ");
       return {
-        exige: `La llamada a \`${assert.macro}\` pasa \`${assert.prop}\` con ${valor}${ambos}.`,
-        tumba: `ninguna llamada a \`${assert.macro}\` pasa \`${assert.prop}\` con ${valor}${ambos}`,
+        exige: `La llamada a \`${assert.macro}\` pasa \`${assert.prop}\` con ${condicion}.`,
+        tumba: `ninguna llamada a \`${assert.macro}\` pasa \`${assert.prop}\` con ${condicion}`,
       };
     }
     case "no_llamada_a_macro":

@@ -169,8 +169,9 @@ que el eje formulario no tocó.
   — `desy-design-match`: `assets/medir.html` y «la tabla es la salida del
   script».
 
-Los dos Casos y el assert `macro_con_prop` ya están en `desy-skills-test`:
-`tabla-advanced-parametros` da **2/2 EXCELENTE** y `paginacion-estado` da **1/2**
-(una entrega escribió `hasPrevious: paginaActual > 1`; el grader estático no
-evalúa expresiones, el informe cita la línea). La poda de
-`desy-implement-component` (C) va después, en su propia Petición.
+Los dos Casos y el assert `macro_con_prop` están en `desy-skills-test`:
+`tabla-advanced-parametros` da **2/2 EXCELENTE** y `paginacion-estado` da
+**2/2 EXCELENTE** tras cerrar el issue 52 (la entrega que escribe
+`hasPrevious: paginaActual > 1` se acepta con `distintoDe`; el informe cita la
+línea). La poda de `desy-implement-component` (C) va después, en su propia
+Petición.

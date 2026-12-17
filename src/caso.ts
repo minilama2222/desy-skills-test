@@ -76,6 +76,13 @@ export interface AssertMacroConProp {
   prop: string;
   contiene?: string;
   valor?: string;
+  /**
+   * El valor serializado no puede ser exactamente este. Es la forma estática de
+   * decir «el estado no está activo» cuando el SUT puede escribir una expresión
+   * (`paginaActual > 1`) en vez de un literal (`false`): el grader no evalúa
+   * Nunjucks, pero sí distingue el literal contrario.
+   */
+  distintoDe?: string;
 }
 
 /**
@@ -681,14 +688,20 @@ function parseAssert(raw: unknown, contexto: string): Assert {
       const prop = exigirString(raw, "prop", contexto);
       const contiene = raw.contiene;
       const valor = raw.valor;
+      const distintoDe = raw.distintoDe;
       if (contiene !== undefined && typeof contiene !== "string") {
         throw new Error(`${contexto}: "contiene" debe ser un string si se da`);
       }
       if (valor !== undefined && typeof valor !== "string") {
         throw new Error(`${contexto}: "valor" debe ser un string si se da`);
       }
-      if (contiene === undefined && valor === undefined) {
-        throw new Error(`${contexto}: "macro_con_prop" exige "contiene" o "valor"`);
+      if (distintoDe !== undefined && typeof distintoDe !== "string") {
+        throw new Error(`${contexto}: "distintoDe" debe ser un string si se da`);
+      }
+      if (contiene === undefined && valor === undefined && distintoDe === undefined) {
+        throw new Error(
+          `${contexto}: "macro_con_prop" exige "contiene", "valor" o "distintoDe"`,
+        );
       }
       return {
         kind: "macro_con_prop",
@@ -696,6 +709,7 @@ function parseAssert(raw: unknown, contexto: string): Assert {
         prop,
         ...(typeof contiene === "string" ? { contiene } : {}),
         ...(typeof valor === "string" ? { valor } : {}),
+        ...(typeof distintoDe === "string" ? { distintoDe } : {}),
       };
     }
     case "sin_props_inventados":

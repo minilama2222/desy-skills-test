@@ -127,6 +127,28 @@ describe("Caso paginacion-estado", () => {
     expect(resultado.detalle.find((d) => d.id === "anterior-deshabilitado")?.passed).toBe(false);
   });
 
+  it("una expresión que calcula el estado no es un falso negativo", () => {
+    // La entrega 1 de la sesión escribió `hasPrevious: paginaActual > 1` con
+    // `{% set paginaActual = 1 %}`. Es correcta; el grader no evalúa Nunjucks,
+    // pero acepta la expresión como «el estado se pasa» y no la confunde con
+    // el literal `true`.
+    const conExpresion = [
+      '{% set paginaActual = 1 %}',
+      "{{ componentPagination({",
+      '  "hasSelect": true,',
+      '  "totalItems": "64",',
+      '  "itemsPerPage": "10",',
+      '  "items": [{ "value": "1", "text": "1", "selected": true }],',
+      '  "hasPrevious": paginaActual > 1,',
+      '  "previousText": "Anterior",',
+      '  "nextText": "Siguiente"',
+      "}) }}",
+    ].join("\n");
+    const resultado = gradeDe(ID, conExpresion);
+    expect(resultado.detalle.every((d) => d.passed)).toBe(true);
+    expect(resultado.grade).toBe("EXCELENTE");
+  });
+
   it("idPrefix no se penaliza aunque el catálogo no lo liste", () => {
     // El template de pagination lee `idPrefix` y los ejemplos oficiales lo usan;
     // el catálogo del recognizer no lo lista. El Caso no debe suspender por eso.

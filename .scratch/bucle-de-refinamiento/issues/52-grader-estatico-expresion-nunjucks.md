@@ -8,14 +8,16 @@ del estado.
 
 **Blocked by:** —
 
-**Status:** open
+**Status:** done — `macro_con_prop` lee la prop cruda cuando el objeto no parsea,
+y el Caso de paginación usa `distintoDe: "true"`; medido 2/2 y replay de la
+entrega 1 en EXCELENTE.
 
-- [ ] Decidir si el arreglo es del parser (serializar expresiones simples), del
+- [x] Decidir si el arreglo es del parser (serializar expresiones simples), del
       assert (un `macro_con_prop` que acepte una expresión) o del prompt del Caso
       (pedir el estado literal)
-- [ ] Medir con el Caso `implement-component/componente/paginacion-estado` y la
+- [x] Medir con el Caso `implement-component/componente/paginacion-estado` y la
       entrega que escribió `hasPrevious: paginaActual > 1`
-- [ ] Cerrar con la entrega correcta en EXCELENTE o con el Caso declarando la
+- [x] Cerrar con la entrega correcta en EXCELENTE o con el Caso declarando la
       limitación de forma explícita
 
 ## La evidencia
@@ -34,6 +36,34 @@ tampoco acredita `hasSelect` ni los textos, que sí son literales.
 
 El informe por Caso cita la línea (`hasPrevious: paginaActual > 1`), así que
 quien lo lee ve el falso negativo; el Grade del Scorecard, no.
+
+## Cómo se cerró
+
+El arreglo es del **assert**, no del parser ni del prompt:
+
+- `macro_con_prop` ya no depende de que el objeto entero parsee. `objetosDeLlamada`
+  separa el objeto crudo y `propsDeNivelSuperior` cae a
+  `propsCrudosDeNivelSuperior` cuando el JSON no parsea: lee las props de primer
+  nivel y su texto crudo. Así una expresión en una prop no oculta las demás
+  (`hasSelect`, `previousText`…) y `sin_props_inventados` tampoco pasa en vacío
+  cuando hay una expresión.
+- `macro_con_prop` gana `distintoDe`: el Caso de paginación pide
+  `hasPrevious` con un valor **distinto de** `true`. Rechaza el literal `true`
+  (el defecto de la sesión) y acepta `false` o una expresión como
+  `paginaActual > 1`.
+- El Caso `paginacion-estado` pasa de `valor: "false"` a `distintoDe: "true"` y
+  su rúbrica declara la limitación: el Grade no distingue `paginaActual > 1` de
+  `paginaActual > 0`; el informe cita la línea para que quien lee la juzgue.
+
+Medida:
+
+- `npm run run -- --skill implement-component --case paginacion-estado --n 2`,
+  pin `d8b8c8a`: **2/2 EXCELENTE** (ejecuciones 3 y 4).
+- `npm run replay-grader -- --reports reports/ejecuciones`: la entrega 1
+  histórica se re-graduía a **EXCELENTE** (`anterior-deshabilitado`,
+  `selector-de-pagina`, `texto-anterior` y `texto-siguiente` pasan de ✗ a ✓). El
+  JSON guardado no se reescribe: el replay es la prueba, no una edición de la
+  Evidencia.
 
 ## Lo que no debe hacer
 

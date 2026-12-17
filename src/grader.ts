@@ -272,11 +272,12 @@ function evaluar(
         (props) => !clasesDeString(props.classes).includes(assert.clase),
       );
     case "macro_con_prop":
-      return llamadasAMacro(htmlText, assert.macro).some((props) => {
-        const valor = props[assert.prop];
+      return objetosDeLlamada(htmlText, assert.macro).some((objeto) => {
+        const valor = propsDeNivelSuperior(objeto)[assert.prop];
         if (valor === undefined) return false;
         if (assert.valor !== undefined && valor !== assert.valor) return false;
         if (assert.contiene !== undefined && !valor.includes(assert.contiene)) return false;
+        if (assert.distintoDe !== undefined && valor === assert.distintoDe) return false;
         return true;
       });
     case "no_llamada_a_macro":
@@ -765,7 +766,17 @@ export function pasoCoincide(
  * y lee sólo las claves del objeto de primer nivel (ignora las anidadas).
  */
 function llamadasAMacro(html: string, macro: string): Record<string, string>[] {
-  const llamadas: Record<string, string>[] = [];
+  return objetosDeLlamada(html, macro).map(propsDeNivelSuperior);
+}
+
+/**
+ * El objeto crudo de cada llamada al macro. Se separa de `llamadasAMacro` porque
+ * un objeto con una **expresión** (`"hasPrevious": paginaActual > 1`) no parsea
+ * como JSON: `macro_con_prop` necesita el texto para no confundir «la prop no
+ * está» con «la prop tiene una expresión que el grader no evalúa».
+ */
+function objetosDeLlamada(html: string, macro: string): string[] {
+  const objetos: string[] = [];
   // Lo comentado no es una llamada: el ejemplo del starter trae `componentButton`
   // comentado, y leerlo hacía que el agente suspendiera por lo que escribió el
   // repo. Es la misma razón por la que `clasesDe` limpia antes de leer (ADR-0010).
@@ -777,9 +788,9 @@ function llamadasAMacro(html: string, macro: string): Record<string, string>[] {
     if (desde === -1) continue;
     const objeto = extraerObjetoBalanceado(sinComentarios, desde);
     if (objeto === undefined) continue;
-    llamadas.push(propsDeNivelSuperior(objeto));
+    objetos.push(objeto);
   }
-  return llamadas;
+  return objetos;
 }
 
 /** Devuelve el contenido entre las llaves que abren en `desde`, respetando el anidamiento y los strings. */
@@ -817,7 +828,11 @@ function propsDeNivelSuperior(objeto: string): Record<string, string> {
       Object.entries(parsed).map(([clave, valor]) => [clave, stringificarValor(valor)]),
     );
   } catch {
-    return {};
+    // Una expresión Nunjucks (`"hasPrevious": paginaActual > 1`) no parsea como
+    // JSON. Antes se devolvía `{}` y el objeto entero desaparecía; ahora se leen
+    // las claves de primer nivel y su texto crudo, que basta para saber qué
+    // props se pasan y comparar las que son literales.
+    return propsCrudosDeNivelSuperior(objeto);
   }
 }
 
@@ -825,6 +840,154 @@ function stringificarValor(valor: unknown): string {
   if (typeof valor === "string") return valor;
   if (valor === null || valor === undefined) return "";
   return JSON.stringify(valor);
+}
+
+/**
+ * Las props de primer nivel leídas a mano, para cuando el objeto no parsea como
+ * JSON porque alguna de sus props es una expresión Nunjucks. Devuelve el texto
+ * de cada valor (sin comillas si es un string). No evalúa la expresión: sólo
+ * permite saber qué props se pasan y comparar las que son literales.
+ */
+function propsCrudosDeNivelSuperior(objeto: string): Record<string, string> {
+  const props: Record<string, string> = {};
+  let i = 0;
+  while (i < objeto.length) {
+    i = saltarEspaciosYComentarios(objeto, i);
+    if (i >= objeto.length) break;
+    const clave = leerClave(objeto, i);
+    if (clave.siguiente <= i) {
+      i++;
+      continue;
+    }
+    i = saltarEspaciosYComentarios(objeto, clave.siguiente);
+    if (objeto[i] !== ":") {
+      i = clave.siguiente;
+      continue;
+    }
+    i = saltarEspaciosYComentarios(objeto, i + 1);
+    const fin = finDeValor(objeto, i);
+    if (clave.valor !== "") {
+      props[clave.valor] = normalizarValorCrudo(objeto.slice(i, fin).trim());
+    }
+    i = fin;
+    if (objeto[i] === ",") i++;
+  }
+  return props;
+}
+
+/** Salta blancos y comentarios `//` y `/* … *\/` fuera de strings. */
+function saltarEspaciosYComentarios(texto: string, desde: number): number {
+  let i = desde;
+  while (i < texto.length) {
+    if (/\s/.test(texto[i]!)) {
+      i++;
+      continue;
+    }
+    if (texto.startsWith("//", i)) {
+      const fin = texto.indexOf("\n", i + 2);
+      i = fin === -1 ? texto.length : fin + 1;
+      continue;
+    }
+    if (texto.startsWith("/*", i)) {
+      const fin = texto.indexOf("*/", i + 2);
+      i = fin === -1 ? texto.length : fin + 2;
+      continue;
+    }
+    break;
+  }
+  return i;
+}
+
+/** Lee una clave de objeto: identificador o string entre comillas. */
+function leerClave(texto: string, desde: number): { valor: string; siguiente: number } {
+  const comilla = texto[desde];
+  if (comilla === '"' || comilla === "'" || comilla === "`") {
+    return leerString(texto, desde);
+  }
+  let i = desde;
+  while (i < texto.length && /[A-Za-z0-9_$-]/.test(texto[i]!)) i++;
+  return { valor: texto.slice(desde, i), siguiente: i };
+}
+
+/** Lee un string con comillas simples, dobles o backticks y devuelve su contenido. */
+function leerString(texto: string, desde: number): { valor: string; siguiente: number } {
+  const comilla = texto[desde]!;
+  let i = desde + 1;
+  let valor = "";
+  while (i < texto.length) {
+    const c = texto[i]!;
+    if (c === "\\") {
+      const siguiente = texto[i + 1] ?? "";
+      valor += siguiente === "n" ? "\n" : siguiente === "t" ? "\t" : siguiente;
+      i += 2;
+      continue;
+    }
+    if (c === comilla) return { valor, siguiente: i + 1 };
+    valor += c;
+    i++;
+  }
+  return { valor, siguiente: i };
+}
+
+/** El índice donde termina el valor que empieza en `desde`: la coma de nivel 0 o el cierre del objeto. */
+function finDeValor(texto: string, desde: number): number {
+  let i = desde;
+  let profundidad = 0;
+  let comilla: string | undefined;
+  while (i < texto.length) {
+    const c = texto[i]!;
+    if (comilla !== undefined) {
+      if (c === "\\") {
+        i += 2;
+        continue;
+      }
+      if (c === comilla) comilla = undefined;
+      i++;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") {
+      comilla = c;
+      i++;
+      continue;
+    }
+    if (texto.startsWith("//", i)) {
+      const fin = texto.indexOf("\n", i + 2);
+      i = fin === -1 ? texto.length : fin + 1;
+      continue;
+    }
+    if (texto.startsWith("/*", i)) {
+      const fin = texto.indexOf("*/", i + 2);
+      i = fin === -1 ? texto.length : fin + 2;
+      continue;
+    }
+    if (c === "{" || c === "[" || c === "(") {
+      profundidad++;
+      i++;
+      continue;
+    }
+    if (c === "}" || c === "]" || c === ")") {
+      if (profundidad === 0) return i;
+      profundidad--;
+      i++;
+      continue;
+    }
+    if (c === "," && profundidad === 0) return i;
+    i++;
+  }
+  return i;
+}
+
+/** Un string entre comillas se devuelve sin ellas; `null`/`undefined`, vacío; el resto, tal cual. */
+function normalizarValorCrudo(valor: string): string {
+  if (
+    valor.length >= 2 &&
+    (valor[0] === '"' || valor[0] === "'" || valor[0] === "`") &&
+    valor[valor.length - 1] === valor[0]
+  ) {
+    return leerString(valor, 0).valor;
+  }
+  if (valor === "null" || valor === "undefined") return "";
+  return valor;
 }
 
 /**

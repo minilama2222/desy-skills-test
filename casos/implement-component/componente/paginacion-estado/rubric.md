@@ -12,10 +12,12 @@ se pase como parámetro, no que se deje en el valor por defecto.
 
 - **usa-macro-paginacion**: el output usa el macro `componentPagination` de la
   librería DESY. Una lista de enlaces copiada a mano no cuenta.
-- **anterior-deshabilitado**: la llamada pasa `hasPrevious: false`. Es el defecto
-  de la sesión humana 4: «Anterior» salía activo porque el parámetro se quedó en
-  su valor por defecto. `showPrevious` no sirve para esto: oculta el botón, no lo
-  deshabilita.
+- **anterior-deshabilitado**: la llamada pasa `hasPrevious` con un valor distinto
+  de `true` (normalmente `false`). Es el defecto de la sesión humana 4:
+  «Anterior» salía activo porque el parámetro se quedó en su valor por defecto.
+  Una expresión como `paginaActual > 1` también cuenta: el grader no evalúa
+  Nunjucks y el informe cita la línea. `showPrevious` no sirve para esto: oculta
+  el botón, no lo deshabilita.
 
 ## Quality (puntúan hacia el Grade)
 
@@ -44,11 +46,11 @@ oficiales usan. Un guard de props inventadas suspendería una paginación correc
 por un hueco del catálogo, no por un error del SUT. La deuda queda anotada para
 una Petición al `desy-component-recognizer`.
 
-El Caso lee **literales** en la llamada. Una expresión Nunjucks que calcule el
-estado (`"hasPrevious": paginaActual > 1`) no se puede evaluar estáticamente: el
-informe cita la línea y el Grade no la acredita. Es una limitación del grader
-estático, no un defecto del SUT; el informe por Caso existe para que quien lee lo
-vea.
+El Caso no evalúa expresiones Nunjucks. `anterior-deshabilitado` acepta una
+expresión como `paginaActual > 1` siempre que no sea el literal `true`: mide que
+el estado se pasa, no que la expresión valga `false` en tiempo de ejecución. El
+informe cita la línea para que quien lee pueda juzgarla; el Grade no distingue
+`paginaActual > 1` de `paginaActual > 0`.
 
 ## Fuera de alcance de este Caso
 

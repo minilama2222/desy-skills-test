@@ -387,7 +387,18 @@ describe("parseChecks", () => {
               kind: "macro_con_prop",
               macro: "componentPagination",
               prop: "hasPrevious",
-              valor: "false",
+              distintoDe: "true",
+            },
+          },
+          {
+            id: "texto-anterior",
+            severity: "quality",
+            weight: 1,
+            assert: {
+              kind: "macro_con_prop",
+              macro: "componentPagination",
+              prop: "previousText",
+              valor: "Anterior",
             },
           },
         ],
@@ -403,7 +414,13 @@ describe("parseChecks", () => {
       kind: "macro_con_prop",
       macro: "componentPagination",
       prop: "hasPrevious",
-      valor: "false",
+      distintoDe: "true",
+    });
+    expect(checks[2]!.assert).toEqual({
+      kind: "macro_con_prop",
+      macro: "componentPagination",
+      prop: "previousText",
+      valor: "Anterior",
     });
 
     expect(() =>
@@ -419,7 +436,7 @@ describe("parseChecks", () => {
           ],
         }),
       ),
-    ).toThrow(/contiene|valor/i);
+    ).toThrow(/contiene|valor|distintoDe/i);
   });
 
   it("parsea estructura_grid y exige columnas (entero ≥ 2)", () => {

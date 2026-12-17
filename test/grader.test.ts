@@ -761,6 +761,27 @@ describe("Contrato de macro: variante y props", () => {
     expect(passed).toBe(true);
   });
 
+  it("sin_props_inventados ve las claves aunque otra prop sea una expresión", () => {
+    // Antes, una expresión hacía que el objeto entero no parseara y el guard
+    // pasaba en vacío: una prop inventada se colaba.
+    expect(
+      detalle(
+        conHtml(
+          '{{ componentPagination({ "hasSelect": true, "hasPrevious": paginaActual > 1 }) }}',
+        ),
+        checkProps("componentPagination"),
+      ),
+    ).toBe(true);
+    expect(
+      detalle(
+        conHtml(
+          '{{ componentPagination({ "hasSelect": true, "hasPrevious": paginaActual > 1, "inventada": true }) }}',
+        ),
+        checkProps("componentPagination"),
+      ),
+    ).toBe(false);
+  });
+
   it("sin_props_inventados pasa cuando no hay llamadas al macro (nada que objetar)", () => {
     const passed = detalle(
       conHtml('<div class="p-base">Sin macro</div>'),
@@ -830,7 +851,7 @@ describe("Contrato de macro: variante y props", () => {
     const checkProp = (
       macro: string,
       prop: string,
-      esperado: { contiene?: string; valor?: string },
+      esperado: { contiene?: string; valor?: string; distintoDe?: string },
     ): Check => ({
       id: "prop-concreta",
       severity: "guard",
@@ -895,6 +916,55 @@ describe("Contrato de macro: variante y props", () => {
         checkProp("componentPagination", "hasPrevious", { valor: "false" }),
       );
       expect(pasado).toBe(false);
+    });
+
+    it("distintoDe rechaza el literal prohibido y acepta una expresión", () => {
+      const check = checkProp("componentPagination", "hasPrevious", { distintoDe: "true" });
+      expect(
+        detalle(conHtml('{{ componentPagination({ "hasPrevious": false }) }}'), check),
+      ).toBe(true);
+      expect(
+        detalle(conHtml('{{ componentPagination({ "hasPrevious": true }) }}'), check),
+      ).toBe(false);
+      expect(
+        detalle(
+          conHtml('{{ componentPagination({ "hasPrevious": paginaActual > 1 }) }}'),
+          check,
+        ),
+      ).toBe(true);
+    });
+
+    it("una expresión en una prop no oculta las demás props de la llamada", () => {
+      const html = [
+        "{{ componentPagination({",
+        '  "hasSelect": true,',
+        '  "previousText": "Anterior",',
+        '  "hasPrevious": paginaActual > 1',
+        "}) }}",
+      ].join("\n");
+      expect(
+        detalle(conHtml(html), checkProp("componentPagination", "hasSelect", { valor: "true" })),
+      ).toBe(true);
+      expect(
+        detalle(
+          conHtml(html),
+          checkProp("componentPagination", "previousText", { valor: "Anterior" }),
+        ),
+      ).toBe(true);
+      expect(
+        detalle(
+          conHtml(html),
+          checkProp("componentPagination", "hasPrevious", { distintoDe: "true" }),
+        ),
+      ).toBe(true);
+    });
+
+    it("una prop ausente sigue fallando aunque otra tenga una expresión", () => {
+      const html =
+        '{{ componentPagination({ "hasSelect": true, "hasPrevious": paginaActual > 1 }) }}';
+      expect(
+        detalle(conHtml(html), checkProp("componentPagination", "nextText", { valor: "Siguiente" })),
+      ).toBe(false);
     });
   });
 });

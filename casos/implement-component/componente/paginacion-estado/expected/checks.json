@@ -14,7 +14,7 @@
         "kind": "macro_con_prop",
         "macro": "componentPagination",
         "prop": "hasPrevious",
-        "valor": "false"
+        "distintoDe": "true"
       }
     },
     {
