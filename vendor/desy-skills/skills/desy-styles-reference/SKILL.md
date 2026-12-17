@@ -152,6 +152,14 @@ Documentado en detalle en `desy-implement-component` → sección "Clases tipogr
 
 **Regla:** para tipografía, `c-h*` o `c-paragraph-*`, con prefijo `lg:` si la referencia cambia de tamaño en desktop. La excepción es el título del patrón `cabecera-item` (`sm:flex-1 font-bold text-2xl leading-tight mb-xs`), que el patrón oficial escribe con utilidades: cópialo tal cual.
 
+### Peso: `strong` es semibold, `font-bold` es bold
+
+`desy-html` define `strong` como **semibold** (`base.css`: `strong { @apply font-semibold; }`). Por eso:
+
+- **`strong`** — énfasis **semibold**. Es lo que sale por defecto; no lo uses cuando la referencia se ve bold.
+- **`font-bold`** — bold de verdad. Solo para un **encabezado** o un tramo que **simula** un encabezado (por ejemplo, la palabra «Encabezado» dentro de un párrafo de la página de tipografía). No es la negrita genérica.
+- **`c-h*`** — para un encabezado real (`<h1>`–`<h4>`). Ahí manda la clase semántica, no `font-bold`.
+
 ## Sombras y focus (tokens específicos)
 
 El proyecto tiene sombras semánticas para focus rings y elevación:
@@ -285,7 +293,7 @@ puede justificar en una línea, no lo hagas.
 ## Anti-patterns
 
 - ❌ Usar `text-blue-*`, `text-red-*`, `text-green-*` de Tailwind por defecto
-- ❌ Usar `text-3xl`, `text-4xl`, `font-bold` para tipografía (debería ser `c-h*`)
+- ❌ Usar `text-3xl`, `text-4xl` o `font-bold` **en un encabezado real** en lugar de `c-h*`. (`font-bold` sí para un tramo bold dentro de un texto que simula un encabezado; `strong` es semibold, no bold.)
 - ❌ Usar `p-4`, `m-2`, `gap-3` (valores arbitrarios de Tailwind en lugar de tokens)
 - ❌ Usar `bg-gray-*` para fondos neutros (debería ser `bg-neutral-*`)
 - ❌ Usar `rounded-md/lg` sin verificar el radius del proyecto
