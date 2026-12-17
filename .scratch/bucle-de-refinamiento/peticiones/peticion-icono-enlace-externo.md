@@ -11,9 +11,9 @@ determinado en la documentación de DESY y que no sé si está en algún skill o
 documentarlo en alguna skill». Artefacto: `src/pagina-tipografia.html`,
 `externalIcon()`.
 
-**Estado:** propuesta — PR #54 abierto; medida 2/2 EXCELENTE; pendiente merge.
+**Estado:** aplicada — PR #54 mergeado en `1c472ba`; medida 2/2 y regresión 2/2; `bump-pin` hecho.
 
-**PR:** https://github.com/minilama2222/desy-skills/pull/54 (draft)
+**PR:** https://github.com/minilama2222/desy-skills/pull/54 (mergeado en `1c472ba`)
 
 ---
 
@@ -92,10 +92,10 @@ Después de la nota de `componentLink`, una subsección «Enlaces externos»:
       `role="presentation"`).
 - [x] En `desy-skills-test`, sobre el worktree del cambio:
       `npm run run -- --skill implement-component --case boton-primario --skills-local <ruta de desy-skills> --n 2`
-- [x] **PASA sostenido**: ejecuciones 14 y 15 de
-      `implement-component/boton-primario` con `--skills-local`: **EXCELENTE**
-      las dos, flujo con `implement-component`, sin fallos. El Caso no tiene un
-      enlace externo, así que es no-regresión.
+- [x] **PASA sostenido**: ejecuciones 14 y 15 con `--skills-local` y 16 y 17
+      contra el pin `1c472ba`: **EXCELENTE** las cuatro, flujo con
+      `implement-component`, sin fallos. El Caso no tiene un enlace externo, así
+      que es no-regresión.
 - [ ] La medida directa del punto E exigiría un Caso nuevo (una página con un
       enlace `target="_blank"`). No entra en esta Petición.
 
@@ -114,7 +114,7 @@ Después de la nota de `componentLink`, una subsección «Enlaces externos»:
 
 ## 9. Declaración de cierre (la rellena el agente que aplica)
 
-**Medida:** ejecuciones 14 y 15 del Caso `implement-component/boton-primario`
-con `--skills-local /root/work/desy-skills-icono`: **EXCELENTE** las dos, flujo
-con `implement-component`, sin fallos. El árbol local es `e4bca8e0…`. Pendiente
-el merge y el `bump-pin`.
+**Aplicada y mergeada.** PR #54, merge `1c472ba`. Medida con `--skills-local`:
+ejecuciones 14 y 15, **EXCELENTE** las dos. Regresión contra el pin `1c472ba`:
+ejecuciones 16 y 17, **EXCELENTE** las dos, flujo con `implement-component`, sin
+fallos. `bump-pin` a `1c472ba` hecho.
