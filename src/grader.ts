@@ -271,6 +271,14 @@ function evaluar(
       return llamadasAMacro(htmlText, assert.macro).every(
         (props) => !clasesDeString(props.classes).includes(assert.clase),
       );
+    case "macro_con_prop":
+      return llamadasAMacro(htmlText, assert.macro).some((props) => {
+        const valor = props[assert.prop];
+        if (valor === undefined) return false;
+        if (assert.valor !== undefined && valor !== assert.valor) return false;
+        if (assert.contiene !== undefined && !valor.includes(assert.contiene)) return false;
+        return true;
+      });
     case "no_llamada_a_macro":
       return !llamadaAMacro(htmlText, assert.macro);
     case "fidelidad_estructural":

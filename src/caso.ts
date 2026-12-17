@@ -61,6 +61,24 @@ export interface AssertMacroSinClase {
 }
 
 /**
+ * Una prop concreta de la llamada al macro. `contiene` compara contra el valor
+ * **serializado** (un objeto como `wrapper` se busca por su JSON: `overflow-x-auto`);
+ * `valor` exige igualdad exacta (`"true"`, `"false"`). Al menos uno de los dos.
+ *
+ * Nace de la sesión humana 4: `wrapper` y `hasPrevious` no se pueden afirmar con
+ * `contiene_texto` (el texto `"hasPrevious"` también casa con `true`) ni con
+ * `macro_con_clase` (no son clases). `propsDeNivelSuperior` ya parsea la llamada
+ * y serializa los objetos anidados, así que el assert sólo compara.
+ */
+export interface AssertMacroConProp {
+  kind: "macro_con_prop";
+  macro: string;
+  prop: string;
+  contiene?: string;
+  valor?: string;
+}
+
+/**
  * Hecho de **no-llamada**: el fuente no deja la llamada al macro Nunjucks
  * (`{{ componentButton(...) }}`) como código vivo.
  *
@@ -239,6 +257,7 @@ export type Assert =
   | AssertColorDelSistema
   | AssertUsaClaseTipografica
   | AssertMacroConClase
+  | AssertMacroConProp
   | AssertSinPropsInventados
   | AssertMacroSinClase
   | AssertNoLlamadaAMacro
@@ -593,6 +612,7 @@ const ASSERT_KINDS = new Set([
   "color_del_sistema",
   "usa_clase_tipografica",
   "macro_con_clase",
+  "macro_con_prop",
   "sin_props_inventados",
   "macro_sin_clase",
   "no_llamada_a_macro",
@@ -657,6 +677,27 @@ function parseAssert(raw: unknown, contexto: string): Assert {
         macro: exigirString(raw, "macro", contexto),
         clase: exigirString(raw, "clase", contexto),
       };
+    case "macro_con_prop": {
+      const prop = exigirString(raw, "prop", contexto);
+      const contiene = raw.contiene;
+      const valor = raw.valor;
+      if (contiene !== undefined && typeof contiene !== "string") {
+        throw new Error(`${contexto}: "contiene" debe ser un string si se da`);
+      }
+      if (valor !== undefined && typeof valor !== "string") {
+        throw new Error(`${contexto}: "valor" debe ser un string si se da`);
+      }
+      if (contiene === undefined && valor === undefined) {
+        throw new Error(`${contexto}: "macro_con_prop" exige "contiene" o "valor"`);
+      }
+      return {
+        kind: "macro_con_prop",
+        macro: exigirString(raw, "macro", contexto),
+        prop,
+        ...(typeof contiene === "string" ? { contiene } : {}),
+        ...(typeof valor === "string" ? { valor } : {}),
+      };
+    }
     case "sin_props_inventados":
       return {
         kind: "sin_props_inventados",

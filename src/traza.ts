@@ -94,6 +94,20 @@ export function trazaDeAssert(assert: Assert): TrazaCheck {
         exige: `La llamada a \`${assert.macro}\` no lleva \`${assert.clase}\`.`,
         tumba: `alguna llamada a \`${assert.macro}\` pone \`${assert.clase}\` en \`classes\``,
       };
+    case "macro_con_prop": {
+      const valor =
+        assert.valor !== undefined
+          ? `el valor \`${assert.valor}\``
+          : `un valor que contiene \`${assert.contiene}\``;
+      const ambos =
+        assert.valor !== undefined && assert.contiene !== undefined
+          ? ` y contiene \`${assert.contiene}\``
+          : "";
+      return {
+        exige: `La llamada a \`${assert.macro}\` pasa \`${assert.prop}\` con ${valor}${ambos}.`,
+        tumba: `ninguna llamada a \`${assert.macro}\` pasa \`${assert.prop}\` con ${valor}${ambos}`,
+      };
+    }
     case "no_llamada_a_macro":
       return {
         exige: `El fuente no deja la llamada viva a \`${assert.macro}\` (los comentarios no cuentan).`,

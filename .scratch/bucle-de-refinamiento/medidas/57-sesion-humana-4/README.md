@@ -169,7 +169,8 @@ que el eje formulario no tocó.
   — `desy-design-match`: `assets/medir.html` y «la tabla es la salida del
   script».
 
-Falta lo que mide el barrido en sí: dos Casos de componente
-(`tabla-advanced-parametros` y `paginacion-estado`) y el assert
-`macro_con_prop` para los parámetros anidados (`wrapper`, `hasPrevious`). La
-poda de `desy-implement-component` (C) va después, en su propia Petición.
+Los dos Casos y el assert `macro_con_prop` ya están en `desy-skills-test`:
+`tabla-advanced-parametros` da **2/2 EXCELENTE** y `paginacion-estado` da **1/2**
+(una entrega escribió `hasPrevious: paginaActual > 1`; el grader estático no
+evalúa expresiones, el informe cita la línea). La poda de
+`desy-implement-component` (C) va después, en su propia Petición.

@@ -163,6 +163,8 @@ function agujasDeAssert(assert: DetalleCheck["assert"]): string[] {
     case "macro_con_clase":
     case "macro_sin_clase":
       return [assert.clase];
+    case "macro_con_prop":
+      return [assert.prop];
     case "sin_props_inventados":
       return [assert.macro];
     case "usa_clase_tipografica":

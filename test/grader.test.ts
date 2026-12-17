@@ -825,6 +825,78 @@ describe("Contrato de macro: variante y props", () => {
       expect(passed).toBe(true);
     });
   });
+
+  describe("macro_con_prop (una prop concreta de la llamada)", () => {
+    const checkProp = (
+      macro: string,
+      prop: string,
+      esperado: { contiene?: string; valor?: string },
+    ): Check => ({
+      id: "prop-concreta",
+      severity: "guard",
+      weight: 0,
+      assert: { kind: "macro_con_prop", macro, prop, ...esperado },
+    });
+
+    it("pasa cuando el objeto anidado contiene la clase buscada", () => {
+      const passed = detalle(
+        conHtml(
+          '{{ componentTableAdvanced({ "wrapper": { "classes": "max-w-full overflow-x-auto" } }) }}',
+        ),
+        checkProp("componentTableAdvanced", "wrapper", { contiene: "overflow-x-auto" }),
+      );
+      expect(passed).toBe(true);
+    });
+
+    it("falla cuando el objeto anidado no contiene la clase buscada", () => {
+      const passed = detalle(
+        conHtml('{{ componentTableAdvanced({ "wrapper": { "classes": "max-w-full" } }) }}'),
+        checkProp("componentTableAdvanced", "wrapper", { contiene: "overflow-x-auto" }),
+      );
+      expect(passed).toBe(false);
+    });
+
+    it("falla cuando la prop no está en la llamada", () => {
+      const passed = detalle(
+        conHtml('{{ componentTableAdvanced({ "caption": "Expedientes" }) }}'),
+        checkProp("componentTableAdvanced", "wrapper", { contiene: "overflow-x-auto" }),
+      );
+      expect(passed).toBe(false);
+    });
+
+    it("distingue el booleano false del true (no basta con que la prop exista)", () => {
+      const check = checkProp("componentPagination", "hasPrevious", { valor: "false" });
+      expect(
+        detalle(conHtml('{{ componentPagination({ "hasPrevious": false }) }}'), check),
+      ).toBe(true);
+      expect(
+        detalle(conHtml('{{ componentPagination({ "hasPrevious": true }) }}'), check),
+      ).toBe(false);
+    });
+
+    it("busca dentro de un array anidado serializado (hasFilter en head)", () => {
+      const passed = detalle(
+        conHtml(
+          '{{ componentTableAdvanced({ "head": [{ "text": "Asunto", "hasFilter": true }] }) }}',
+        ),
+        checkProp("componentTableAdvanced", "head", { contiene: '"hasFilter":true' }),
+      );
+      expect(passed).toBe(true);
+    });
+
+    it("no acredita la prop por una llamada comentada", () => {
+      const pasado = detalle(
+        conHtml(
+          [
+            '{# {{ componentPagination({ "hasPrevious": false }) }} #}',
+            '{{ componentPagination({ "hasPrevious": true }) }}',
+          ].join("\n"),
+        ),
+        checkProp("componentPagination", "hasPrevious", { valor: "false" }),
+      );
+      expect(pasado).toBe(false);
+    });
+  });
 });
 
 /**

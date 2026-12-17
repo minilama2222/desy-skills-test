@@ -364,6 +364,64 @@ describe("parseChecks", () => {
     ).toThrow(/clase/i);
   });
 
+  it("parsea macro_con_prop y exige macro, prop y un valor", () => {
+    const checks = parseChecks(
+      JSON.stringify({
+        checks: [
+          {
+            id: "wrapper-scroll",
+            severity: "guard",
+            weight: 0,
+            assert: {
+              kind: "macro_con_prop",
+              macro: "componentTableAdvanced",
+              prop: "wrapper",
+              contiene: "overflow-x-auto",
+            },
+          },
+          {
+            id: "anterior-deshabilitado",
+            severity: "guard",
+            weight: 0,
+            assert: {
+              kind: "macro_con_prop",
+              macro: "componentPagination",
+              prop: "hasPrevious",
+              valor: "false",
+            },
+          },
+        ],
+      }),
+    );
+    expect(checks[0]!.assert).toEqual({
+      kind: "macro_con_prop",
+      macro: "componentTableAdvanced",
+      prop: "wrapper",
+      contiene: "overflow-x-auto",
+    });
+    expect(checks[1]!.assert).toEqual({
+      kind: "macro_con_prop",
+      macro: "componentPagination",
+      prop: "hasPrevious",
+      valor: "false",
+    });
+
+    expect(() =>
+      parseChecks(
+        JSON.stringify({
+          checks: [
+            {
+              id: "x",
+              severity: "guard",
+              weight: 0,
+              assert: { kind: "macro_con_prop", macro: "componentButton", prop: "x" },
+            },
+          ],
+        }),
+      ),
+    ).toThrow(/contiene|valor/i);
+  });
+
   it("parsea estructura_grid y exige columnas (entero ≥ 2)", () => {
     const checks = parseChecks(
       JSON.stringify({

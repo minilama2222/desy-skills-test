@@ -62,12 +62,19 @@ Los Casos viven en `casos/<skill>/<tipo>/<id>/`, con `input/prompt.md`,
 `decision`) determina el Framework de checks base que el grader combina con los
 checks del Caso.
 
-Hay **15** Casos:
+Hay **17** Casos:
 
 - `casos/implement-component/componente/boton-primario/` (**Caso-componente**,
   Slice 1): un botón primario de tamaño estándar. Sus guards cubren el uso del
   macro `componentButton`, la variante `c-button--primary` y la ausencia de props
   inventadas; sus checks de quality cubren el tamaño base.
+- Dos **Casos-componente** del **barrido de parámetros** (sesión humana 4):
+  `casos/implement-component/componente/tabla-advanced-parametros/` (tabla con
+  casillas, filtro de columna, primera celda como cabecera y `wrapper` con
+  scroll) y `casos/implement-component/componente/paginacion-estado/` (selector
+  de página y «Anterior» deshabilitado con `hasPrevious: false`). Miden que la
+  llamada al macro reciba los parámetros que la petición describe, no sólo los
+  que enseña el ejemplo del skill.
 - `casos/implement-pattern/pagina/patron-pagina-paso-1-nombre-nif/`
   (**Caso-página**, Slice 2): el paso 1 de un formulario por pasos a partir del
   Gold oficial (`input/gold.html` + `input/gold.png`). A los guards de a11y y de

@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "id": "usa-macro-paginacion",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "macro_presente", "macro": "componentPagination" }
+    },
+    {
+      "id": "anterior-deshabilitado",
+      "severity": "guard",
+      "weight": 0,
+      "assert": {
+        "kind": "macro_con_prop",
+        "macro": "componentPagination",
+        "prop": "hasPrevious",
+        "valor": "false"
+      }
+    },
+    {
+      "id": "selector-de-pagina",
+      "severity": "quality",
+      "weight": 2,
+      "assert": {
+        "kind": "macro_con_prop",
+        "macro": "componentPagination",
+        "prop": "hasSelect",
+        "valor": "true"
+      }
+    },
+    {
+      "id": "texto-anterior",
+      "severity": "quality",
+      "weight": 1,
+      "assert": {
+        "kind": "macro_con_prop",
+        "macro": "componentPagination",
+        "prop": "previousText",
+        "valor": "Anterior"
+      }
+    },
+    {
+      "id": "texto-siguiente",
+      "severity": "quality",
+      "weight": 1,
+      "assert": {
+        "kind": "macro_con_prop",
+        "macro": "componentPagination",
+        "prop": "nextText",
+        "valor": "Siguiente"
+      }
+    }
+  ]
+}
