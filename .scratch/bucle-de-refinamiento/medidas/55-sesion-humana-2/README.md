@@ -123,3 +123,6 @@ otra Petición de contenido hay que arreglar el arranque: cerrar la sesión
 anterior, borrar `HANDOFF.md` y `webroot-copia-*`, usar un temp dir propio,
 copiar los skills en vez de symlinkearlos y aplicar el presupuesto de imágenes
 desde el harness.
+
+**Peticiones abiertas:** el peso tipográfico (C) está en
+[`peticion-peso-tipografico-bold.md`](../../peticiones/peticion-peso-tipografico-bold.md).
