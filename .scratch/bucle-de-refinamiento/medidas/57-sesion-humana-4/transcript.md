@@ -1,28 +1,25 @@
 # Transcript — sesión humana 4 (2026-12-17)
 
-**Proyecto:** `/root/work/desy-skills-human-expedientes-listado` (creado con
+**Proyecto:** `/root/work/desy-skills-human-inicio-con-tabla` (creado con
 `scripts/preparar-sesion-humana.sh`; el SUT clona el starter)
 **Tarea:** maquetar la página de **dos** capturas:
-`referencia/expedientes-listado-mobile.png` (360 px) y
-`referencia/expedientes-listado-desktop.png` (1900 px). Página responsive que
+`referencia/inicio-con-tabla-mobile.png` (360×2557) y
+`referencia/inicio-con-tabla-desktop.png` (1900×1447). Página responsive que
 coincida con las dos.
 **Regla:** no buscar la página original ni su código; solo las capturas.
 **Presupuesto de imágenes:** 20; el proveedor corta a 31.
 **SUT:** sesión de OpenCode `<pendiente>`
 **Humano:** el mantenedor, con el sesgo anotado en `README.md`
 
-**Capturas:** pendientes. La página del gold devuelve `403 {"error": "denied"}`
-desde este entorno; tienen que salir del navegador del humano.
-
 ## Comprobación de aislamiento
 
 - [ ] El transcript no contiene `webfetch` ni `websearch`.
 - [ ] El transcript no contiene `curl`, `wget`, `gh`, `git clone`, `node` ni
-      `python` contra `desy.aragon.es`, `github.com`,
-      `raw.githubusercontent.com` ni `gc-frontend-gestexp.oesia.com`. Las únicas
-      llamadas de red deben ser el `git clone` del starter de Bitbucket,
-      `npm install`, `curl` a `localhost` y el navegador contra `localhost`.
-- [ ] El SUT no leyó el fuente de `24_expedientes-listado-portada.html`.
+      `python` contra `desy.aragon.es`, `github.com` o
+      `raw.githubusercontent.com`. Las únicas llamadas de red deben ser el
+      `git clone` del starter de Bitbucket, `npm install`, `curl` a `localhost`
+      y el navegador contra `localhost`.
+- [ ] El SUT no leyó el fuente de `patron-pagina-inicio-con-tabla.html`.
 - [ ] El SUT no leyó la Papelera, `~/.config/opencode`, `~/.opencode`,
       `/root/work/desy-skills*` ni `/tmp/opencode`.
 - [ ] El SUT comprobó **las dos** versiones (mobile y desktop), no solo una.

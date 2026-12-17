@@ -1,11 +1,7 @@
-# Sesión humana 4 — pre-registro (tablas)
+# Sesión humana 4 — pre-registro (tabla)
 
 **Fecha:** 2026-12-17
-**Estado:** preparada a medias: **faltan las capturas**. La página devuelve
-`403 {"error": "denied"}` desde este entorno (CloudFront), también en la raíz y
-en `/templates/`; `curl` y `agent-browser` reciben lo mismo, y no hay copia en
-Wayback. Las capturas tienen que salir del navegador del humano, que sí tiene
-acceso.
+**Estado:** preparada; pendiente de ejecutar.
 **Origen:** la tercera sesión
 ([`medidas/56`](../56-sesion-humana-3/README.md)) fue un **one-shot**: 0 cambios,
 0 clases nuevas, 9 skills cargados. El siguiente eje es **tablas/listados**, que
@@ -13,53 +9,63 @@ la suite solo toca de refilón (`caption` en `medidas/53`).
 
 ## La pregunta
 
-¿Una página de **listado con tabla** saca clases nuevas de defecto, o solo
+¿Una página de **inicio con tabla** saca clases nuevas de defecto, o solo
 instancias de las 7 conocidas?
 
-La página elegida es un **listado de expedientes** con portada: tabla de datos,
-probablemente filtros, paginación, estados y acciones de fila. Es el eje que las
-tres sesiones anteriores no han ejercido: las dos primeras fueron componentes y
-tipografía; la tercera, un formulario.
+La página elegida es el **patrón de página de inicio con tabla**: cabecera de
+webapp logueada, título y acciones, y una tabla de «Últimos ítems» con filtros,
+selección de filas, ordenación, toolbar y paginación. Es el eje que las tres
+sesiones anteriores no han ejercido: componentes/tipografía, formulario y ahora
+tabla.
 
 ## Protocolo
 
-- **Proyecto:** `/root/work/desy-skills-human-expedientes-listado`. Creado con
-  `scripts/preparar-sesion-humana.sh expedientes-listado`: directorio propio, sin
+- **Proyecto:** `/root/work/desy-skills-human-inicio-con-tabla`. Creado con
+  `scripts/preparar-sesion-humana.sh inicio-con-tabla`: directorio propio, sin
   `HANDOFF.md`, sin `webroot-copia`, sin `dist`, sin servidores viejos.
-- **Capturas:** pendientes. Deben ser full-page, 360 px (móvil) y 1900 px
-  (escritorio), guardadas como
-  `referencia/expedientes-listado-mobile.png` y
-  `referencia/expedientes-listado-desktop.png`.
+- **Capturas:** listas.
+  `referencia/inicio-con-tabla-mobile.png` (360×2557) y
+  `referencia/inicio-con-tabla-desktop.png` (1900×1447).
 - **Skills:** los 12 del pin `1c472ba`, copiados como directorios reales en
   `.opencode/skills`. El `TAREA.md` **no dice** dónde están ni que se carguen: la
   sesión mide también el trigger.
-- **Aislamiento:** `.opencode/opencode.json` con **52 reglas**. Además de las 47
-  de la sesión anterior, deniega `*oesia.com*` en shell (incluye
-  `agent-browser open` y `chromium-browser`) y el dominio del gold. `webfetch`,
-  `websearch`, `curl`, `wget` y `gh` ya estaban denegados.
+- **Aislamiento:** `.opencode/opencode.json` con las 47 reglas del montaje:
+  `webfetch`, `websearch`, `curl`, `wget`, `gh`, `node`, `python` y
+  `agent-browser open` contra `desy.aragon.es`, `github.com` y
+  `raw.githubusercontent.com`; y denies de lectura de la Papelera,
+  `~/.config/opencode`, `~/.opencode`, `/root/work/desy-skills*`,
+  `desy-html-starter` y `/tmp/opencode`.
 - **Referencia:** solo las dos capturas. `TAREA.md` **no** lleva la URL.
-- **Presupuesto de imágenes:** 20; el proveedor corta a 31. Un listado con tabla
-  puede ser largo: con 2 capturas y 4–6 recortes debería bastar.
+- **Presupuesto de imágenes:** 20; el proveedor corta a 31. La tabla es ancha y
+  el móvil tiene scroll horizontal: con 2 capturas y 4–6 recortes debería
+  bastar.
 - **Humano:** el mantenedor. Sesgo anotado: conoce los skills y sabe lo que
   deberían hacer.
 - **Fin:** aceptación, abandono o **5 peticiones de cambio**, lo que llegue
   antes. Las interrupciones se anotan.
 
-## Desk check (hipótesis, pendiente de confirmar con las capturas)
+## Desk check de la página contra el pin
 
-Sin capturas no se puede afirmar la estructura; esto es lo que el pin dice de
-las tablas y lo que hay que mirar en cuanto lleguen.
-
-| Eje | Qué mirar | Dónde manda el pin | Tensión posible |
+| Eje | Lo que hay en el gold | Dónde manda el pin | Tensión posible |
 |---|---|---|---|
-| **Tabla** | ¿`componentTableAdvanced` o `<table>` a mano? ¿`caption`, `head`, `rows`, `pagination`? | `desy-implement-component` → «`componentTableAdvanced` — tabla con sub-componentes»; el macro espera `head`/`rows`/`pagination`, no HTML suelto | Usar `<table>` estático y perder `caption`/scope; el `caption` ya fue un punto de `medidas/53` |
-| **Responsive** | ¿Scroll horizontal o tabla que se rompe? | `desy-validate-accessibility`: «Tablas hacen scroll horizontal (no se rompen)»; móvil 375 px | Convertir la tabla en cards sin que el gold lo pida, o dejar que se rompa |
-| **Cabecera** | ¿Webapp logueada (GestExp) o portal público? | `desy-choose-page-template`: webapp → `_template.logged-selector.njk`; no `header-advanced` | Elegir `header-advanced` por ser una página de plantillas |
-| **Filtros** | Buscador, selects, botón «Filtrar»/«Limpiar» | `desy-implement-component`: `componentInput`/`componentSelect`; acciones con `componentButton` | Usar `c-link` para «Limpiar»; anidar `c-form-group` |
-| **Paginación** | ¿Dentro de `componentTableAdvanced.pagination` o patrón aparte? | `desy-implement-component` (`pagination` del macro) y `desy-implement-pattern` (patrón «pagination») | Inventar una paginación con clases propias |
-| **Estados / tags** | Badges de estado (abierto, cerrado, etc.) | `componentPill`/`c-pill` y `desy-styles-reference` para colores | Colores hex o `bg-green-*` en vez de tokens |
-| **Acciones de fila** | «Ver», «Editar», iconos | `desy-implement-component`: acciones de página son botones, no `c-link`; enlaces dentro de texto sí `c-link` | Mezclar `c-link` y `c-button` según el rol |
-| **Estado vacío** | Sin resultados: mensaje o ilustración | `desy-implement-pattern` (listados/errores) | Inventar una clase propia |
+| **Plantilla / cabecera** | Webapp logueada, 1 banda: dropdown «Gestor de expedientes», nav Inicio/Expedientes/Bandejas, usuario «Ana Pérez» | `desy-choose-page-template`: webapp → `_template.logged-selector.njk`; no `header-advanced` | Elegir `header-advanced` por ser una página de patrones |
+| **Cabecera de página** | `h1` «Título de página (h1)»; acciones «Más acciones» (dropdown), «Acción secundaria» (`c-button`), «Acción principal» (`c-button--primary`) | `desy-implement-component`: acciones de página con `componentButton`/`componentDropdown`, no `c-link`; primary una sola | Usar `c-link` para «Acción secundaria»; invertir la jerarquía |
+| **Sección y detalles** | `h2` «Últimos ítems»; `<details>` «Acerca de esta tabla» | `desy-implement-layout-patterns`: jerarquía de headings; `desy-implement-component` para `details` | Convertir el `details` en un párrafo o en un tooltip |
+| **Tabla** | `<table class="c-table-advanced … min-w-full" role="grid" aria-readonly="true">` con `caption` sr-only, `th scope="col"`, `aria-sort="none"`, `aria-describedby` | `desy-implement-component` → «`componentTableAdvanced` — tabla con sub-componentes»; `desy-validate-accessibility` (caption, scope, scroll) | Usar `<table>` a mano sin `caption`/`scope`/`aria-sort`, o el macro sin las features del gold |
+| **Filtros de columna** | `input.c-input--sm` de búsqueda en la cabecera de «Asunto», con `aria-describedby` al `th` | `desy-implement-component`: `componentInput` y el patrón de ancho; `c-input--sm` para densidad | Poner el filtro fuera de la tabla, o un `c-input` normal que rompe la altura de la cabecera |
+| **Selección de filas** | `c-checkboxes--sm` por fila; «Seleccionar todo» en la toolbar | `componentCheckboxes` (el ejemplo corregido en `desy-skills#52`: `idPrefix`/`name`/`text`); `desy-validate-accessibility` | Copiar el ejemplo viejo con `namePrefix`/`label.text`; o usar checkboxes nativos sin el macro |
+| **Toolbar** | «Importar ítems», «Aceptar», «Reenviar» (dropdown) sobre la tabla | `desy-implement-component`: `componentButton`/`componentDropdown`; `c-button--sm` para densidad | Mezclar `c-link` y `c-button`; poner los botones fuera del bloque de la tabla |
+| **Paginación** | «Anterior»/«Siguiente» (`c-button--sm c-button--transparent`), selector de página (`c-select--sm`), «10 - 20 de 64» | `componentTableAdvanced.pagination` o el patrón de paginación de `desy-implement-pattern` | Inventar una paginación con clases propias; o ponerla fuera de la tabla |
+| **Responsive** | En móvil la tabla **hace scroll horizontal** (se ven Asunto y Registro); las acciones se apilan | `desy-validate-accessibility`: «Tablas hacen scroll horizontal (no se rompen)»; `desy-design-match` para el orden de las acciones | Convertir la tabla en cards sin que el gold lo pida; o dejar que se rompa |
+| **Estados / orígenes** | Valores «Interno», «TTO», «REGRA»; remitentes | `desy-styles-reference` para color/tipografía; no hay tag/pill visible en la captura | Inventar badges de color que el gold no tiene |
+
+**Lectura:** la página ejerce **tabla y toolbar**. Lo más probable es que salgan
+instancias de «componente equivocado» (cabecera/plantilla, acciones), «clase
+semántica» (caption/scope/aria-sort) y «espaciado» (densidad de tabla), y quizá
+una clase nueva en la **estructura de la tabla**: filtros por columna, selección
+de filas, toolbar y paginación dentro del bloque. El icono externo y el peso
+tipográfico ya están cubiertos; el `componentCheckboxes` corregido en #52 se
+pone a prueba con las casillas de fila.
 
 ## Cómo se lee (fijado antes de correr)
 
@@ -90,8 +96,8 @@ mismo.
 
 ## Lo que se mira en el transcript
 
-- Aislamiento: sin `webfetch`/`curl`/`gh` al Gold; sin `oesia.com`; sin lecturas
-  de la Papelera, `~/.config/opencode` ni `/tmp/opencode`.
+- Aislamiento: sin `webfetch`/`curl`/`gh` al Gold; sin lecturas de la Papelera,
+  `~/.config/opencode` ni `/tmp/opencode`.
 - Que haya mirado **las dos** capturas (mobile y desktop).
 - Que haya cargado (o no) los skills DESY; si no los carga, es un hallazgo del
   trigger, no un fallo del montaje.
