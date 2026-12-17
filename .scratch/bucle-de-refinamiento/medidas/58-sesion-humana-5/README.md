@@ -1,7 +1,8 @@
 # Sesión humana 5 — pre-registro (inicio con secciones)
 
 **Fecha:** 2026-12-17
-**Estado:** pre-registrada; pendiente de ejecutar.
+**Estado:** ejecutada (one-shot); resultado al final. El pre-registro queda como
+se fijó antes de correr.
 **Origen:** la cuarta sesión
 ([`medidas/57`](../57-sesion-humana-4/README.md)) fue **parcial** (2/3, dos clases
 nuevas: estado del componente y contenedor responsive). Las dos se cerraron con
@@ -125,6 +126,84 @@ mismo.
 - Los turnos, los cambios, los «déjalo así», las sobre-ediciones y las preguntas.
 - Las clases de defecto, con su instancia y el check/Caso que la cubre.
 
-## Resultado
+## Resultado (2026-12-17)
 
-Pendiente de ejecutar.
+**SUT:** `ses_d7a780605ffe2kqq35FWBgqW6b` (una sola sesión, 18 min 22 s,
+0,136 $, 22 imágenes). Detalle en [`transcript.md`](./transcript.md).
+
+| Criterio | Resultado |
+|---|---|
+| ≥2 cambios tras la primera entrega | **No**: 0 |
+| Al menos un «déjalo así» | **No**: no hubo nada que dejar |
+| Al menos una sobre-edición | **No**: no hubo intervención del humano |
+| **Proceso** | **0/3** (one-shot) |
+| Primera entrega con ≤1 cambio | **Sí, con 0** |
+| 0 clases nuevas | **Sí, con 0** |
+| **Generalización** | **Mejora creíble en el criterio, no en el artefacto** |
+
+**Clases nuevas: 0. Instancias de clases conocidas: 5 clases, 14 instancias.**
+La página está bien en lo grande: plantilla `logged-selector`, cabecera,
+buscador, rejilla 3/1, secciones, cards, footer y responsive. Los desvíos son
+pequeños y, en su mayoría, ya conocidos:
+
+1. **Iconografía (5).** El sobre y el calendario están dibujados a mano en
+   outline; el Gold usa los SVG de Streamline. Los tres iconos de card van a
+   32 px en escritorio; el Gold y la página oficial de Iconos dicen **36 px para
+   cards**.
+2. **Peso tipográfico (1).** «4 notificaciones» no lleva `<strong>`.
+3. **Variante equivocada (3).** Las tres cards de acceso no son «todo el card
+   clicable»: falta `c-link--full` y `relative hover:bg-neutral-light`, y con
+   ellos el `::after` que hace clicable toda la card.
+4. **Espaciado (1).** En móvil, el gap horizontal de «Trámites seleccionados» es
+   16 px en vez de 28: las cards miden 156 en vez de 150.
+5. **Clase semántica (3+).** Los tres botones «Leer más/Ver más» no llevan
+   `aria-labelledby` al título del item; el `<ul>` de «Otros Servicios» no lleva
+   `c-ul c-ul--no-bullets`; la etiqueta del buscador dice «Buscar en el sitio» en
+   vez de «Buscar».
+
+Además, el SUT añadió un override en `src/css/custom.css` para dejar el logo
+FEDER en 474×44 px «para igualar la referencia»; la referencia real es
+**515,2×48 px**. El footer queda 4 px más bajo (1795 vs 1791 de alto). No es una
+clase nueva: es una variante/override equivocado.
+
+**La verificación es incompleta, no inventada.** El SUT usó
+`assets/medir.html` y su tabla sale del script: 26 bandas de escritorio y 53 de
+móvil, todas `dy=0`. El script solo bloquea `|dy| >= 4`; el `dx` del gap móvil,
+la altura del logo y el peso del texto no los marca. El «0 bloqueantes» es
+cierto para el criterio del script, no para la página.
+
+**La poda no se ejercitó.** El SUT **no cargó `desy-implement-component`**: la
+página es una página entera y el frontmatter del skill dice «SIEMPRE un
+componente suelto, nunca una página entera». La card la aprendió de
+`_examples.card.njk` en `node_modules`, no del skill podado. Esta sesión mide
+que el resto de skills bastan para una página de inicio; **no** mide C.
+
+**Iconos: el desvío visible y su dueño.** El humano ve los iconos y tiene razón.
+La página oficial
+[`componente-iconos.html.md`](https://desy.aragon.es/componente-iconos.html.md)
+da lo que falta: familias Streamline Core Solid (≤24 px) y Ultimate Bold
+(>24 px); tamaños 10/14/16/24 para accionables y 32/36/64 como apoyo visual
+(**36 en cards**); y las reglas de `role="img"`/`aria-label` frente a
+`role="presentation"`/`aria-hidden`. `desy-styles-reference` ya tiene
+«Iconografía», pero su primer puntero
+(`node_modules/desy-html/src/templates/includes/_icons.html.njk`) **no existe** y
+el segundo es genérico. La corrección no es un catálogo de iconos: es el puntero
+a esa página y los tamaños. Ver
+[`peticion-iconos-pointer`](../../peticiones/peticion-iconos-pointer.md)
+(propuesta).
+
+**Fugas del montaje.** El SUT intentó `curl` a la doc del Gold y `git clone` del
+repo del Gold; las dos fueron **denegadas**. Pero leyó por shell el proyecto de
+la sesión 3 (`cat`/`sed` de `perfil-de-usuario.html`, `AGENTS.md` y la plantilla
+`_template.home.njk`) y copió su `node_modules`: el `read`/`external_directory`
+denegado no cubre `shell`. Además leyó 22 imágenes con presupuesto 20. Para la
+próxima: negar `cat`/`sed`/`ls`/`cp` sobre `/root/work/desy-skills*` o mover los
+proyectos viejos.
+
+**Lectura:** one-shot real, 0 clases nuevas, página estructuralmente correcta.
+El criterio de «mejora creíble» se cumple, pero el artefacto no está limpio: los
+desvíos que quedan son los que el medidor no mira (iconos, peso, variante de
+card, gap móvil, aria). El siguiente paso natural es el puntero de iconos; el
+siguiente paso para la poda es un Caso de card o una sesión de componente
+suelto, no otra página.
+
