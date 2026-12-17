@@ -292,7 +292,9 @@ export const AFIRMACIONES_DEL_REPO: readonly AfirmacionDelSkill[] = [
     skill: "desy-implement-component",
     resumen:
       "El Skill **no** indica copiar la página de prueba antes de trabajar (la petición está sin aplicar)",
-    seccion: "Ejemplo 1: Botón \"Enviar\" en desy-angular",
+    // La poda de C retiró «Ejemplo 1»; la instrucción, cuando se aplique, irá
+    // en el Workflow, así que la afirmación se ancla allí.
+    seccion: "Workflow",
     ausente: "página de prueba",
     caso: "implement-component/boton-primario",
     efecto:
