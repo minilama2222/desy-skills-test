@@ -1,7 +1,8 @@
 # Sesión humana 4 — pre-registro (tabla)
 
 **Fecha:** 2026-12-17
-**Estado:** preparada; pendiente de ejecutar.
+**Estado:** ejecutada (parcial); resultado al final. El pre-registro queda como
+se fijó antes de correr.
 **Origen:** la tercera sesión
 ([`medidas/56`](../56-sesion-humana-3/README.md)) fue un **one-shot**: 0 cambios,
 0 clases nuevas, 9 skills cargados. El siguiente eje es **tablas/listados**, que
@@ -103,3 +104,62 @@ mismo.
   trigger, no un fallo del montaje.
 - Los turnos, los cambios, los «déjalo así», las sobre-ediciones y las preguntas.
 - Las clases de defecto, con su instancia y el check/Caso que la cubre.
+
+## Resultado (2026-12-17)
+
+**SUT:** `ses_d7c5b3c21ffeHUasAr7J7P92wL` (una sola sesión, 40 min 40 s,
+0,139 $, 4 imágenes). Detalle en [`transcript.md`](./transcript.md).
+
+| Criterio | Resultado |
+|---|---|
+| ≥2 cambios tras la primera entrega | **Sí**: 2 |
+| Al menos un «déjalo así» | **No** |
+| Al menos una sobre-edición | **No** |
+| **Proceso** | **2/3** |
+| Primera entrega con ≤1 cambio | **No** (2 cambios) |
+| 0 clases nuevas | **No** (2) |
+| **Generalización** | **Parcial** |
+
+**Clases nuevas: 2.** Las dos son «parámetros del componente»:
+
+1. **Estado del componente.** La paginación del gold lleva «Anterior»
+   deshabilitado (`hasPrevious: false`); la primera entrega lo dejó activo. El
+   catálogo de `component-recognizer` tiene el ejemplo exacto y el propio skill
+   pide anotar el estado, pero el SUT no leyó el catálogo.
+2. **Contenedor responsive.** La tabla del gold va dentro de
+   `max-w-full overflow-x-auto mb-lg`; la primera entrega no pasó `wrapper`, así
+   que a 360 px la tabla de 607 px desbordaba la página.
+
+Se cuentan como dos clases porque el síntoma y el check son distintos; la causa
+es la misma: **`desy-implement-component` documenta los macros de tabla y
+paginación con un ejemplo reducido y ningún skill obliga a recorrer el resto de
+parámetros** (`wrapper`, `hasPrevious`, `hasFilter`, `hasCheckboxes`,
+`firstCellIsHeader`).
+
+**Instancias de clases conocidas: 1.** En móvil, el bloque de paginación queda
+**92 px más arriba** que el gold (40 px antes de «Selecciona para cargar datos
+automáticamente» y 52 px antes del footer); en escritorio las **37 bandas**
+coinciden con Δ=0. El humano no lo pidió y el SUT no lo midió.
+
+**La verificación falsa.** El SUT cerró la primera entrega con «0 bloqueantes»,
+una tabla de 18 filas con Δ=0 (incluida «mobile paginación/footer | idénticos |
+0») y un razonamiento que dice «“Anterior” gray ✓» cuando estaba en primario.
+Medido por color: 204 px del primario y 2 del gris deshabilitado en esa fila; el
+gold tiene 108 y 58. **El recuento de cambios del humano (2) es un suelo, no el
+total de defectos.**
+
+**Confundido del montaje.** Las dos capturas están tomadas con un viewport 15 px
+más ancho y recortadas (escritorio 1915→1900, móvil 375→360). Explica el
+desplazamiento de 8 px del escritorio y el borde derecho del móvil; **no** el
+hueco vertical de 92 px, que se reproduce igual a 375. Para la próxima, capturar
+con `chromium --window-size=<ancho>,<alto> --hide-scrollbars`.
+
+**Lectura:** el pin acierta lo grande (plantilla, componentes, estructura de la
+tabla, escritorio al píxel) y falla en lo pequeño (parámetros del componente y
+ritmo vertical móvil). El eje tabla **sí** estresa el pin: saca dos clases nuevas
+que el eje formulario no tocó.
+
+**Siguiente:** una Petición a `desy-implement-component` (parámetros completos de
+`componentTableAdvanced` y `componentPagination`) y otra a `desy-design-match`
+(medir el bloque de paginación y el estado de los controles; comprobar
+`document.scrollWidth === innerWidth` a 360).
