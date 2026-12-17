@@ -516,14 +516,19 @@ export function seccionesCitadasEnRubric(texto: string): string[] {
   // son citas («macro → selector») y, sin la ventana, la segunda cita de un
   // párrafo se quedaba sin skill. Una cita sin skill a la vista no se lee.
   const plano = texto.replace(/\s+/g, " ");
-  for (const match of plano.matchAll(/[«"“](.+?)[»"”]/g)) {
+  // Cada cita se cierra con **su** comilla: un título puede llevar comillas
+  // dentro («Ejemplo 1: Botón "Enviar" en desy-angular») y el cierre genérico
+  // cortaba la cita en la primera comilla interna.
+  for (const match of plano.matchAll(/«(.+?)»|"(.+?)"|“(.+?)”/g)) {
+    const seccion = (match[1] ?? match[2] ?? match[3])?.trim();
+    if (seccion === undefined || seccion === "") continue;
     const antes = plano.slice(0, match.index);
     const flecha = antes.search(/→\s*$/);
     if (flecha === -1) continue;
     const previo = antes.slice(0, flecha).replace(/\s+$/, "");
     const ultimo = [...previo.matchAll(/`?([a-z][a-z0-9-]+)`?/g)].pop();
     if (ultimo === undefined) continue;
-    anadir(`${ultimo[1]} → «${match[1]!.trim()}»`);
+    anadir(`${ultimo[1]} → «${seccion}»`);
   }
   return citas;
 }

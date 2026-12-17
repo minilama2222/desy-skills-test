@@ -175,7 +175,7 @@ Distinguir los 3 tipos de header por la estructura visible:
 
 **Si ves una nav horizontal en un header web** → `menu-navigation`. Si es una nav simple con 3-4 links sin submenús → `menu-horizontal`. **Si ves dos o más acciones pequeñas en fila sobre una tabla o en un panel de filtros**, aunque mezclen enlace, botón y desplegable → **un solo `menubar` `sm`**, no `button` + `dropdown` sueltos. En la tabla de salida, una fila: `menubar | - | sm | main, sobre la tabla | Importar items (transparente), Aceptar, Reenviar (submenú)`.
 
-Implementación: `desy-implement-component` → «Ejemplo 2: Tabla con acciones en lote» (`componentMenubar` con `c-menubar__button--sm`).
+Implementación: `desy-implement-component` (macro `componentMenubar` con `c-menubar__button--sm`) + el patrón oficial `https://desy.aragon.es/patrones-acciones-tabla.html.md`.
 
 ### 7. **`alert` MUESTRA un `notification` — identifica el notification, no el alert**
 

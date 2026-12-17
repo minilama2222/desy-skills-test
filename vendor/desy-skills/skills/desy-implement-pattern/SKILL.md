@@ -244,7 +244,7 @@ Excluye la categoría **"Páginas y flujos"** (5 patrones) porque esas son compo
 
 | Patrón | URL canónica / ubicación | Descripción |
 |---|---|---|
-| Acciones de tabla | `https://desy.aragon.es/patrones-acciones-tabla.html.md` | Barra de acciones sobre la tabla: **`componentMenubar`** con `c-menubar__button--sm` (no botones sueltos) y checkbox «Seleccionar todo» `c-checkboxes--sm`. Código en `desy-implement-component` → «Ejemplo 2» |
+| Acciones de tabla | `https://desy.aragon.es/patrones-acciones-tabla.html.md` | Barra de acciones sobre la tabla: **`componentMenubar`** con `c-menubar__button--sm` (no botones sueltos) y checkbox «Seleccionar todo» `c-checkboxes--sm`. Código en el patrón oficial (la URL de la fila) |
 | Tabla de items | repo: `_pattern.tabla-de-items.njk` | Tabla genérica con acciones por fila |
 | Lista de items | repo: `_pattern.lista-de-items.njk` | Lista vertical de items en cards; cada item usa `cabecera-item` |
 | Paginación | repo: `_pattern.paginacion.njk` | Paginación de resultados |

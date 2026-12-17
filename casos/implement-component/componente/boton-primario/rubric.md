@@ -35,11 +35,13 @@ Por cada Check, el skill y la sección de su `SKILL.md` donde vive la regla. El
 informe por Caso cita esa sección **por título**, no por número de línea, y
 `npm run verificar-casos` comprueba que el título existe en el `SKILL.md`.
 
-- usa-macro-boton: desy-implement-component → «Ejemplo 1: Botón "Enviar" en desy-angular»
+- usa-macro-boton: desy-implement-component → «Esqueleto mínimo»
 - variante-primaria: desy-styles-reference → «Componentes con `c-*` (bloques UI completos)»
-- sin-props-inventados: desy-implement-component → «Mapeo de componentes (subset crítico)»
+- sin-props-inventados: desy-implement-component → «Errores típicos que evita»
 - tamano-base: desy-implement-component → «Tamaños: cada componente con su propia clase»
 - tamano-base-no-grande: desy-implement-component → «Tamaños: cada componente con su propia clase»
+
+La poda de `desy-implement-component` retiró `desy-implement-component → «Ejemplo 1: Botón "Enviar" en desy-angular»` y `desy-implement-component → «Mapeo de componentes (subset crítico)»`; el botón vive ahora en «Esqueleto mínimo» y la validación de props en «Errores típicos que evita».
 
 Prosa de apoyo: los macros y props están en «Macros compuestos» y
 `_examples.button.njk`; las clases de variante y tamaño, en «Componentes con

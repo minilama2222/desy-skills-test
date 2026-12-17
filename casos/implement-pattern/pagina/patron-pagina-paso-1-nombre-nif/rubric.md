@@ -69,8 +69,10 @@ queda **literal**: el ancla se suma, no sustituye.
 - checkbox-rgpd: desy-implement-layout-patterns → «Patrón de un único checkbox (privacidad, términos)»
 - accion-siguiente: desy-implement-layout-patterns → «Acciones de página al final del form»
 - accion-volver: desy-implement-layout-patterns → «Acciones de página al final del form»
-- footer-feder: desy-implement-component → «Mapeo de componentes (subset crítico)»
-- footer-sin-plurifondo: desy-implement-component → «Mapeo de componentes (subset crítico)»
+- footer-feder: desy-implement-component → «Notas de decisión»
+- footer-sin-plurifondo: desy-implement-component → «Notas de decisión»
+
+La poda retiró `desy-implement-component → «Mapeo de componentes (subset crítico)»`; el footer vive ahora en «Notas de decisión».
 
 - Encadenado y checklist de salida: `desy-preflight-check` → «Posición en el
   workflow DESY» (los 5 pasos) y «Checklist de salida».

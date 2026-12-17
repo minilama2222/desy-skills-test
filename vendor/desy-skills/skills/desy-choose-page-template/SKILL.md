@@ -60,6 +60,31 @@ DESY define **4 familias de plantillas** + plantillas especiales. La distinción
 
 Lección: dentro de un mismo portal institucional pueden convivir múltiples webapps. La elección de plantilla NO se decide por "el sitio en general" sino por **la página concreta** y su contexto de acceso (público vs autenticado vs edición).
 
+### Spinners
+
+Las **6 plantillas `spinner-*`** son variantes de carga de las base. Se usan
+cuando la página carga datos asíncronos; el spinner va en `pageSpinnerBlock`:
+
+| Plantilla | Variante de |
+|---|---|
+| `spinner-plantilla-sin-loguear.html` | `plantilla-sin-loguear` |
+| `spinner-plantilla-con-header-advanced.html` | `plantilla-con-header-advanced` |
+| `spinner-plantilla-logueado-con-titulo-de-app.html` | `plantilla-logueado-con-titulo-de-app` |
+| `spinner-plantilla-logueado-con-cabecera-fija.html` | `plantilla-logueado-con-cabecera-fija` |
+| `spinner-plantilla-logueado-con-selector-de-app-y-subheader.html` | `plantilla-logueado-con-selector-de-app-y-subheader` |
+| `spinner-plantilla-editar-con-cabecera-fija.html` | `plantilla-editar-con-cabecera-fija` |
+
+### Cómo extender una plantilla
+
+1. **Lee la plantilla base** (`src/plantilla-X.html` o `_template.X.njk`) para
+   entender sus bloques, `extends` e `includes`.
+2. **Cópiala** a un fichero propio (`src/<mi-pagina>.html`); no edites el de
+   ejemplo.
+3. **Modifica solo el `contentBlock`** y los bloques específicos — NO toques
+   header, footer, head ni skip-link.
+4. **Si necesitas una variante con carga**, parte del spinner correspondiente.
+5. **Compila con `npm run build`** y verifica el output en `dist/`.
+
 ## Bloques disponibles en las plantillas
 
 Todas las plantillas extienden con bloques Nunjucks (o slots Angular) que se override para añadir contenido:

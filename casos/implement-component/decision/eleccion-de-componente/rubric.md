@@ -23,14 +23,16 @@ produce HTML: el artefacto es la respuesta.
 
 ## Anclaje en desy-skills
 
-- subtitulo-no-es-miga: desy-implement-component → «Mapeo de componentes (subset crítico)»
-- subtitulo-parrafo: desy-implement-component → «Mapeo de componentes (subset crítico)»
-- tabs-border-x-0: desy-implement-component → «Mapeo de componentes (subset crítico)»
-- tabs-border-b-0: desy-implement-component → «Mapeo de componentes (subset crítico)»
-- footer-feder: desy-implement-component → «Mapeo de componentes (subset crítico)»
-- footer-sin-plurifondo: desy-implement-component → «Mapeo de componentes (subset crítico)»
+- subtitulo-no-es-miga: desy-implement-component → «Notas de decisión»
+- subtitulo-parrafo: desy-implement-component → «Notas de decisión»
+- tabs-border-x-0: desy-implement-component → «Notas de decisión»
+- tabs-border-b-0: desy-implement-component → «Notas de decisión»
+- footer-feder: desy-implement-component → «Notas de decisión»
+- footer-sin-plurifondo: desy-implement-component → «Notas de decisión»
 - sin-clase-propia: desy-styles-reference → «Cuándo este skill NO se necesita»
 - sin-clase-propia-utilidad: desy-styles-reference → «Cuándo este skill NO se necesita»
+
+La poda retiró `desy-implement-component → «Mapeo de componentes (subset crítico)»`; las tres notas viven ahora en «Notas de decisión».
 
 ## Qué NO se mide
 

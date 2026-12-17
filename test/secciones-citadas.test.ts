@@ -86,6 +86,14 @@ describe("seccionesCitadasEnRubric: qué secciones nombra la rúbrica", () => {
       "desy-styles-reference → «Espaciado»",
     ]);
   });
+
+  it("una cita con comillas dentro del título no se corta en la primera comilla", () => {
+    const texto =
+      'Prosa: `desy-implement-component → «Ejemplo 1: Botón "Enviar" en desy-angular»`.';
+    expect(seccionesCitadasEnRubric(texto)).toEqual([
+      'desy-implement-component → «Ejemplo 1: Botón "Enviar" en desy-angular»',
+    ]);
+  });
 });
 
 /**

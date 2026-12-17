@@ -11,7 +11,7 @@ y `skills/desy-component-recognizer/SKILL.md`; y, en este repo, la afirmación d
 corrigieron dos parámetros inventados en el ejemplo de tabla (`pagination` e
 `id`): la misma clase de deriva que producen las otras cachés de referencia.
 
-**Estado:** aplicada — PR #58 abierto; pendiente de merge y `bump-pin`.
+**Estado:** aplicada — PR #58 mergeado en `f6587d3`; pin `f6587d3`.
 
 **PR:** https://github.com/minilama2222/desy-skills/pull/58
 
@@ -177,11 +177,12 @@ la poda deja 500 líneas, no ha podado: ha maquillado.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Aplicada en `improve/poda-implement-component` (PR #58). El `SKILL.md` pasa de
-777 a **392 líneas / 23,1 KB** (-49,6 %): se quedan el procedimiento, los macros
-compuestos, los cuatro patrones de ancho, la tabla de tamaños, la flecha del
-enlace externo y las notas de decisión; se van la tipografía, las plantillas,
-el checklist WCAG, el mapeo de 57 componentes y los tres ejemplos largos.
+Aplicada en `improve/poda-implement-component` (PR #58, mergeado en `f6587d3`;
+pin `f6587d3`). El `SKILL.md` pasa de 777 a **392 líneas / 23,1 KB** (-49,6 %):
+se quedan el procedimiento, los macros compuestos, los cuatro patrones de ancho,
+la tabla de tamaños, la flecha del enlace externo y las notas de decisión; se
+van la tipografía, las plantillas, el checklist WCAG, el mapeo de 57 componentes
+y los tres ejemplos largos.
 
 Quedó en 392, no en 300: los ~90 de más son la referencia propia que no tiene
 otro dueño (los ejemplos de los macros compuestos, los anchos, los tamaños y la
@@ -210,5 +211,6 @@ Medido con `--skills-local /root/work/desy-skills-poda --n 2`:
 `npm run checklist-casos -- --skills-local /root/work/desy-skills-poda`: las
 cuatro afirmaciones vigentes, ninguna en `sin-seccion`.
 
-Pendiente: la suite completa antes del `bump-pin` (gate humano). El pin no se
-ha tocado.
+Suite completa con `--skills-local /root/work/desy-skills-poda` (17 Casos × 3
+entregas, 51m 30s): **17/17 PASA, 0 SUSPENDE, 0 INDETERMINADO**. El árbol medido
+es `9e3c7358…`, el mismo que se mergeó y se pinneó.

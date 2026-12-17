@@ -173,5 +173,7 @@ Los dos Casos y el assert `macro_con_prop` están en `desy-skills-test`:
 `tabla-advanced-parametros` da **2/2 EXCELENTE** y `paginacion-estado` da
 **2/2 EXCELENTE** tras cerrar el issue 52 (la entrega que escribe
 `hasPrevious: paginaActual > 1` se acepta con `distintoDe`; el informe cita la
-línea). La poda de `desy-implement-component` (C) va después, en su propia
-Petición.
+línea). La poda de `desy-implement-component` (C) está aplicada en
+[`peticion-poda-implement-component`](../../peticiones/peticion-poda-implement-component.md)
+(PR #58, pin `f6587d3`): el skill baja de 777 a 392 líneas, los cuatro Casos dan
+2/2 EXCELENTE y la suite completa da 17/17 PASA.

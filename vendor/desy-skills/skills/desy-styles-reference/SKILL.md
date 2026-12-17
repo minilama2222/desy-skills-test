@@ -138,7 +138,7 @@ Fuente: `node_modules/desy-html/src/css/styles.css` (variables CSS que Tailwind 
 
 ## Tipografía (clases semánticas `c-h*` y `c-paragraph-*`)
 
-Documentado en detalle en `desy-implement-component` → sección "Clases tipográficas de DESY". Resumen:
+Fuente de verdad de la tipografía. Resumen:
 
 | Elemento | Clase | Notas |
 |---|---|---|
@@ -151,6 +151,19 @@ Documentado en detalle en `desy-implement-component` → sección "Clases tipogr
 | Párrafo pequeño | `c-paragraph-sm` | Hints, notas, metadatos |
 
 **Regla:** para tipografía, `c-h*` o `c-paragraph-*`, con prefijo `lg:` si la referencia cambia de tamaño en desktop. La excepción es el título del patrón `cabecera-item` (`sm:flex-1 font-bold text-2xl leading-tight mb-xs`), que el patrón oficial escribe con utilidades: cópialo tal cual.
+
+### Combinaciones habituales
+
+- `<h2 class="c-h1 c-anchor-scroll-edit">Sección</h2>` — H2 con estilo de H1 y ancla editable.
+- `<p class="c-paragraph-base mb-0">` — párrafo estándar sin margen inferior.
+- `<p class="c-paragraph-base">` — párrafo estándar con margen inferior.
+
+### Reglas prácticas
+
+1. **Un H1 con `c-h1` por página** (o un H2 con `c-h1` si la jerarquía visual lo requiere).
+2. **Párrafos siempre con `c-paragraph-base`**, o `c-paragraph-lg` si es intro (con `lg:` si solo crece en desktop: `-mt-base c-paragraph-base lg:c-paragraph-lg`). `c-paragraph-lead` no existe en `desy-html`.
+3. **NO** usar `text-*`, `font-*`, `leading-*` para tipografía — son la antítesis del sistema de diseño.
+4. **Excepción:** spacing (`mb-base`, `mt-sm`) y color contextual (`text-primary-base` para acentos) sí se pueden aplicar como utility classes encima de las `c-*`.
 
 ### Peso: `strong` es semibold, `font-bold` es bold
 
@@ -200,7 +213,7 @@ Los radius del proyecto son discretos. No uses `rounded-md` ni `rounded-lg` por 
 
 ## Componentes con `c-*` (bloques UI completos)
 
-Para 107 bloques UI ya implementados (botones, inputs, tablas, modales, menús, etc.), consulta `desy-implement-component` → "Mapeo de componentes". Los más usados:
+Para 107 bloques UI ya implementados (botones, inputs, tablas, modales, menús, etc.), consulta el catálogo oficial (`https://desy.aragon.es/componentes.html.md`) y las carpetas de `node_modules/desy-html/src/templates/components/`. Los más usados:
 
 - `c-button`, `c-button--primary`, `c-button--secondary`, `c-button--alert`, `c-button--sm/base/lg`
 - `c-input`, `c-input--sm/base/lg`
