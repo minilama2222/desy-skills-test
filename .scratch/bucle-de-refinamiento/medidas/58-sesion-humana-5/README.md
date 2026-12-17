@@ -207,3 +207,23 @@ card, gap móvil, aria). El siguiente paso natural es el puntero de iconos; el
 siguiente paso para la poda es un Caso de card o una sesión de componente
 suelto, no otra página.
 
+**Seguimiento (Caso `card-icono`).** El Caso está en
+`casos/implement-component/componente/card-icono/` y su primera medida con el pin
+`f6587d3` fue **2/2 INACEPTABLE**: una ejecución usó `componentCard` pero pasó
+`containerClasses` como variable (el `macro_con_prop` leía el nombre, no el
+valor: falso negativo del check) y la otra inventó un macro propio
+(`componentAccessList`, un `usa-macro-card` real). La ejecución 1 también usó
+`font-bold` en vez de `<strong>` y añadió `c-link--no-underline` al título. El
+Caso se corrigió: `card-clicable-hover` pasa a `contiene_texto`, se añade
+`sin-props-inventados` (el `card` sí tiene `params` en el `catalog.json`), el
+detalle busca `<strong>4 notificaciones</strong>` y se añade `link-con-underline`.
+La segunda medida, con los checks corregidos, da **1 EXCELENTE y 1
+INACEPTABLE**: la buena envuelve `componentCard` en un `access-card` y cumple
+todos los checks; la mala escribe la card a mano en un patrón propio que no usa
+`componentCard` (`usa-macro-card`) y además usa `font-bold` en vez de `<strong>`.
+Quedan dos Peticiones **propuestas** para después de la nueva medida:
+[`peticion-iconos-pointer`](../../peticiones/peticion-iconos-pointer.md) y
+[`peticion-card-un-solo-enlace`](../../peticiones/peticion-card-un-solo-enlace.md)
+(la condición de `c-link--full`: solo con un único enlace y sin botón; la card
+con «Leer más» es el patrón contrario).
+

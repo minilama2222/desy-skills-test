@@ -62,7 +62,7 @@ Los Casos viven en `casos/<skill>/<tipo>/<id>/`, con `input/prompt.md`,
 `decision`) determina el Framework de checks base que el grader combina con los
 checks del Caso.
 
-Hay **17** Casos:
+Hay **18** Casos:
 
 - `casos/implement-component/componente/boton-primario/` (**Caso-componente**,
   Slice 1): un botón primario de tamaño estándar. Sus guards cubren el uso del
@@ -75,6 +75,12 @@ Hay **17** Casos:
   de página y «Anterior» deshabilitado con `hasPrevious: false`). Miden que la
   llamada al macro reciba los parámetros que la petición describe, no sólo los
   que enseña el ejemplo del skill.
+- Un **Caso-componente** de la card de acceso (sesión humana 5):
+  `casos/implement-component/componente/card-icono/` (card con icono, título
+  enlazado, toda la card clicable y «4 notificaciones» en negrita). Mide la
+  variante «todo el card clicable» (`c-link--full` + `hover:bg-neutral-light`),
+  el tamaño del icono (24/36) y la lista semántica; nace de la página de inicio
+  con secciones, donde el SUT escribió las cards a mano y con el icono a 32.
 - `casos/implement-pattern/pagina/patron-pagina-paso-1-nombre-nif/`
   (**Caso-página**, Slice 2): el paso 1 de un formulario por pasos a partir del
   Gold oficial (`input/gold.html` + `input/gold.png`). A los guards de a11y y de
