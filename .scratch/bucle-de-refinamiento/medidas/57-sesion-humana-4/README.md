@@ -159,14 +159,17 @@ tabla, escritorio al píxel) y falla en lo pequeño (parámetros del componente 
 ritmo vertical móvil). El eje tabla **sí** estresa el pin: saca dos clases nuevas
 que el eje formulario no tocó.
 
-**Siguiente:** dos Peticiones abiertas, medidas 2/2 sobre los Casos de regresión:
+**Siguiente:** las dos Peticiones están **aplicadas** (PRs #55 y #56, pin
+`061a41a`):
 
 - [`peticion-barrido-parametros`](../../peticiones/peticion-barrido-parametros.md)
   — `desy-implement-component`: el barrido de parámetros y los ejemplos de tabla
-  y paginación. PR https://github.com/minilama2222/desy-skills/pull/55
+  y paginación.
 - [`peticion-medir-design-match`](../../peticiones/peticion-medir-design-match.md)
   — `desy-design-match`: `assets/medir.html` y «la tabla es la salida del
-  script». PR https://github.com/minilama2222/desy-skills/pull/56
+  script».
 
-Las dos quedan pendientes de merge y `bump-pin`. La poda de
-`desy-implement-component` (C) va después, en su propia Petición.
+Falta lo que mide el barrido en sí: dos Casos de componente
+(`tabla-advanced-parametros` y `paginacion-estado`) y el assert
+`macro_con_prop` para los parámetros anidados (`wrapper`, `hasPrevious`). La
+poda de `desy-implement-component` (C) va después, en su propia Petición.

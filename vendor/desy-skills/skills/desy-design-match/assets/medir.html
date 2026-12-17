@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>medir</title></head>
+<body>
+<pre id="out">midiendo…</pre>
+<script>
+/*
+ * Medidor de design-match. Dos modos, elegidos por la query:
+ *
+ *   ?ref=<url>&impl=<url>   compara dos imágenes (referencia vs implementación)
+ *   ?page=<url>&w=<ancho>   mide una página viva a un ancho (overflow + bandas)
+ *
+ * Se ejecuta con chromium headless y --dump-dom:
+ *   chromium-browser --headless --no-sandbox --allow-file-access-from-files \
+ *     --virtual-time-budget=8000 --dump-dom "file://.../medir.html?ref=...&impl=..."
+ *
+ * Sin dependencias. El canvas y el iframe necesitan --allow-file-access-from-files
+ * cuando los ficheros son file://.
+ */
+(function () {
+  const out = document.getElementById('out');
+  const q = new URLSearchParams(location.search);
+  const log = (s) => { out.textContent = s; };
+
+  // Un píxel es "tinta" si algún canal baja de 200 (texto, bordes, iconos).
+  const isInk = (r, g, b) => r < 200 || g < 200 || b < 200;
+
+  function bandas(data, W, H) {
+    const filas = [];
+    for (let y = 0; y < H; y++) {
+      let n = 0, x0 = W, x1 = -1;
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        if (isInk(data[i], data[i + 1], data[i + 2])) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; }
+      }
+      filas.push(n ? { y, n, x0, x1 } : null);
+    }
+    const bandas = [];
+    let cur = null;
+    for (const f of filas) {
+      if (f) {
+        if (!cur) cur = { y0: f.y, y1: f.y, x0: f.x0, x1: f.x1, tinta: f.n };
+        else { cur.y1 = f.y; cur.x0 = Math.min(cur.x0, f.x0); cur.x1 = Math.max(cur.x1, f.x1); cur.tinta += f.n; }
+      } else if (cur) { bandas.push(cur); cur = null; }
+    }
+    if (cur) bandas.push(cur);
+    return bandas;
+  }
+
+  function colores(data, W, y0, y1, limite) {
+    const m = new Map();
+    for (let y = y0; y <= y1; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+        if (r > 245 && g > 245 && b > 245) continue;
+        const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        m.set(k, (m.get(k) || 0) + 1);
+      }
+    }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, limite).map(([k, c]) => {
+      const r = ((k >> 10) & 31) << 3, g = ((k >> 5) & 31) << 3, b = (k & 31) << 3;
+      return { hex: '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join(''), c };
+    });
+  }
+
+  function cargar(src) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error('no carga: ' + src));
+      img.src = src;
+    });
+  }
+
+  function pixeles(img) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    return { W: c.width, H: c.height, data: ctx.getImageData(0, 0, c.width, c.height).data };
+  }
+
+  const pad = (s, n) => String(s).padStart(n, ' ');
+
+  async function modoImagenes(refUrl, implUrl) {
+    const [ref, impl] = await Promise.all([cargar(refUrl), cargar(implUrl)]);
+    const a = pixeles(ref), b = pixeles(impl);
+    const ba = bandas(a.data, a.W, a.H), bb = bandas(b.data, b.W, b.H);
+    const lineas = [];
+    lineas.push('MODO IMAGENES');
+    lineas.push('ref  ' + a.W + 'x' + a.H + '  bandas=' + ba.length);
+    lineas.push('impl ' + b.W + 'x' + b.H + '  bandas=' + bb.length);
+    if (a.W !== b.W || a.H !== b.H) lineas.push('AVISO: tamanos distintos; compara con la misma captura.');
+    if (ba.length !== bb.length) lineas.push('AVISO: numero de bandas distinto (' + ba.length + ' vs ' + bb.length + '); el emparejamiento por indice puede torcerse tras la primera divergencia.');
+    lineas.push('');
+    lineas.push('  #   ref y      impl y     dy   ref x      impl x     dx   ref tinta  impl tinta  colores ref -> impl');
+    const n = Math.min(ba.length, bb.length);
+    const bloqueantes = [];
+    for (let i = 0; i < n; i++) {
+      const x = ba[i], y = bb[i];
+      const dy = y.y0 - x.y0, dx = y.x0 - x.x0;
+      const ca = colores(a.data, a.W, x.y0, x.y1, 4);
+      const cb = colores(b.data, b.W, y.y0, y.y1, 4);
+      const col = ca.map((c) => {
+        const m = cb.find((d) => d.hex === c.hex);
+        return c.hex + ' ' + c.c + (m ? '->' + m.c : '->0');
+      }).join(' ');
+      lineas.push(pad(i, 3) + ' ' + pad(x.y0 + '-' + x.y1, 10) + ' ' + pad(y.y0 + '-' + y.y1, 10) + ' ' + pad(dy, 4) + ' ' + pad(x.x0 + '-' + x.x1, 10) + ' ' + pad(y.x0 + '-' + y.x1, 10) + ' ' + pad(dx, 4) + ' ' + pad(x.tinta, 9) + ' ' + pad(y.tinta, 10) + '  ' + col);
+      if (Math.abs(dy) >= 4) bloqueantes.push(i + ' (dy ' + dy + ')');
+    }
+    lineas.push('');
+    lineas.push('RESUMEN');
+    lineas.push('  bandas con |dy| >= 4: ' + (bloqueantes.length ? bloqueantes.join(', ') : 'ninguna'));
+    lineas.push('  primeras divergencias: ' + (bloqueantes.length ? bloqueantes.slice(0, 6).join(', ') : 'ninguna'));
+    lineas.push('  nota: los colores van cuantizados a 5 bits por canal; sirven para ver un estado (disabled vs primario), no para igualar un hex exacto.');
+    log(lineas.join('\n'));
+  }
+
+  function modoPagina(pageUrl, ancho) {
+    const f = document.createElement('iframe');
+    f.setAttribute('scrolling', 'no');
+    f.style.cssText = 'position:absolute;left:-10000px;top:0;border:0;width:' + ancho + 'px;height:3000px';
+    f.src = pageUrl;
+    f.addEventListener('load', () => {
+      try {
+        const d = f.contentDocument, w = f.contentWindow;
+        const de = d.documentElement;
+        const lineas = [];
+        lineas.push('MODO PAGINA  ancho=' + ancho);
+        lineas.push('  document.scrollWidth=' + de.scrollWidth + '  clientWidth=' + de.clientWidth + '  scrollHeight=' + de.scrollHeight);
+        lineas.push('  overflow horizontal de la pagina: ' + (de.scrollWidth > de.clientWidth ? 'SI (' + (de.scrollWidth - de.clientWidth) + ' px)' : 'no'));
+        lineas.push('');
+        lineas.push('  elemento        x      y      ancho  alto');
+        for (const sel of ['header', 'main', 'footer', 'table', 'nav', 'section']) {
+          const el = d.querySelector(sel);
+          if (!el) continue;
+          const r = el.getBoundingClientRect();
+          lineas.push('  ' + pad(sel, 14) + ' ' + pad(Math.round(r.x), 5) + ' ' + pad(Math.round(r.y), 6) + ' ' + pad(Math.round(r.width), 6) + ' ' + pad(Math.round(r.height), 5));
+        }
+        const tw = w.innerWidth, th = w.innerHeight;
+        lineas.push('');
+        lineas.push('  iframe innerWidth=' + tw + ' innerHeight=' + th);
+        log(lineas.join('\n'));
+      } catch (e) {
+        log('ERROR midiendo la pagina: ' + e.message);
+      }
+    });
+    document.body.appendChild(f);
+  }
+
+  const ref = q.get('ref'), impl = q.get('impl'), page = q.get('page'), ancho = q.get('w');
+  if (page) modoPagina(page, ancho || 360);
+  else if (ref && impl) modoImagenes(ref, impl).catch((e) => log('ERROR: ' + e.message));
+  else log('Uso: ?ref=<img>&impl=<img>  o  ?page=<html>&w=<ancho>');
+})();
+</script>
+</body>
+</html>

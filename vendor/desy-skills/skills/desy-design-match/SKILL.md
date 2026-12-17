@@ -28,6 +28,11 @@ abajo— sino que la tabla de discrepancias **no tenga bloqueantes** (≥ 4 px).
 vuelta que lee la referencia no es una vuelta que verifica la página: si después
 de medir sigues implementando, la implementación cambia y hay que volver a medir.
 
+**La tabla sale del medidor, no de tu memoria.** `assets/medir.html` imprime las
+bandas (y, x, tinta), su `dy` y los colores de cada banda; la tabla de
+discrepancias se rellena con esa salida. Una fila que no venga del script no
+cuenta, y «0 bloqueantes» es la línea `RESUMEN` del script, no una frase tuya.
+
 **Y la vuelta que cuenta es la última.** Da igual cuántas veces lo hayas invocado
 antes: lo que se entrega es lo que se midió al final, así que la última invocación
 tiene que ser sobre el HTML que se entrega.
@@ -45,6 +50,9 @@ tiene que ser sobre el HTML que se entrega.
   después, hay que volver a medir: la página que se entrega es la que se midió.
 - ❌ **Parar el bucle porque «ya se ve bien».** Se para cuando la tabla no tiene
   bloqueantes (≥ 4 px), no cuando el ojo dice que vale.
+- ❌ **Firmar «0 bloqueantes» con una tabla escrita a ojo.** La tabla es la salida
+  de `assets/medir.html`; si no hay salida del script, no hay medición. Una fila
+  inventada tapa un `dy` de 40 px o un estado deshabilitado que no se reprodujo.
 - ❌ **`mb-sm` en h1 sin verificar `-mt-X` del siguiente** (overlap): benchmark 2026-06-08 documentó que `c-h1` (mb-lg 28px) + `-mt-base` (-16px) en el lead da 12px limpios. Sobreescribir rompe la fórmula.
 - ❌ **Viewport 1265×... en lugar de 1280×900**: produce layouts distintos aunque el HTML sea idéntico. La causa: viewport por defecto de algunas herramientas queda por debajo del breakpoint `lg:` (1024px).
 - ❌ **Viewport 1280×900 que corta el footer fuera**: el viewport estándar NO incluye el footer en la mayoría de páginas. Usar `--window-size=1280,4000` y recortar al alto real con Python+PIL.
@@ -209,6 +217,46 @@ Presenta al usuario una tabla como esta:
 | 2 | gap h1 → lead | 12px | -8px | -20px | 🔴 bloqueante |
 | 3 | lead font-size | 16px | 18px | +2px | 🟡 afinable |
 | 4 | input width | 936px | 499px | -437px | 🔴 bloqueante |
+
+#### El testigo es el script
+
+`assets/medir.html` es un HTML+JS autocontenido: no necesita `node` ni `python`,
+solo `chromium`. Se copia a `.tmp/` y se ejecuta con `--dump-dom`:
+
+```bash
+cp <ruta-del-skill>/assets/medir.html .tmp/medir.html
+
+# 1) Ritmo vertical y estado de los controles: referencia vs implementación
+chromium-browser --headless --no-sandbox --allow-file-access-from-files \
+  --virtual-time-budget=8000 --dump-dom \
+  "file://$PWD/.tmp/medir.html?ref=file://$PWD/referencia/desktop.png&impl=file://$PWD/.tmp/impl-desktop.png"
+
+# 2) Overflow y cajas: la página a 360 (y a 1900)
+chromium-browser --headless --no-sandbox --allow-file-access-from-files \
+  --virtual-time-budget=8000 --dump-dom \
+  "file://$PWD/.tmp/medir.html?page=file://$PWD/dist/pagina.html&w=360"
+```
+
+Cómo se lee:
+
+- **`dy` de cada banda.** `|dy| >= 4` es bloqueante; el script ya lista las
+  bandas que lo superan en `RESUMEN`. El `dx` avisa de un contenido desplazado
+  (a veces es un recorte de la captura: comprueba el ancho de contenido antes de
+  tocar nada).
+- **`colores ref -> impl`.** Un color que baja a 0 o cambia mucho de conteo es un
+  **estado** distinto (deshabilitado vs primario, activo vs inactivo) aunque la
+  banda esté en su sitio. Los colores van cuantizados a 5 bits: sirven para ver
+  el estado, no para igualar un hex exacto (eso es `desy-styles-reference`).
+- **`overflow horizontal de la pagina: SI`** es bloqueante: lo que no quepa
+  (una tabla, un bloque de código) hace scroll **dentro de su caja**, no arrastra
+  la página.
+- El modo página mide el overflow y las cajas; el ritmo vertical se mide con el
+  modo imágenes contra la captura.
+- Si el número de bandas no coincide, el script avisa: el emparejamiento por
+  índice se tuerce tras la primera divergencia. Mira la primera banda con `dy`
+  distinto de 0, no las de después.
+- La salida va dentro del `<pre id="out">` del dump (el `>` sale escapado como
+  `&gt;`); copia ese bloque tal cual a la tabla.
 
 ### Paso 4 — Espera OK del usuario
 

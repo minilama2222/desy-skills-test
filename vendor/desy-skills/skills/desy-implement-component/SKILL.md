@@ -256,11 +256,41 @@ Screenshots de las 5 plantillas más representativas (1280x2400px) están dispon
 {{ componentTableAdvanced({
   "id": "expedientes",
   "caption": "Lista de expedientes",
-  "head": [...],  // array de headers
+  "idPrefix": "expedientes",
+  "firstCellIsHeader": true,
+  "hasCheckboxes": true,
+  "head": [
+    { "text": "Asunto", "orderBy": "none", "hasFilter": true },
+    { "text": "Registro", "orderBy": "none" }
+  ],
   "rows": [...],  // array de filas
-  "pagination": { "current": 1, "total": 10 }
+  "wrapper": { "classes": "max-w-full overflow-x-auto" }
+}) }}
+
+{# La paginación NO va dentro de la tabla: es su propio macro. #}
+{{ componentPagination({
+  "id": "expedientes-paginacion",
+  "hasSelect": true,
+  "totalItems": 64,
+  "itemsPerPage": 10,
+  "items": [{ "value": "1", "text": "1", "selected": true }],
+  "hasPrevious": false,   // «Anterior» deshabilitado: no hay página previa
+  "previousText": "Anterior",
+  "nextText": "Siguiente"
 }) }}
 ```
+
+- `wrapper.classes` es el que hace que la tabla haga scroll **dentro de su caja**
+  en móvil (`max-w-full overflow-x-auto`) sin que desborde la página. Sin
+  `wrapper`, el macro pinta la tabla suelta.
+- `hasCheckboxes` añade la columna de casillas; `firstCellIsHeader` convierte la
+  primera celda de cada fila en `<th scope="row">`; `hasFilter` añade el filtro
+  dentro de la celda de cabecera.
+- En paginación, `hasPrevious`/`hasNext` **deshabilitan**; `showPrevious`/
+  `showNext` **ocultan**; `hasFirst`/`hasLast` y `showFirst`/`showLast` hacen lo
+  mismo con primera/última.
+- El ejemplo es un **subconjunto**: la lista completa está en
+  `params.table-advanced.yaml` y `params.pagination.yaml`.
 
 ### Macros atómicos (siguen el patrón directo)
 
@@ -306,13 +336,20 @@ esta flecha diagonal dentro del `<a>`, después del texto:
 
 ### Cómo encontrar la estructura correcta
 
-Para cualquier macro del que no estés seguro, **lee el `_examples.X.njk` correspondiente** en `node_modules/desy-html/src/templates/components/<X>/`. Esos ejemplos SIEMPRE muestran la estructura correcta de `data` para cada variante documentada.
+Para cualquier macro, la **lista completa de parámetros** está en
+`node_modules/desy-html/src/templates/components/<X>/params.<X>.yaml`; los
+`_examples.X.njk` del mismo directorio son un **subconjunto** (las variantes que
+alguien documentó, no todos los parámetros). Abre el yaml antes de cerrar: un
+parámetro que la captura muestra y el ejemplo no enseña se queda en su valor por
+defecto y la página no coincide.
 
 **Comando para explorar:**
 ```bash
 ls node_modules/desy-html/src/templates/components/
-# Para un macro específico:
-cat node_modules/desy-html/src/templates/components/input-group/_examples.input-group.njk
+# Lista completa de parámetros del macro:
+cat node_modules/desy-html/src/templates/components/table-advanced/params.table-advanced.yaml
+# Variantes documentadas (subconjunto):
+cat node_modules/desy-html/src/templates/components/table-advanced/_examples.table-advanced.njk
 ```
 
 ### Por qué este gap existía
@@ -386,6 +423,14 @@ Copia el ejemplo y sustituye los parámetros con los del equipo. Mantén:
 - Las clases CSS oficiales (utility classes de Tailwind en desy-html, components en desy-angular)
 - Los atributos ARIA del ejemplo (son obligatorios para accesibilidad)
 - La estructura semántica del HTML (no sustituir `<button>` por `<div>`)
+
+**Barrido de parámetros (no lo saltes).** Para cada macro que uses, abre su
+`params.<X>.yaml` y recorre la lista. Cada parámetro está **o pasado en la
+llamada, o dejado en su valor por defecto a sabiendas**. Si la captura muestra un
+estado (deshabilitado, seleccionado), un contenedor (scroll, ancho) o una pieza
+(filtro, casilla, caption), ese parámetro se pasa. El ejemplo de este skill es un
+subconjunto; la lista es el yaml. Cerrar sin haber abierto el yaml del macro es
+cerrar a ciegas.
 
 ### Paso 4: Verifica accesibilidad (CRÍTICO)
 

@@ -12,7 +12,7 @@ de menos** en el bloque de paginación móvil (40 antes del label y 52 antes del
 footer) y un estado deshabilitado que no se reprodujo. El razonamiento del SUT
 dice «“Anterior” gray ✓» con el botón en primario.
 
-**Estado:** abierta — PR #56
+**Estado:** aplicada — PR #56 mergeado en `061a41a`; `bump-pin` a `061a41a`.
 
 **PR:** https://github.com/minilama2222/desy-skills/pull/56
 
@@ -119,4 +119,12 @@ agente y nadie comprueba que los números existan.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<Qué cambió, en qué rama/PR, y con qué comando lo validó.>
+Aplicada en `improve/medir-design-match` (PR #56, mergeado en `061a41a`; pin
+`061a41a`). Cambios: `assets/medir.html` (modo imágenes: bandas, `dy`, colores
+por banda; modo página: `scrollWidth` vs `clientWidth` y cajas) y la regla de que
+la tabla de discrepancias es su salida.
+
+Validado con `--skills-local /root/work/desy-skills-medir`, `--n 2`:
+`design-match/afinado-paso-1`, **2/2 EXCELENTE**. Prueba del medidor con las
+capturas de la sesión 4: reproduce `dy 0` hasta la tabla, `-40`/`-92` después y
+`#78b0c8 22 -> 0` en la primera entrega (`22 -> 22` en la final).

@@ -10,7 +10,7 @@ nuevas: «estado del componente» (`hasPrevious: false` para deshabilitar
 360 px sin desbordar la página). Artefacto:
 `src/inicio-con-tabla.html`, `dist/inicio-con-tabla.html`.
 
-**Estado:** abierta — PR #55
+**Estado:** aplicada — PR #55 mergeado en `e70b251`; `bump-pin` a `061a41a`.
 
 **PR:** https://github.com/minilama2222/desy-skills/pull/55
 
@@ -130,4 +130,14 @@ omite parámetros; también inventa uno.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<Qué cambió, en qué rama/PR, y con qué comando lo validó.>
+Aplicada en `improve/barrido-parametros` (PR #55, mergeado en `e70b251`; pin
+`061a41a`). Cambios: el ejemplo de `componentTableAdvanced` (sin el `pagination`
+inventado, con `wrapper`, `hasCheckboxes`, `firstCellIsHeader`, `idPrefix` y
+`hasFilter`), el bloque de `componentPagination` (`hasSelect`, `hasPrevious:
+false`, `has*` vs `show*`) y el paso «Barrido de parámetros» con
+`params.<X>.yaml` como lista completa.
+
+Validado con `--skills-local /root/work/desy-skills-parametros`, `--n 2`:
+`implement-component/boton-primario` y `implement-component/eleccion-de-componente`,
+**2/2 EXCELENTE** cada uno (regresión; el barrido en sí queda pendiente de los
+dos Casos nuevos).
