@@ -9,9 +9,9 @@ palabra encabezado de “Esto simula un Encabezado.” debería verse con font b
 se ve con semibold». Artefacto: `src/pagina-tipografia.html`, `<strong>` donde el
 gold usa `<span class="font-bold">`.
 
-**Estado:** propuesta — PR #53 abierto; medida 2/2 EXCELENTE; pendiente merge.
+**Estado:** aplicada — PR #53 mergeado en `751a3d3`; medida 2/2 y regresión 2/2; `bump-pin` hecho.
 
-**PR:** https://github.com/minilama2222/desy-skills/pull/53 (draft)
+**PR:** https://github.com/minilama2222/desy-skills/pull/53 (mergeado en `751a3d3`)
 
 ---
 
@@ -88,9 +88,9 @@ Y en «Anti-patterns»:
       prohíbe `font-bold` en bloque.
 - [x] En `desy-skills-test`, sobre el worktree del cambio:
       `npm run run -- --skill design-match --case afinado-paso-1 --skills-local <ruta de desy-skills> --n 2`
-- [x] **PASA sostenido**: ejecuciones 1 y 2 de `design-match/afinado-paso-1`
-      con `--skills-local /root/work/desy-skills-peso`: **EXCELENTE** las dos,
-      flujo `design-match`, sin fallos. No mueve el veredicto.
+- [x] **PASA sostenido**: ejecuciones 1 y 2 con `--skills-local` y 3 y 4
+      contra el pin `751a3d3`: **EXCELENTE** las cuatro, flujo `design-match`,
+      sin fallos. No mueve el veredicto.
 - [ ] Si se quiere una medida directa del punto C, hace falta un Caso nuevo
       (una página con un tramo bold que simula un encabezado). No entra en esta
       Petición: sería otro cambio.
@@ -109,7 +109,7 @@ Y en «Anti-patterns»:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-**Medida:** ejecuciones 1 y 2 del Caso `design-match/afinado-paso-1` con
-`--skills-local /root/work/desy-skills-peso`: **EXCELENTE** las dos, flujo
-`design-match`, sin fallos. El árbol local es `aed71b69…`. Pendiente el merge y
-el `bump-pin`.
+**Aplicada y mergeada.** PR #53, merge `751a3d3`. Medida con `--skills-local`:
+ejecuciones 1 y 2, **EXCELENTE** las dos, flujo `design-match`, sin fallos.
+Regresión contra el pin `751a3d3`: ejecuciones 3 y 4, **EXCELENTE** las dos,
+flujo `design-match`, sin fallos. `bump-pin` a `751a3d3` hecho.
