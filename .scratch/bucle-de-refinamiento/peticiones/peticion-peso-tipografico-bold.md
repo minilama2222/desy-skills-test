@@ -9,7 +9,9 @@ palabra encabezado de “Esto simula un Encabezado.” debería verse con font b
 se ve con semibold». Artefacto: `src/pagina-tipografia.html`, `<strong>` donde el
 gold usa `<span class="font-bold">`.
 
-**Estado:** propuesta
+**Estado:** propuesta — PR #53 abierto; medida 2/2 EXCELENTE; pendiente merge.
+
+**PR:** https://github.com/minilama2222/desy-skills/pull/53 (draft)
 
 ---
 
@@ -80,14 +82,15 @@ Y en «Anti-patterns»:
 
 ## 5. Cómo se valida
 
-- [ ] **Desk check:** el texto nuevo dice (a) `strong` = semibold, (b)
+- [x] **Desk check:** el texto nuevo dice (a) `strong` = semibold, (b)
       `font-bold` = bold, (c) `font-bold` solo para encabezado o apariencia de
       encabezado, (d) `c-h*` para un encabezado real, y el anti-pattern ya no
       prohíbe `font-bold` en bloque.
-- [ ] En `desy-skills-test`, sobre el worktree del cambio:
+- [x] En `desy-skills-test`, sobre el worktree del cambio:
       `npm run run -- --skill design-match --case afinado-paso-1 --skills-local <ruta de desy-skills> --n 2`
-- [ ] **PASA sostenido**: dos corridas consecutivas, sin mover el veredicto del
-      Caso. El cambio es de documentación; si el Caso se mueve, no se mergea.
+- [x] **PASA sostenido**: ejecuciones 1 y 2 de `design-match/afinado-paso-1`
+      con `--skills-local /root/work/desy-skills-peso`: **EXCELENTE** las dos,
+      flujo `design-match`, sin fallos. No mueve el veredicto.
 - [ ] Si se quiere una medida directa del punto C, hace falta un Caso nuevo
       (una página con un tramo bold que simula un encabezado). No entra en esta
       Petición: sería otro cambio.
@@ -106,4 +109,7 @@ Y en «Anti-patterns»:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<Pendiente.>
+**Medida:** ejecuciones 1 y 2 del Caso `design-match/afinado-paso-1` con
+`--skills-local /root/work/desy-skills-peso`: **EXCELENTE** las dos, flujo
+`design-match`, sin fallos. El árbol local es `aed71b69…`. Pendiente el merge y
+el `bump-pin`.
