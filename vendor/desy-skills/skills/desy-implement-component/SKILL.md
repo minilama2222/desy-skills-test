@@ -271,6 +271,25 @@ Screenshots de las 5 plantillas más representativas (1280x2400px) están dispon
 - `componentPill` — `{text, classes, type, href, ...}`
 - `componentCard` — patrón propio (ver ejemplo en `_examples.card.njk`)
 
+### Enlaces externos (flecha diagonal)
+
+`desy-html` **no trae** un icono de enlace externo. La documentación de DESY usa
+esta flecha diagonal dentro del `<a>`, después del texto:
+
+```njk
+<a href="#" class="c-link" title="Se abre en ventana nueva" target="_blank">enlace en ventana nueva<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="0.8em" width="0.8em" class="inline-block mx-xs no-underline align-baseline" aria-hidden="true" focusable="false" role="presentation"><g><path fill="currentcolor" fill-rule="evenodd" d="M7.428571428571428 0.5714285714285714c-0.6311885714285713 0 -1.1428571428571428 0.5116742857142856 -1.1428571428571428 1.1428571428571428 0 0.6311771428571428 0.5116685714285714 1.1428571428571428 1.1428571428571428 1.1428571428571428h4.098057142857143L0.9061634285714285 13.477599999999999c-0.4463131428571428 0.4462857142857143 -0.4463131428571428 1.1699428571428572 0 1.6162285714285711 0.4463165714285714 0.4462857142857143 1.1699279999999999 0.4462857142857143 1.616248 0L13.142857142857142 4.473382857142857V8.571428571428571c0 0.6311771428571428 0.5116571428571428 1.1428571428571428 1.1428571428571428 1.1428571428571428s1.1428571428571428 -0.51168 1.1428571428571428 -1.1428571428571428v-6.857142857142857c0 -0.6311828571428572 -0.5116571428571428 -1.1428571428571428 -1.1428571428571428 -1.1428571428571428h-6.857142857142857Z" clip-rule="evenodd" stroke-width="1"></path></g></svg></a>
+```
+
+- El SVG va **dentro del `<a>`**, después del texto, con `aria-hidden="true"`,
+  `focusable="false"` y `role="presentation"`: es decorativo; el texto y el
+  `title` ya dicen que se abre en ventana nueva.
+- `0.8em`, `viewBox="0 0 16 16"`, `fill="currentcolor"`,
+  `fill-rule/clip-rule="evenodd"`. No cambies el `path`.
+- Clases del SVG: `inline-block mx-xs no-underline align-baseline`. El
+  `no-underline` evita el subrayado suelto; `mx-xs` (0.25rem) separa del texto.
+- No uses un icono de caja, ni `role="img"`, ni un `stroke` dibujado a mano.
+- Si el enlace no es externo (no abre ventana nueva), no lleva el icono.
+
 ### Tamaños: cada componente con su propia clase
 
 | Componente | sm | base | lg |
