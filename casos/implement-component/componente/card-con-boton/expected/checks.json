@@ -1,0 +1,70 @@
+{
+  "checks": [
+    {
+      "id": "usa-macro-card",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "macro_presente", "macro": "componentCard" }
+    },
+    {
+      "id": "sin-props-inventados",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "sin_props_inventados", "macro": "componentCard" }
+    },
+    {
+      "id": "card-sin-full",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "no_contiene_texto", "texto": "c-link--full" }
+    },
+    {
+      "id": "card-sin-hover",
+      "severity": "guard",
+      "weight": 0,
+      "assert": { "kind": "no_contiene_texto", "texto": "hover:bg-neutral-light" }
+    },
+    {
+      "id": "boton-transparente",
+      "severity": "quality",
+      "weight": 2,
+      "assert": { "kind": "contiene_texto", "texto": "c-button--transparent" }
+    },
+    {
+      "id": "boton-contexto",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "contiene_texto", "texto": "aria-labelledby" }
+    },
+    {
+      "id": "icono-36",
+      "severity": "quality",
+      "weight": 2,
+      "assert": { "kind": "contiene_texto", "texto": "lg:w-9" }
+    },
+    {
+      "id": "icono-24",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "contiene_texto", "texto": "w-6 h-6" }
+    },
+    {
+      "id": "icono-decorativo",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "contiene_texto", "texto": "aria-hidden" }
+    },
+    {
+      "id": "titulo-c-h3",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "contiene_texto", "texto": "c-h3" }
+    },
+    {
+      "id": "card-h-full",
+      "severity": "quality",
+      "weight": 1,
+      "assert": { "kind": "contiene_texto", "texto": "h-full" }
+    }
+  ]
+}

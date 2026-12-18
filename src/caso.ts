@@ -142,6 +142,17 @@ export interface AssertContieneTexto {
 }
 
 /**
+ * Hecho de contenido **negativo**: el artefacto **no** contiene un texto. Nace
+ * de la condición de `c-link--full`: una card con botón no debe llevar la clase
+ * (el `::after` taparía el botón). Se compara sin contar espacios repetidos,
+ * igual que `contiene_texto`.
+ */
+export interface AssertNoContieneTexto {
+  kind: "no_contiene_texto";
+  texto: string;
+}
+
+/**
  * Un hecho de **decisión**: el SUT eligió/identificó un valor de dominio (un
  * componente del catálogo, una plantilla, una librería). No hay HTML que mirar:
  * la decisión vive en el texto que el SUT emitió (ver `caso-decision`). El valor
@@ -271,6 +282,7 @@ export type Assert =
   | AssertFidelidadEstructural
   | AssertEstructuraGrid
   | AssertContieneTexto
+  | AssertNoContieneTexto
   | AssertDeclaraDecision
   | AssertNoDeclaraDecision
   | AssertNoDeclaraEjecucion
@@ -631,6 +643,7 @@ const ASSERT_KINDS = new Set([
   "fidelidad_estructural",
   "estructura_grid",
   "contiene_texto",
+  "no_contiene_texto",
   "declara_decision",
   "no_declara_decision",
   "no_declara_ejecucion",
@@ -744,6 +757,8 @@ function parseAssert(raw: unknown, contexto: string): Assert {
     }
     case "contiene_texto":
       return { kind: "contiene_texto", texto: exigirString(raw, "texto", contexto) };
+    case "no_contiene_texto":
+      return { kind: "no_contiene_texto", texto: exigirString(raw, "texto", contexto) };
     case "estructura_grid": {
       const columnas = exigirNumero(raw, "columnas", contexto);
       if (!Number.isInteger(columnas) || columnas < 2) {

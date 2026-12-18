@@ -1057,3 +1057,126 @@ describe("no hay artefacto: ningún Check puede aprobar (ticket 22)", () => {
     expect(resultado.detalle[0]!.passed).toBe(true);
   });
 });
+
+describe("no_contiene_texto", () => {
+  const check = checkGuard({
+    id: "sin-full",
+    assert: { kind: "no_contiene_texto", texto: "c-link--full" },
+  });
+
+  it("pasa si el texto no aparece", () => {
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "index.html": htmlValidoPagina('<a class="c-link">Título</a>'),
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [check] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "sin-full")?.passed).toBe(true);
+  });
+
+  it("falla si el texto aparece", () => {
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "index.html": htmlValidoPagina('<a class="c-link c-link--full">Título</a>'),
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [check] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "sin-full")?.passed).toBe(false);
+  });
+});
+
+describe("los hechos estructurales miran el código, no la prosa", () => {
+  const macro = checkGuard({
+    id: "usa-macro",
+    assert: { kind: "macro_presente", macro: "componentCard" },
+  });
+
+  it("macro_presente no cuenta un README que nombra el macro", () => {
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "README.md": "Esta card usa `componentCard({...})`.",
+          "src/card.njk": "<article>card escrita a mano</article>",
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [macro] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "usa-macro")?.passed).toBe(false);
+  });
+
+  it("macro_presente no confunde componentCardTramite con componentCard", () => {
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "src/card.njk": "{{ componentCardTramite({ title: 'x' }) }}",
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [macro] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "usa-macro")?.passed).toBe(false);
+  });
+
+  it("macro_presente cuenta la llamada real en el código", () => {
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "src/card.njk": "{{ componentCard({ title: 'x' }) }}",
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [macro] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "usa-macro")?.passed).toBe(true);
+  });
+
+  it("no_contiene_texto ignora la prosa que dice que no se usa", () => {
+    const check = checkGuard({
+      id: "sin-full",
+      assert: { kind: "no_contiene_texto", texto: "c-link--full" },
+    });
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "README.md": "La card no lleva `c-link--full`.",
+          "src/card.njk": '<a class="c-link">Título</a>',
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [check] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "sin-full")?.passed).toBe(true);
+  });
+
+  it("contiene_texto no aprueba por una mención en el README", () => {
+    const check = checkGuard({
+      id: "icono-36",
+      assert: { kind: "contiene_texto", texto: "lg:w-9" },
+    });
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "README.md": "El icono mide `lg:w-9`.",
+          "src/card.njk": '<svg class="w-6 h-6"></svg>',
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [check] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "icono-36")?.passed).toBe(false);
+  });
+});

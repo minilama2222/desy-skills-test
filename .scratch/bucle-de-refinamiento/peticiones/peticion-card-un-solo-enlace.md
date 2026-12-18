@@ -122,6 +122,11 @@ Aplicada en `improve/iconos-card` (PR #59, mergeado en `bf16b7c`; pin
 `bf16b7c`). «Cards grid» y la línea de `componentCard` dicen la condición:
 `c-link--full` + `hover:bg-neutral-light` solo con un único enlace y sin botón;
 con botón o más de un enlace, `c-link` normal. El Caso `card-icono` (un solo
-enlace) pasa sus 5 guards en la suite; el lado contrario (`card-con-boton`)
-queda pendiente, con el assert `no_contiene_texto` que hay que añadir a
-`desy-skills-test`.
+enlace) pasa sus 5 guards en la suite. El lado contrario ya tiene Caso:
+[`card-con-boton`](../../../casos/implement-component/componente/card-con-boton/)
+y medida en [`medidas/59`](../medidas/59-card-con-boton/README.md). Las dos
+ejecuciones **respetan la condición** (los guards `card-sin-full` y
+`card-sin-hover` pasan) y suspenden por `usa-macro-card`: cada una se inventa un
+macro en vez de usar `componentCard`. El assert `no_contiene_texto` está en
+`desy-skills-test`; el grader mide los hechos estructurales solo sobre código,
+no sobre la prosa del README.

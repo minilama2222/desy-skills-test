@@ -200,6 +200,32 @@ describe("parseChecks", () => {
     expect(parseChecks(JSON.stringify({ checks: [] }))).toEqual([]);
   });
 
+  it("parsea no_contiene_texto con su texto", () => {
+    const checks = parseChecks(
+      JSON.stringify({
+        checks: [
+          {
+            id: "card-sin-full",
+            severity: "guard",
+            weight: 0,
+            assert: { kind: "no_contiene_texto", texto: "c-link--full" },
+          },
+        ],
+      }),
+    );
+    expect(checks[0]?.assert).toEqual({ kind: "no_contiene_texto", texto: "c-link--full" });
+  });
+
+  it("exige el campo texto en no_contiene_texto", () => {
+    expect(() =>
+      parseChecks(
+        JSON.stringify({
+          checks: [{ id: "x", severity: "guard", weight: 0, assert: { kind: "no_contiene_texto" } }],
+        }),
+      ),
+    ).toThrow(/texto/i);
+  });
+
   it("rechaza severidad desconocida", () => {
     expect(() =>
       parseChecks(

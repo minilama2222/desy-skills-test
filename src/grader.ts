@@ -127,8 +127,47 @@ export function frameworkDeChecks(tipo: TipoCaso): Check[] {
   return FRAMEWORK[tipo].map((check) => ({ ...check }));
 }
 
+/**
+ * Extensiones que cuentan como **código entregado**. Los hechos estructurales
+ * (macros, clases, textos del componente) se miden sobre esto, no sobre la
+ * documentación que el SUT escriba al lado: un README que dice «no lleva
+ * `c-link--full`» no es una card con `c-link--full`, y un README que nombra
+ * `componentCard` no es una llamada al macro. Si no hay ningún fichero de
+ * código (fixtures de test), se usa el artefacto entero.
+ */
+const EXTENSIONES_DE_CODIGO = new Set([
+  ".html",
+  ".htm",
+  ".njk",
+  ".nunjucks",
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".vue",
+  ".svelte",
+  ".astro",
+  ".css",
+  ".scss",
+  ".less",
+]);
+
+function esArchivoDeCodigo(ruta: string): boolean {
+  const extension = /\.[^./\\]+$/.exec(ruta.toLowerCase())?.[0];
+  return extension !== undefined && EXTENSIONES_DE_CODIGO.has(extension);
+}
+
 function html(artefactos: Artefactos): string {
-  return Object.values(artefactos.files).join("\n");
+  const codigo = Object.entries(artefactos.files)
+    .filter(([ruta]) => esArchivoDeCodigo(ruta))
+    .map(([, contenido]) => contenido);
+  return (codigo.length > 0 ? codigo : Object.values(artefactos.files)).join("\n");
+}
+
+function escaparRegex(texto: string): string {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function contar(html: string, re: RegExp): number {
@@ -209,8 +248,11 @@ function evaluar(
   const htmlText = html(artefactos);
   switch (assert.kind) {
     case "macro_presente":
-      return Object.values(artefactos.files).some((archivo) =>
-        archivo.includes(assert.macro),
+      // `\b`: `componentCardTramite` no es `componentCard`, y un README que lo
+      // nombra tampoco cuenta (ver `html`). La llamada puede ser Nunjucks
+      // (`{{ componentCard(...) }}`) o una etiqueta (`<componentBoton>`).
+      return new RegExp(`\\b${escaparRegex(assert.macro)}\\b`).test(
+        html(artefactos),
       );
     case "un_solo_h1":
       // «Un solo h1» es una regla **por página**, no una suma del entregable:
@@ -288,6 +330,8 @@ function evaluar(
       return estructuraGrid(htmlText, assert.columnas);
     case "contiene_texto":
       return normalizarEspacios(htmlText).includes(normalizarEspacios(assert.texto));
+    case "no_contiene_texto":
+      return !normalizarEspacios(htmlText).includes(normalizarEspacios(assert.texto));
     case "declara_decision":
       return textoDeclara(htmlText, assert.valor);
     case "no_declara_decision":
