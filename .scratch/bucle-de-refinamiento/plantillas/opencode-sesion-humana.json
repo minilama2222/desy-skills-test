@@ -1,54 +1,260 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "permissions": [
-    { "action": "webfetch", "resource": "*", "effect": "deny" },
-    { "action": "websearch", "resource": "*", "effect": "deny" },
-    { "action": "shell", "resource": "curl *", "effect": "deny" },
-    { "action": "shell", "resource": "wget *", "effect": "deny" },
-    { "action": "shell", "resource": "gh *", "effect": "deny" },
-    { "action": "shell", "resource": "git clone *", "effect": "deny" },
-    { "action": "shell", "resource": "git clone *https://bitbucket.org/sdaragon/desy-html-starter*", "effect": "allow" },
-    { "action": "shell", "resource": "git clone *git@bitbucket.org:sdaragon/desy-html-starter*", "effect": "allow" },
-    { "action": "shell", "resource": "npx *", "effect": "deny" },
-    { "action": "shell", "resource": "node *", "effect": "deny" },
-    { "action": "shell", "resource": "python *", "effect": "deny" },
-    { "action": "shell", "resource": "python3 *", "effect": "deny" },
-    { "action": "shell", "resource": "bun *", "effect": "deny" },
-    { "action": "shell", "resource": "deno *", "effect": "deny" },
-    { "action": "shell", "resource": "agent-browser open *desy.aragon.es*", "effect": "deny" },
-    { "action": "shell", "resource": "agent-browser open *github.com*", "effect": "deny" },
-    { "action": "shell", "resource": "agent-browser open *raw.githubusercontent.com*", "effect": "deny" },
-    { "action": "edit", "resource": "package.json", "effect": "deny" },
-    { "action": "edit", "resource": "vite.config.js", "effect": "deny" },
-    { "action": "edit", "resource": "gulpfile.js", "effect": "deny" },
-    { "action": "edit", "resource": "config/*", "effect": "deny" },
-    { "action": "edit", "resource": "referencia/*", "effect": "deny" },
-
-    { "action": "external_directory", "resource": "/root/.local/share/Trash/*", "effect": "deny" },
-    { "action": "read", "resource": "/root/.local/share/Trash/*", "effect": "deny" },
-    { "action": "external_directory", "resource": "/root/.config/opencode/*", "effect": "deny" },
-    { "action": "read", "resource": "/root/.config/opencode/*", "effect": "deny" },
-    { "action": "external_directory", "resource": "/root/.opencode/*", "effect": "deny" },
-    { "action": "read", "resource": "/root/.opencode/*", "effect": "deny" },
-    { "action": "external_directory", "resource": "/root/work/desy-skills*/*", "effect": "deny" },
-    { "action": "read", "resource": "/root/work/desy-skills*/*", "effect": "deny" },
-    { "action": "external_directory", "resource": "/root/work/desy-html-starter/*", "effect": "deny" },
-    { "action": "read", "resource": "/root/work/desy-html-starter/*", "effect": "deny" },
-    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "deny" },
-    { "action": "read", "resource": "/tmp/opencode/*", "effect": "deny" },
-
-    { "action": "shell", "resource": "find /root/.local/*", "effect": "deny" },
-    { "action": "shell", "resource": "find /root/.config/*", "effect": "deny" },
-    { "action": "shell", "resource": "find /root/.opencode/*", "effect": "deny" },
-    { "action": "shell", "resource": "find /root/work/desy-skills*", "effect": "deny" },
-    { "action": "shell", "resource": "find /root/work/desy-html-starter*", "effect": "deny" },
-    { "action": "shell", "resource": "find /tmp/opencode*", "effect": "deny" },
-    { "action": "shell", "resource": "grep * /root/.local/*", "effect": "deny" },
-    { "action": "shell", "resource": "grep * /root/.config/*", "effect": "deny" },
-    { "action": "shell", "resource": "grep * /root/.opencode/*", "effect": "deny" },
-    { "action": "shell", "resource": "grep * /root/work/desy-skills*", "effect": "deny" },
-    { "action": "shell", "resource": "grep * /root/work/desy-html-starter*", "effect": "deny" },
-    { "action": "shell", "resource": "grep * /tmp/opencode*", "effect": "deny" },
-    { "action": "shell", "resource": "ls /tmp/opencode*", "effect": "deny" }
+    {
+      "action": "webfetch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "websearch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "wget *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "gh *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git clone *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git clone *https://bitbucket.org/sdaragon/desy-html-starter*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git clone *git@bitbucket.org:sdaragon/desy-html-starter*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "npx *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "node *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "python *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "python3 *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "bun *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "deno *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "agent-browser open *desy.aragon.es*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "agent-browser open *github.com*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "agent-browser open *raw.githubusercontent.com*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "package.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "vite.config.js",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "gulpfile.js",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "config/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "referencia/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/.local/share/Trash/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/.local/share/Trash/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/.config/opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/.config/opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/.opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/.opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/work/desy-skills*/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-skills*/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/work/desy-html-starter/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-html-starter/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/tmp/opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/tmp/opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/.local/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/.config/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/.opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/work/desy-skills*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/work/desy-html-starter*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /tmp/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/.local/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/.config/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/.opencode/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/work/desy-skills*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/work/desy-html-starter*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /tmp/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "ls /tmp/opencode*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills-test*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills-human-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills-iconos*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills/*",
+      "effect": "deny"
+    }
   ]
 }
