@@ -4,7 +4,7 @@
 
 **Origen:** Caso `implement-component/card-con-boton`, checks `usa-macro-card` y `boton-transparente`, Ejecución 1 del pin `638f61a` (árbol `2b4423bc…`)
 
-**Estado:** medida — 6/6 EXCELENTE en dos corridas de 3; PR #64 abierto. Pendiente de merge y `bump-pin`.
+**Estado:** aplicada — merge #64 en `f30c1a5`; pin `f30c1a5`; suite 19/19 PASA. Queda `card-con-boton` 2/3 por el check `boton-transparente` (a revisar).
 
 ---
 
@@ -115,8 +115,12 @@ siguió con `read` (13 lecturas): la nota de «Cómo abrirla» funciona incluso
 cuando el SUT insiste con el glob.
 
 El check `boton-transparente` sigue sin prescribirse en la prosa; las seis
-entregas lo cumplen porque leen `_examples.card.njk` (`withButton`), no porque
-el skill imponga la clase.
+entregas del worktree lo cumplen porque leen `_examples.card.njk`
+(`withButton`), no porque el skill imponga la clase.
 
-Falta mergear #64, `bump-pin` y correr la suite de 19 para que el scorecard lo
-recoja.
+**Suite completa con el pin `f30c1a5`:** **19/19 PASA** (59/59 entregas).
+`card-con-boton` queda **2/3**: una entrega usa `componentCard` y
+`componentButton` con `c-button--base`; el check `boton-transparente` exige
+`c-button--transparent`. Es un **check a revisar**, no una vuelta al skill: el
+botón puede ser transparente o no. La Petición no prescribe la clase, así que
+el cambio de skill está validado; el 3/3 depende de ese check.
