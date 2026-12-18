@@ -98,6 +98,23 @@ al macro y avisar de que no se copia, el SUT deja de reescribir la card.
 Con esto, `card-icono` pasa de 1/3 a 3/3 en el worktree; falta mergear #63,
 bumpear el pin y volver a correr la suite para que el scorecard lo recoja.
 
+## Suite final con el pin `638f61a`
+
+`main` con #63 mergeado, pin bumpeado y `npm run suite`:
+
+**19 Casos · 57 intentos · 57 entregas → PASA 19 · SUSPENDE 0 ·
+INDETERMINADO 0.**
+
+- **`card-icono`: 3/3 EXCELENTE.** El cambio de «Cards grid» y la sección de
+  `caller` eliminan el `usa-macro-card` y el `titulo-c-h3`.
+- `card-con-boton`: 2/3, con una entrega que vuelve al macro propio y a un botón
+  no transparente (`usa-macro-card`, `boton-transparente`). El Caso PASA, pero
+  no es 3/3.
+- `tabla-advanced-parametros`: 2/3 (`filtro-en-asunto` en una entrega).
+- El resto, 3/3 o con una entrega mala que no cambia el veredicto.
+- `pasaSostenido` seguiría mirando con lupa `card-con-boton` y `tabla` (2/3),
+  pero el veredicto de la suite es 19/19.
+
 ## Lectura
 
 - La suite sube de **16/18** a **18/19**: el único rojo es `card-icono`.
@@ -106,17 +123,13 @@ bumpear el pin y volver a correr la suite para que el scorecard lo recoja.
 - `card-con-boton` confirma que la prosa de `componentCard` con `caller` mueve
   al SUT, pero no siempre (2/3).
 
-## Siguiente paso
+## Cierre
 
-1. **Prompt e `icono-24`:** aplicados (commit `adbaf4a`); quitaron
-   `detalle-en-negrita` e `icono-24`. `card-icono` quedó 1/3 por
-   `titulo-c-h3` y `usa-macro-card`.
-2. **`usa-macro-card`:** la causa era el ejemplo de «Cards grid» con `<article>`
-   crudo. La Petición `caller-sin-html-a-mano` está aplicada en el worktree
-   `improve/caller-card` (PR #63) y medida: **3/3 EXCELENTE**, sin
-   `usa-macro-card` ni `titulo-c-h3`.
-3. **Cerrar:** mergear #63, `bump-pin` y correr la suite de 19. Se espera
-   **19/19 PASA** con `card-icono` 3/3; `card-con-boton` (2/3) también puede
-   mejorar con la prosa de `caller`.
-4. No tocar `usa-macro-card`: el guard es correcto; el arreglo es que el SUT
-   tenga un ejemplo que no le invite a copiar el HTML.
+- **Prompt e `icono-24`:** aplicados (commit `adbaf4a`).
+- **Caller:** Petición `caller-sin-html-a-mano` aplicada en #63, mergeada en
+  `638f61a`; pin `638f61a`; `card-icono` **3/3**.
+- **Suite:** **19/19 PASA**. Quedan dos Casos en 2/3 (`card-con-boton` y
+  `tabla-advanced-parametros`); el veredicto es PASA, pero `pasaSostenido` no
+  los daría por sostenidos. Si se quiere 3/3, el siguiente candidato es
+  `card-con-boton` (una entrega vuelve al macro propio y a un botón no
+  transparente), no `card-icono`.
