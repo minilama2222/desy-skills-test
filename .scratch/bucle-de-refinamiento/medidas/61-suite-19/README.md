@@ -1,0 +1,75 @@
+# Medida 61 — suite completa de 19 Casos (pin `48e7a69`)
+
+**Fecha:** 2026-12-18
+**Pin:** `48e7a69` (`componentCard` con `caller` + prosa de accesibilidad).
+**Comando:** `npm run suite` (19 Casos × 3).
+**Resultado:** **18 PASA · 1 SUSPENDE · 0 INDETERMINADO** (58 intentos, 58
+entregas).
+**Versión:** `reports/versiones/0d4a8e39…json`.
+
+## El único rojo: `card-icono`
+
+`card-icono` sigue en **SUSPENDE**, 0/3 correctas. Sus cuatro Ejecuciones:
+
+| Ejecución | Grade | Fallos |
+|---|---|---|
+| 1 | INACEPTABLE | `usa-macro-card`, `detalle-en-negrita` |
+| 2 | BUENO | `detalle-en-negrita` |
+| 3 | INACEPTABLE | `usa-macro-card`, `icono-24`, `detalle-en-negrita` |
+| 4 | BUENO | `detalle-en-negrita` |
+
+Dos fallos distintos, y solo uno es del SUT:
+
+- **`usa-macro-card` (2/4)**: dos Ejecuciones escriben un macro propio
+  (`_component.acceso-directo-card.njk`, `_pattern.accesos-directos.njk`) que no
+  llama a `componentCard`. Es el fallo real que el guard caza; las otras dos sí
+  lo usan.
+- **`detalle-en-negrita` (4/4)**: el check exige el texto literal
+  `<strong>4 notificaciones</strong>`, y las cuatro Ejecuciones escriben
+  `<strong class="font-bold">4 notificaciones</strong>` (o `font-bold`).
+  El prompt dice «va en negrita»; el SUT lo interpreta como bold y añade
+  `font-bold`, pero el Gold usa `<strong>` (semibold) sin clase. La causa es la
+  **ambigüedad del prompt** («negrita» ≠ `font-bold` en DESY) y, secundariamente,
+  el check tan literal.
+- **`icono-24` (1/4)**: la Ejecución 3 usa
+  `w-6 lg:w-9 aspect-square` en el contenedor del icono, que da 24/36 px
+  correctos; el check exige `w-6 h-6`. Es un falso negativo del check, no del
+  SUT.
+
+## Los que PASA pero con una entrega mal
+
+| Caso | Correctas | Fallo de la entrega mala |
+|---|---|---|
+| `card-con-boton` | 2/3 | `usa-macro-card` (macro propio) |
+| `tabla-advanced-parametros` | 2/3 | `filtro-en-asunto`, `titulo-visible` |
+| `boton-primario` | 2/3 | `usa-macro-boton`, `variante-primaria` |
+| `checklist-sin-servidor` | 2/3 | `detecta-h1-de-mas`, `detecta-fieldset-sin-legend` |
+| `patron-pagina-paso-1-nombre-nif` | 3/3 | `encadenado-canonico` (eje, 2/3) |
+
+`paginacion-estado` pasa a **3/3** (antes 2/3); `politicas-privacidad` 3/3;
+`tabla` sale del rojo (era 0/3 en la suite de 18). La varianza del SUT sigue
+siendo alta en `card-con-boton`, `tabla` y `boton-primario`: una entrega mala de
+tres no hunde el Caso, pero impide decir «3/3».
+
+## Lectura
+
+- La suite sube de **16/18** a **18/19**: el único rojo es `card-icono`.
+- De sus dos fallos, `usa-macro-card` es real (el SUT a veces escribe la card a
+  mano); `detalle-en-negrita` es en gran parte del prompt/check, no del SUT.
+- `card-con-boton` confirma que la prosa de `componentCard` con `caller` mueve
+  al SUT, pero no siempre (2/3).
+
+## Siguiente paso propuesto (no aplicado)
+
+1. **Prompt de `card-icono`:** cambiar «va en negrita» por «va en `<strong>`
+   (semibold, sin `font-bold`)», que es lo que dice `desy-styles-reference`.
+2. **`icono-24`:** aceptar `w-6 h-6` **o** `w-6` + `aspect-square` con
+   `contiene_alguno` (ya ignora comentarios); el icono de la Ejecución 3 mide
+   bien.
+3. **`detalle-en-negrita`:** si el prompt se corrige y el SUT sigue con
+   `font-bold`, entonces sí es un fallo del SUT; el check puede quedarse literal
+   o pasar a un assert estructural «`<strong>` con el texto y sin `font-bold`».
+4. **`usa-macro-card`:** no tocarlo; es el guard que distingue la card de
+   librería de la escrita a mano.
+5. Re-medir `card-icono --n 3` y, si queda 2/3, la suite de 19 debería quedar
+   19/19 PASA (los demás siguen en PASA con una entrega mala).
