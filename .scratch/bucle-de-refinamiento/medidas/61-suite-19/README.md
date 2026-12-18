@@ -78,6 +78,26 @@ de 19 quedaría **19/19 PASA**; pero `card-icono` está **1/3** y `pasaSostenido
 no lo daría por sostenido. El scorecard de `reports/suite` sigue siendo el
 18/19 hasta que se vuelva a correr la suite completa.
 
+## Re-medida con la Petición de `caller` (worktree)
+
+Worktree `improve/caller-card` (commit `5803c73`): sección «Macros con
+`caller` (solo `desy-html`)» y «Cards grid» con `{% call componentCard(...) %}`
+en vez del `<article>` crudo. `card-icono --n 3 --skills-local`:
+
+| Ejecución | Grade | Fallos |
+|---|---|---|
+| 8 | **EXCELENTE** | — |
+| 9 | **EXCELENTE** | — |
+| 10 | **EXCELENTE** | — |
+
+**3/3 EXCELENTE.** La ejecución que copiaba el `<article>` del ejemplo de
+layout ahora usa `componentCard`; también desaparece el `titulo-c-h3` (las tres
+usan `h3.c-h3`). El ejemplo de layout era el cebo: al cambiarlo por la llamada
+al macro y avisar de que no se copia, el SUT deja de reescribir la card.
+
+Con esto, `card-icono` pasa de 1/3 a 3/3 en el worktree; falta mergear #63,
+bumpear el pin y volver a correr la suite para que el scorecard lo recoja.
+
 ## Lectura
 
 - La suite sube de **16/18** a **18/19**: el único rojo es `card-icono`.
@@ -86,17 +106,17 @@ no lo daría por sostenido. El scorecard de `reports/suite` sigue siendo el
 - `card-con-boton` confirma que la prosa de `componentCard` con `caller` mueve
   al SUT, pero no siempre (2/3).
 
-## Siguiente paso propuesto (no aplicado)
+## Siguiente paso
 
-1. **Prompt de `card-icono`:** cambiar «va en negrita» por «va en `<strong>`
-   (semibold, sin `font-bold`)», que es lo que dice `desy-styles-reference`.
-2. **`icono-24`:** aceptar `w-6 h-6` **o** `w-6` + `aspect-square` con
-   `contiene_alguno` (ya ignora comentarios); el icono de la Ejecución 3 mide
-   bien.
-3. **`detalle-en-negrita`:** si el prompt se corrige y el SUT sigue con
-   `font-bold`, entonces sí es un fallo del SUT; el check puede quedarse literal
-   o pasar a un assert estructural «`<strong>` con el texto y sin `font-bold`».
-4. **`usa-macro-card`:** no tocarlo; es el guard que distingue la card de
-   librería de la escrita a mano.
-5. Re-medir `card-icono --n 3` y, si queda 2/3, la suite de 19 debería quedar
-   19/19 PASA (los demás siguen en PASA con una entrega mala).
+1. **Prompt e `icono-24`:** aplicados (commit `adbaf4a`); quitaron
+   `detalle-en-negrita` e `icono-24`. `card-icono` quedó 1/3 por
+   `titulo-c-h3` y `usa-macro-card`.
+2. **`usa-macro-card`:** la causa era el ejemplo de «Cards grid» con `<article>`
+   crudo. La Petición `caller-sin-html-a-mano` está aplicada en el worktree
+   `improve/caller-card` (PR #63) y medida: **3/3 EXCELENTE**, sin
+   `usa-macro-card` ni `titulo-c-h3`.
+3. **Cerrar:** mergear #63, `bump-pin` y correr la suite de 19. Se espera
+   **19/19 PASA** con `card-icono` 3/3; `card-con-boton` (2/3) también puede
+   mejorar con la prosa de `caller`.
+4. No tocar `usa-macro-card`: el guard es correcto; el arreglo es que el SUT
+   tenga un ejemplo que no le invite a copiar el HTML.

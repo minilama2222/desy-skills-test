@@ -14,7 +14,8 @@ mismo; `card-con-boton` también tiene una entrega con macro propio. El patrón 
 repite en **todos los macros que usan `caller`** (card, modal, dialog, dropdown,
 details, alert, item, media-object, fieldset, tooltip, header…).
 
-**Estado:** propuesta.
+**Estado:** medida en worktree; PR #63 abierto (`improve/caller-card`, commit
+`5803c73`). Pendiente de merge y `bump-pin`.
 
 ---
 
@@ -198,4 +199,10 @@ vive en `desy-implement-component`.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Pendiente.
+Medida en el worktree `improve/caller-card` (PR #63, commit `5803c73`) con
+`card-icono --n 3 --skills-local`: **3/3 EXCELENTE**. La ejecución que copiaba
+el `<article>` del ejemplo de «Cards grid» ahora usa `componentCard`; también
+desaparece el `titulo-c-h3` (las tres usan `h3.c-h3`).
+
+Falta mergear #63, `bump-pin` y correr la suite de 19 para que el scorecard lo
+recoja. No se toca `usa-macro-card`.
