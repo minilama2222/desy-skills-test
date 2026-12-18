@@ -56,11 +56,11 @@ derecho.
 | 2 | Cards grandes, botones | «Primario»/«Default» están 12 px más arriba que en el gold | `btnTop` SUT 246 vs gold 258; el SUT usa `mt-lg` + `prose mb-base`, el gold `py-lg` + `prose my-lg` | **Media** (visual) |
 | 3 | Buscador | La caja es 15,5 px más ancha en escritorio | SUT `max-w-xl` 576 px; gold `lg:w-1/2` 560,5 px | **Baja** (visual) |
 | 4 | «Lo más consultado», móvil | El texto mide 20 px; el gold 18 px | SUT `text-xl`; gold `text-lg lg:text-2xl`; medido 20 vs 18 | **Baja** (visual) |
-| 5 | Card lateral, botón «Más» | Falta `aria-labelledby` al título | Gold: `aria-labelledby="boton-card-a titulo-card-a"`; SUT: sin atributo | **Media** (a11y) |
-| 6 | «Cuida tu salud», «Ver más» (×4) | Falta `aria-describedby` al título | Gold: `aria-describedby="titulo-card-boton-N"`; SUT: sin atributo | **Media** (a11y) |
+| 5 | Card lateral, botón «Más» | Falta contexto accesible: el texto «Más» se repite y no apunta al título | Gold: `aria-labelledby="boton-card-a titulo-card-a"`; SUT: sin atributo | **Media** (a11y; regla general, no capricho del gold) |
+| 6 | «Cuida tu salud», «Ver más» (×4) | Falta contexto accesible: cuatro «Ver más» idénticos | Gold: `aria-describedby="titulo-card-boton-N"`; SUT: sin atributo | **Media** (a11y; regla general) |
 | 7 | Cards grandes, acciones | «Primario»/«Default» son `<a href="#">`; el gold usa `<button>` | El SUT pasa `href` a `componentButton`; el gold no navega | **Media** (semántica) |
-| 8 | Actualidad | Las dos cards no están en `<ul><li>`; el gold usa `ul.space-y-lg` | SUT: `<div class="mt-lg">` entre cards | **Baja** (semántica) |
-| 9 | Card lateral | Título `h2.c-h3`; el gold usa `h3.c-h3` | SUT línea 104; gold `<h3>` | **Baja** (defendible: la card es hermana de la sección) |
+| 8 | Actualidad | Las dos cards no están en `<ul><li>`; el gold usa `ul.space-y-lg` | SUT: `<div class="mt-lg">` entre cards | **Media** (semántica: la lista da número y posición) |
+| 9 | Card lateral | Título `h2.c-h3`; el gold usa `h3.c-h3` | SUT línea 104; gold `<h3>` | **Informativa** (defendible: la card es hermana de la sección; `h2` antes del `h1` del contenido está permitido en el header) |
 | 10 | Cards grandes, imágenes | Alturas fijas `h-84`/`h-104` (336/416 px); el gold deja que la imagen estire | SUT líneas 132/178; gold sin altura | **Baja** (robustez: si el texto cambia, la imagen no acompaña) |
 | 11 | «Cuida tu salud», rejilla | Añade `md:grid-cols-2`; el gold tiene 1 columna hasta `lg` | SUT línea 290; no se mide a 768–1023 | **Baja** (responsive no pedido) |
 | 12 | Footer | Añade un `h2` sr-only «Avisos importantes a pie de página» que el gold no tiene | SUT `dist` línea 740; probablemente el slot de notificación del macro | **Informativa** (sin efecto visual) |
@@ -76,8 +76,15 @@ comparar recortes por zona.
 
 ## Candidatos a Petición (sin decidir todavía)
 
-- **Contexto de los botones de card**: `aria-labelledby`/`aria-describedby` al
-  título; el gold lo usa en «Más» y en los cuatro «Ver más», el SUT no.
+- **Acciones repetidas con texto genérico**: `aria-labelledby` (con el `id` del
+  botón + el del título) o `aria-describedby` (solo el título) para que «Más»,
+  «Ver más» o «Leer más» no se oigan cinco veces sin contexto. El gold lo hace
+  en «Más» y en los cuatro «Ver más»; el SUT no.
+- **Elementos repetidos en lista**: las cards de una colección van en
+  `<ul><li>`; el gold usa `ul.space-y-lg` en Actualidad y el SUT un `<div>`.
+- **Jerarquía de encabezados**: `h1` de contenido, `h2` de sección, `h3` de
+  card; el `h2` del header/navegación antes del `h1` está permitido. El `h2`
+  del card lateral no es un fallo, es una desviación defendible.
 - **Acción vs enlace**: si el botón no navega, no pases `href` a
   `componentButton`; el macro renderiza `<button>` y el gold lo hace así.
 - **Espaciado de la card grande**: `py-lg` + `prose my-lg` del gold frente a
