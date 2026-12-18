@@ -16,7 +16,7 @@ Streamline a **36 px en cards**. La página oficial de Iconos
 ([`componente-iconos.html.md`](https://desy.aragon.es/componente-iconos.html.md))
 tiene la regla que faltaba.
 
-**Estado:** propuesta.
+**Estado:** aplicada — PR #59 mergeado en `bf16b7c`; pin `bf16b7c`.
 
 ---
 
@@ -126,4 +126,10 @@ En «Iconografía (inline SVG, no archivos externos)»:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Pendiente.
+Aplicada en `improve/iconos-card` (PR #59, mergeado en `bf16b7c`; pin
+`bf16b7c`). La sección «Iconografía» ya no cita `_icons.html.njk`; apunta a
+`componente-iconos.html.md`, con las familias Streamline y los tamaños
+24/32/36/64 (36 en cards). El Caso `card-icono` mide `lg:w-9`/`w-6 h-6` y los
+pasa en la suite; la suite completa con `--skills-local` da **16/18 PASA**
+(`card-icono` 0/3 por `font-bold`/`c-h2`, no por el icono; `tabla` 0/3 por
+varianza del SUT). El cierre con Caso propio queda en `card-icono`.

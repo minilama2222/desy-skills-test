@@ -221,9 +221,12 @@ La segunda medida, con los checks corregidos, da **1 EXCELENTE y 1
 INACEPTABLE**: la buena envuelve `componentCard` en un `access-card` y cumple
 todos los checks; la mala escribe la card a mano en un patrón propio que no usa
 `componentCard` (`usa-macro-card`) y además usa `font-bold` en vez de `<strong>`.
-Quedan dos Peticiones **propuestas** para después de la nueva medida:
-[`peticion-iconos-pointer`](../../peticiones/peticion-iconos-pointer.md) y
-[`peticion-card-un-solo-enlace`](../../peticiones/peticion-card-un-solo-enlace.md)
+Las dos Peticiones están **aplicadas** en `desy-skills#59` (mergeado en
+`bf16b7c`; pin `bf16b7c`): [`peticion-iconos-pointer`](../../peticiones/peticion-iconos-pointer.md)
+y [`peticion-card-un-solo-enlace`](../../peticiones/peticion-card-un-solo-enlace.md)
 (la condición de `c-link--full`: solo con un único enlace y sin botón; la card
-con «Leer más» es el patrón contrario).
+con «Leer más» es el patrón contrario). La suite completa con `--skills-local`
+da **16/18 PASA**: `card-icono` 0/3 por `font-bold`/`c-h2` (quality, no icono) y
+`tabla-advanced-parametros` 0/3 por varianza del SUT (era 2/2 en la sesión 4).
+El Caso `card-con-boton` y el assert `no_contiene_texto` quedan pendientes.
 

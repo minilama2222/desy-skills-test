@@ -437,7 +437,7 @@ Convención oficial de DESY (ver `_pattern.cards-misma-altura.njk`):
 * `h-full` en cada `<article>` para que el contenido crezca dentro del item.
 * `border border-neutral-base rounded-sm` para card con borde sutil.
 * `hover:bg-neutral-light` para feedback visual al pasar el ratón.
-* `c-link c-link--full` en el `<a>` del título para que TODO el card sea clickable (no solo el texto).
+* `c-link c-link--full` en el `<a>` del título para que TODO el card sea clickable (no solo el texto) **solo si la card tiene un único enlace y ningún botón ni otro interactivo**. Si hay un botón, un button-link o más de un enlace, el título va con `c-link` normal, la card no lleva `hover:bg-neutral-light` ni `c-link--full`, y el botón conserva su `aria-labelledby` al título (el `::after` del `--full` taparía el botón).
 * `prose max-w-none` para contenido con tipografía enriquecida.
 
 ### Error message (role="alert")

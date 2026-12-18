@@ -204,10 +204,14 @@ Los radius del proyecto son discretos. No uses `rounded-md` ni `rounded-lg` por 
 
 **Regla:** los iconos de DESY van **inline en el HTML/TSX**, no como archivos externos. Cada macro que necesita icono lo acepta como parámetro `icon` o lo incluye directo en su template.
 
+**Familias y tamaños** (página oficial: [`componente-iconos.html.md`](https://desy.aragon.es/componente-iconos.html.md)):
+- ≤24 px: **Streamline Core Solid**; 10/14/16/24 para accionables y apoyo a etiquetas.
+- >24 px: **Streamline Ultimate Bold**; 32 (ítem), **36 (cards)**, 64 (modales).
+- En una card, el icono va a 36 px en escritorio y 24 en móvil (`w-6 h-6 lg:w-9 lg:h-9`).
+
 **Si necesitas un icono específico** que no esté en una macro:
-1. Busca primero si está en `node_modules/desy-html/src/templates/includes/_icons.html.njk` o similar
-2. Si no, busca en la doc oficial: `https://desy.aragon.es/componente-...-codigo.html.md` (los iconos vienen en el código de ejemplo)
-3. Si tampoco, descárgalo de Figma Community (la librería DESY oficial) e incrústalo inline
+1. No hay un sprite en `desy-html`: los SVG van inline. Mira los ejemplos de la página del componente (`componente-...-codigo.html.md`) o la página de Iconos para la familia y el tamaño.
+2. Si el icono no está en la doc, descárgalo de la librería Streamline/Figma Community de DESY e incrústalo inline.
 
 **Regla para SVG inline:** `aria-hidden="true"` y `focusable="false"` en iconos decorativos; `role="img"` y `aria-label="..."` en iconos con significado.
 

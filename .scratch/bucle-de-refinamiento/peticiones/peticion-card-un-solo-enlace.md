@@ -14,7 +14,7 @@ cumple: las cards de acceso (un solo enlace) usan `c-link c-link--full` +
 `relative hover:bg-neutral-light`; las de «Trámites seleccionados» (con «Leer
 más/Ver más») usan `c-link` normal, sin hover y sin `--full`.
 
-**Estado:** propuesta. Se aplicará después del Caso `card-icono`.
+**Estado:** aplicada (skill) — PR #59 mergeado en `bf16b7c`; pin `bf16b7c`. El Caso `card-con-boton` queda pendiente.
 
 ---
 
@@ -118,4 +118,10 @@ En «Macros atómicos»:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Pendiente.
+Aplicada en `improve/iconos-card` (PR #59, mergeado en `bf16b7c`; pin
+`bf16b7c`). «Cards grid» y la línea de `componentCard` dicen la condición:
+`c-link--full` + `hover:bg-neutral-light` solo con un único enlace y sin botón;
+con botón o más de un enlace, `c-link` normal. El Caso `card-icono` (un solo
+enlace) pasa sus 5 guards en la suite; el lado contrario (`card-con-boton`)
+queda pendiente, con el assert `no_contiene_texto` que hay que añadir a
+`desy-skills-test`.
