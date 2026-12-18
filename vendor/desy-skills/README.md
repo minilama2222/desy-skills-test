@@ -18,12 +18,12 @@ Se ejecutan en el orden de la cadena canónica: el **preflight** es el paso 0 ob
 | [`desy-scaffold-project`](./skills/desy-scaffold-project) | 21.2KB | Cómo clonar el starter, `npm install`, configurar build, documenta la regla "nunca uses la librería directamente, siempre el starter" |
 | [`desy-component-recognizer`](./skills/desy-component-recognizer) | 18.9KB + 612KB catalog | Reconoce componentes DESY desde un mockup o screenshot, con el catálogo de los 57 componentes y 653 ejemplos, y un linter de validación post-reconocimiento |
 | [`desy-styles-reference`](./skills/desy-styles-reference) | 21.1KB | Catálogo de tokens visuales del proyecto: colores semánticos, espaciado (`p-base`, `mb-sm`), tipografía (`c-h1`, `c-paragraph-base`), sombras, radius, iconografía |
-| [`desy-implement-component`](./skills/desy-implement-component) | 23.4KB | Cómo usar los macros de la librería Nunjucks/Angular/Ionic: macros compuestos, barrido de parámetros y workflow de implementación |
+| [`desy-implement-component`](./skills/desy-implement-component) | 23.8KB | Cómo usar los macros de la librería Nunjucks/Angular/Ionic: macros compuestos, barrido de parámetros y workflow de implementación |
 | [`desy-implement-pattern`](./skills/desy-implement-pattern) | 19.9KB | Implementa uno de los **55 patrones atómicos** oficiales (cards, FAQs, errores, cabeceras, listados, megamenú, soporte, cookies) o afina uno similar para una página nueva |
-| [`desy-implement-layout-patterns`](./skills/desy-implement-layout-patterns) | 33.5KB | Patrones estructurales: `fieldset`+`legend`, grids, secciones de acciones al final de sección, cabecera con skip-link |
+| [`desy-implement-layout-patterns`](./skills/desy-implement-layout-patterns) | 33.9KB | Patrones estructurales: `fieldset`+`legend`, grids, secciones de acciones al final de sección, cabecera con skip-link |
 | [`desy-angular-translator`](./skills/desy-angular-translator) | 35.3KB | Traduce código Nunjucks de desy-html a TypeScript + template de desy-angular. Patrón general + tabla de equivalencias para los 15+ componentes validados. Tabla de 'trivial vs conceptual' para que el agente sepa cuándo preguntar al usuario |
 | [`desy-design-match`](./skills/desy-design-match) | 24.2KB | Workflow iterativo de fidelidad visual: cómo acercarse a una imagen de referencia (gold HTML, mockup, screenshot de Figma) tras la 1ª pasada estructural. Tabla de medidas canónicas del design system, 6 pasos iterativos, anti-patterns comunes |
-| [`desy-validate-accessibility`](./skills/desy-validate-accessibility) | 18.3KB | Checklist WCAG 2.2 AA para validar el output |
+| [`desy-validate-accessibility`](./skills/desy-validate-accessibility) | 23.8KB | Checklist WCAG 2.2 AA para validar el output |
 
 ## 🔧 Linter de variantes
 

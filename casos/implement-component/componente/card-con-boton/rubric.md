@@ -31,8 +31,11 @@ enlace único.
 
 - **boton-transparente**: el botón es `c-button--transparent` (una acción, no un
   `c-link`). El Gold usa `c-button c-button--transparent`. Peso 2.
-- **boton-contexto**: el botón lleva `aria-labelledby` al título de la card. El
-  Gold: `aria-labelledby="boton-1 titulo-1"`. Peso 1.
+- **boton-contexto**: el botón referencia el título de la card con
+  `aria-labelledby` (id del botón + id del título) o `aria-describedby` (id del
+  título); las dos formas son válidas. El Gold de la sesión 5 usa
+  `aria-labelledby="boton-1 titulo-1"`; el de `inicio-de-portal` usa
+  `aria-describedby`. Peso 1.
 - **icono-36**: `lg:w-9` (36 px en escritorio). Peso 2.
 - **icono-24**: `w-6 h-6` (24 px en móvil). Peso 1.
 - **icono-decorativo**: `aria-hidden` en el SVG de apoyo. Peso 1.
@@ -46,7 +49,7 @@ enlace único.
 - card-sin-full: desy-implement-layout-patterns → «Cards grid (misma altura)»
 - card-sin-hover: desy-implement-layout-patterns → «Cards grid (misma altura)»
 - boton-transparente: desy-component-recognizer → «Reglas críticas de matching»
-- boton-contexto: desy-implement-component → «Macros atómicos (siguen el patrón directo)»
+- boton-contexto: desy-validate-accessibility → «Botones»
 - icono-36: desy-styles-reference → «Iconografía (inline SVG, no archivos externos)»
 - icono-24: desy-styles-reference → «Iconografía (inline SVG, no archivos externos)»
 - icono-decorativo: desy-validate-accessibility → «Iconos»

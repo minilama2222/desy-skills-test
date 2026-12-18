@@ -153,6 +153,19 @@ export interface AssertNoContieneTexto {
 }
 
 /**
+ * Hecho de contenido **alternativo**: el artefacto contiene al menos uno de los
+ * textos. Nace de las acciones repetidas: el contexto accesible de un botón
+ * puede ser `aria-labelledby` o `aria-describedby`, y las dos formas son
+ * válidas; el Caso no debe exigir una en concreto. Se compara sin contar
+ * espacios repetidos y sin comentarios de código, como el resto de hechos de
+ * contenido.
+ */
+export interface AssertContieneAlguno {
+  kind: "contiene_alguno";
+  textos: string[];
+}
+
+/**
  * Un hecho de **decisión**: el SUT eligió/identificó un valor de dominio (un
  * componente del catálogo, una plantilla, una librería). No hay HTML que mirar:
  * la decisión vive en el texto que el SUT emitió (ver `caso-decision`). El valor
@@ -283,6 +296,7 @@ export type Assert =
   | AssertEstructuraGrid
   | AssertContieneTexto
   | AssertNoContieneTexto
+  | AssertContieneAlguno
   | AssertDeclaraDecision
   | AssertNoDeclaraDecision
   | AssertNoDeclaraEjecucion
@@ -644,6 +658,7 @@ const ASSERT_KINDS = new Set([
   "estructura_grid",
   "contiene_texto",
   "no_contiene_texto",
+  "contiene_alguno",
   "declara_decision",
   "no_declara_decision",
   "no_declara_ejecucion",
@@ -664,6 +679,24 @@ function exigirString(raw: Record<string, unknown>, campo: string, contexto: str
     throw new Error(`${contexto}: el campo "${campo}" debe ser un string no vacío`);
   }
   return value;
+}
+
+function exigirListaDeStrings(
+  raw: Record<string, unknown>,
+  campo: string,
+  contexto: string,
+): string[] {
+  const value = raw[campo];
+  if (
+    !Array.isArray(value) ||
+    value.length === 0 ||
+    !value.every((item) => typeof item === "string" && item.length > 0)
+  ) {
+    throw new Error(
+      `${contexto}: el campo "${campo}" debe ser una lista no vacía de strings no vacíos`,
+    );
+  }
+  return value as string[];
 }
 
 function exigirNumero(raw: Record<string, unknown>, campo: string, contexto: string): number {
@@ -759,6 +792,8 @@ function parseAssert(raw: unknown, contexto: string): Assert {
       return { kind: "contiene_texto", texto: exigirString(raw, "texto", contexto) };
     case "no_contiene_texto":
       return { kind: "no_contiene_texto", texto: exigirString(raw, "texto", contexto) };
+    case "contiene_alguno":
+      return { kind: "contiene_alguno", textos: exigirListaDeStrings(raw, "textos", contexto) };
     case "estructura_grid": {
       const columnas = exigirNumero(raw, "columnas", contexto);
       if (!Number.isInteger(columnas) || columnas < 2) {

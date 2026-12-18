@@ -1223,3 +1223,38 @@ describe("los textos ignoran los comentarios de código", () => {
     expect(resultado.detalle.find((d) => d.id === "sin-full")?.passed).toBe(true);
   });
 });
+
+describe("contiene_alguno", () => {
+  const check = checkGuard({
+    id: "contexto",
+    assert: {
+      kind: "contiene_alguno",
+      textos: ["aria-labelledby", "aria-describedby"],
+    },
+  });
+
+  const evaluar = (html: string) =>
+    grado(
+      {
+        artefactos: artefactos({ "src/card.njk": html }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [check] },
+    ).detalle.find((d) => d.id === "contexto")?.passed;
+
+  it("pasa con el primero", () => {
+    expect(evaluar('<a aria-labelledby="b t">Ver más</a>')).toBe(true);
+  });
+
+  it("pasa con el segundo", () => {
+    expect(evaluar('<a aria-describedby="t">Ver más</a>')).toBe(true);
+  });
+
+  it("falla si no está ninguno", () => {
+    expect(evaluar('<a href="#">Ver más</a>')).toBe(false);
+  });
+
+  it("no cuenta un comentario que nombra el atributo", () => {
+    expect(evaluar("{# usa aria-labelledby #}<a href='#'>Ver más</a>")).toBe(false);
+  });
+});

@@ -306,6 +306,11 @@ Tras todos los tests, compila un reporte de accesibilidad:
 ### Botones
 - [ ] Elemento `<button>` (no `<div>` ni `<a>` salvo que enlace)
 - [ ] Etiqueta clara (verbo en infinitivo, 1-2 palabras, no mayúsculas)
+- [ ] Si el texto es genérico y se repite («Ver más», «Más», «Leer más», «Ver detalle»), el nombre accesible incluye el título del elemento que abre:
+  - `aria-labelledby="<id-del-boton> <id-del-titulo>"`: el nombre pasa a ser «Ver más Título de la card». Incluye el `id` del propio botón para no perder el texto visible (WCAG 2.5.3, «Label in Name»).
+  - `aria-describedby="<id-del-titulo>"`: el nombre sigue siendo «Ver más» y la descripción añade «Título de la card».
+- [ ] El destino es el título **padre** de la acción: el `h3` de la card, el `h2` de la sección o el título del grupo. No apuntes al `h1` de la página ni a un texto genérico.
+- [ ] No uses un `aria-label` fijo para esto: se desincroniza del título visible y duplica texto. Si el botón no tiene título padre, dale un nombre propio («Ver detalle de la noticia»).
 - [ ] Si lleva icono + texto: `aria-hidden=true` en SVG
 - [ ] Si lleva solo icono: `role=img` + `aria-label`
 - [ ] Si `target=_blank`: atributo `title` avisando
@@ -358,6 +363,18 @@ Tras todos los tests, compila un reporte de accesibilidad:
 - [ ] Migas de pan con `<nav aria-label="Migas de pan">`
 - [ ] Paginación con `aria-label="Paginación de resultados"`
 - [ ] Menú móvil con `aria-expanded` y `aria-controls`
+
+### Listas y elementos repetidos
+- [ ] Un conjunto de elementos iguales (cards de noticias, accesos, items de una rejilla, enlaces de un listado) va en `<ul>` con un `<li>` por elemento, aunque cada elemento sea un `<div>` o un macro.
+- [ ] La rejilla se aplica al `<ul>` (`class="grid …"`), no a un `<div>` que envuelva `<li>` sueltos.
+- [ ] Si el CSS impide la lista (por ejemplo, `display: contents` que rompa el grid), conserva el papel con `role="list"`/`role="listitem"` y documenta la excepción.
+- [ ] No uses una pila de `<div>` hermanos para una colección: el lector de pantalla pierde el número de elementos y la posición («3 de 7»).
+
+### Jerarquía de encabezados
+- [ ] Un solo `h1` en el contenido: el título de la página.
+- [ ] `h2` para las secciones del contenido; `h3` para los títulos de card o de item dentro de una sección.
+- [ ] El `h2` del header/navegación (nombre de la app, «Menú principal») puede ir antes del `h1` del contenido: es otra zona y no rompe la jerarquía. No lo cuentes como un `h2` huérfano.
+- [ ] Un título de card que sea hermano de una sección (no está dentro de ella) puede ir en `h2` si la card es una sección de primer nivel; si es una card más de una colección, va en `h3`. No saltes de `h1` a `h3` sin un `h2` que agrupe.
 
 ### Contraste (recordatorio)
 - [ ] Texto sobre fondo blanco: usar colores `neutral-base` o más oscuros (4.5:1+)

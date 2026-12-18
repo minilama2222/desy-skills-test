@@ -173,6 +173,8 @@ function agujasDeAssert(assert: DetalleCheck["assert"]): string[] {
       return [assert.texto];
     case "no_contiene_texto":
       return [assert.texto];
+    case "contiene_alguno":
+      return assert.textos;
     case "estructura_grid":
       return ["grid"];
     case "declara_decision":

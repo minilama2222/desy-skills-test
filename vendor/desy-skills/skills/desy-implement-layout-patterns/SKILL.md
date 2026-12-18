@@ -432,6 +432,7 @@ Convención oficial de DESY (ver `_pattern.cards-misma-altura.njk`):
 **Reglas:**
 
 * `<ul>` con `<li>` por cada card (semántica de lista).
+* Las cards de una colección (noticias, accesos, trámites) van en `<ul>/<li>`, no en una pila de `<div>`; si el CSS impide la lista (por ejemplo, `display: contents` que rompa el grid), conserva el papel con `role="list"`/`role="listitem"` y documenta la excepción. Para el contexto de las acciones repetidas («Ver más», «Más»), ver `desy-validate-accessibility` → «Botones».
 * `grid-cols-2 lg:grid-cols-4` (mobile 2 cols, desktop 4 cols).
 * `content-stretch gap-base` — `content-stretch` hace que los items del grid tengan la misma altura; `gap-base` separa las celdas.
 * `h-full` en cada `<article>` para que el contenido crezca dentro del item.

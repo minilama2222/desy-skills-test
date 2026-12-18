@@ -200,7 +200,7 @@ Espera `items: []`. La llamada mínima correcta:
 - `componentSelect` — `{id, name, label, items: [{value, text}]}`
 - `componentLink` — **NO EXISTE como macro** — usa `<a class="c-link" href="...">...</a>` **solo para enlaces dentro de texto o en listas de enlaces**. Las acciones de página («Volver», «Cancelar», «Saltar», «Ver más») no son enlaces: son `componentButton` con `"classes": "c-button--transparent"` (y `href` si navegan).
 - `componentPill` — `{text, classes, type, href, ...}`
-- `componentCard` — patrón propio (ver `_examples.card.njk`). Si la card tiene un botón o más de un enlace, no uses `c-link--full` ni `hover:bg-neutral-light`: el título es `c-link` normal (ver `desy-implement-layout-patterns` → «Cards grid (misma altura)»). El icono de card va a 36 px en escritorio (`w-6 h-6 lg:w-9 lg:h-9`); ver `desy-styles-reference` → «Iconografía».
+- `componentCard` — **usa el macro de la librería** con `caller` (y `super`/`sub`/`left`/`right`); no crees un macro nuevo que reescriba el `<article>`. Si necesitas una variante con nombre, envuelve `componentCard` y pásale el `caller`. Ver `_examples.card.njk` (`withButton` es la card con botón al pie). Si la card tiene un botón o más de un enlace, no uses `c-link--full` ni `hover:bg-neutral-light`: el título es `c-link` normal (ver `desy-implement-layout-patterns` → «Cards grid (misma altura)»). Si el botón tiene texto genérico («Ver más», «Más»), apunta al título con `aria-labelledby` o `aria-describedby` (ver `desy-validate-accessibility` → «Botones»). El icono de card va a 36 px en escritorio (`w-6 h-6 lg:w-9 lg:h-9`); ver `desy-styles-reference` → «Iconografía».
 
 ### Enlaces externos (flecha diagonal)
 

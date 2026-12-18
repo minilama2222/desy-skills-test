@@ -134,6 +134,11 @@ export function trazaDeAssert(assert: Assert): TrazaCheck {
         exige: `El artefacto no contiene el texto «${assert.texto}».`,
         tumba: `el texto «${assert.texto}» aparece (comparado sin contar espacios repetidos)`,
       };
+    case "contiene_alguno":
+      return {
+        exige: `El artefacto contiene al menos uno de: ${assert.textos.map((t) => `«${t}»`).join(", ")}.`,
+        tumba: `no aparece ninguno de: ${assert.textos.map((t) => `«${t}»`).join(", ")} (comparado sin contar espacios repetidos)`,
+      };
     case "declara_decision":
       return {
         exige: `El texto de la decisión declara «${assert.valor}».`,

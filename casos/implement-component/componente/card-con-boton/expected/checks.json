@@ -34,7 +34,7 @@
       "id": "boton-contexto",
       "severity": "quality",
       "weight": 1,
-      "assert": { "kind": "contiene_texto", "texto": "aria-labelledby" }
+      "assert": { "kind": "contiene_alguno", "textos": ["aria-labelledby", "aria-describedby"] }
     },
     {
       "id": "icono-36",

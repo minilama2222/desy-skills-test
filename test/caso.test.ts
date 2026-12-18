@@ -537,3 +537,32 @@ describe("Caso", () => {
     expect(caso.tipo).toBe("caso-pagina");
   });
 });
+
+describe("contiene_alguno", () => {
+  const check = (assert: unknown) =>
+    JSON.stringify({
+      checks: [{ id: "contexto", severity: "quality", weight: 1, assert }],
+    });
+
+  it("parsea la lista de textos alternativos", () => {
+    const checks = parseChecks(
+      check({ kind: "contiene_alguno", textos: ["aria-labelledby", "aria-describedby"] }),
+    );
+    expect(checks[0]?.assert).toEqual({
+      kind: "contiene_alguno",
+      textos: ["aria-labelledby", "aria-describedby"],
+    });
+  });
+
+  it("rechaza una lista vacía", () => {
+    expect(() => parseChecks(check({ kind: "contiene_alguno", textos: [] }))).toThrow(
+      /textos/i,
+    );
+  });
+
+  it("rechaza un texto no string", () => {
+    expect(() =>
+      parseChecks(check({ kind: "contiene_alguno", textos: ["aria-labelledby", 3] })),
+    ).toThrow(/textos/i);
+  });
+});

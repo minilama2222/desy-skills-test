@@ -336,6 +336,12 @@ function evaluar(
       return !normalizarEspacios(sinComentariosDeCodigo(htmlText)).includes(
         normalizarEspacios(assert.texto),
       );
+    case "contiene_alguno": {
+      // Alternativa válida: `aria-labelledby` o `aria-describedby` para el
+      // contexto de una acción repetida. Los comentarios no cuentan.
+      const limpio = normalizarEspacios(sinComentariosDeCodigo(htmlText));
+      return assert.textos.some((texto) => limpio.includes(normalizarEspacios(texto)));
+    }
     case "declara_decision":
       return textoDeclara(htmlText, assert.valor);
     case "no_declara_decision":
