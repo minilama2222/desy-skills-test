@@ -51,6 +51,33 @@ Dos fallos distintos, y solo uno es del SUT:
 siendo alta en `card-con-boton`, `tabla` y `boton-primario`: una entrega mala de
 tres no hunde el Caso, pero impide decir «3/3».
 
+## Re-medida de `card-icono` tras ajustar prompt y check
+
+Prompt: «4 notificaciones» va en `<strong>` (semibold, sin `font-bold`).
+`icono-24`: acepta `w-6 h-6` o `w-6` + `aspect-square`.
+
+`card-icono --n 3` contra el pin `48e7a69`:
+
+| Ejecución | Grade | Fallos |
+|---|---|---|
+| 5 | **EXCELENTE** | — |
+| 6 | BUENO | `titulo-c-h3` (usa `h4.c-h4`) |
+| 7 | INACEPTABLE | `usa-macro-card` (macro propio) |
+
+Los dos arreglos funcionan: `detalle-en-negrita` ya no falla en ninguna
+(antes 4/4) e `icono-24` tampoco (antes 1/4). Quedan dos fallos reales, no de
+check:
+
+- **`titulo-c-h3`**: la Ejecución 6 pone el título en `h4.c-h4`; el Gold y el
+  patrón usan `h3.c-h3`.
+- **`usa-macro-card`**: la Ejecución 7 escribe la card a mano en un macro
+  propio; el guard la caza.
+
+Con la regla actual del veredicto (`alguna entrega correcta ⇒ PASA`), la suite
+de 19 quedaría **19/19 PASA**; pero `card-icono` está **1/3** y `pasaSostenido`
+no lo daría por sostenido. El scorecard de `reports/suite` sigue siendo el
+18/19 hasta que se vuelva a correr la suite completa.
+
 ## Lectura
 
 - La suite sube de **16/18** a **18/19**: el único rojo es `card-icono`.
