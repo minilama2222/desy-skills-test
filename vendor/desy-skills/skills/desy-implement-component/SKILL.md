@@ -193,6 +193,57 @@ Espera `items: []`. La llamada mínima correcta:
 - El ejemplo es un **subconjunto**: la lista completa está en
   `params.table-advanced.yaml` y `params.pagination.yaml`.
 
+### Macros con `caller` (solo `desy-html`)
+
+`componentCard`, `componentModal`, `componentDialog`, `componentDropdown`,
+`componentDetails`, `componentAlert`, `componentItem`, `componentMediaObject`,
+`componentFieldset` y `componentTooltip` reciben el contenido como **bloque
+Nunjucks** (`caller`), no como un parámetro de texto. Se usan con `call`:
+
+```njk
+{% call componentCard({
+  "classes": "h-full",
+  "containerClasses": "p-base border border-neutral-base rounded-sm"
+}) %}
+  <h3 class="c-h3"><a href="#" class="c-link">Título</a></h3>
+  <div class="prose max-w-none"><p>Texto.</p></div>
+{% endcall %}
+```
+
+`caller` es el **slot** del macro: el macro decide dónde va el contenido; tú
+pasas un bloque que puede contener HTML y otras llamadas a macros. No es un
+dato: no lo pases como `title` o `text`. Algunos `_examples` lo pasan como
+string pre-renderizado (`{% set contenido %}…{% endset %}` + `caller:
+contenido`); eso vale si el contenido ya está montado, pero para anidar usa el
+bloque.
+
+Si necesitas una variante con nombre, **envuelve** el macro y pasa el bloque:
+
+```njk
+{% macro componentCardTramite(params) %}
+  {% call componentCard({
+    "classes": "h-full",
+    "containerClasses": "flex flex-col p-base bg-neutral-light"
+  }) %}
+    <h3 class="c-h3"><a href="{{ params.href }}" class="c-link">{{ params.title }}</a></h3>
+    <div class="prose max-w-none"><p>{{ params.text }}</p></div>
+  {% endcall %}
+{% endmacro %}
+```
+
+**No copies el HTML del macro.** Si escribes el `<article>`, el `<section>` o el
+`<div class="c-…">` que el macro ya genera, estás reescribiendo el componente:
+pierdes sus parámetros, sus clases y sus actualizaciones. El wrapper solo
+aporta datos y contenido; el macro aporta la estructura.
+
+Para el resto de macros con `caller` en `desy-html`, el patrón es el mismo:
+mira el `_examples.<componente>.njk` de la librería y envuelve, no copies.
+
+**Esto es de `desy-html` (Nunjucks).** En `desy-angular` no hay `caller`: el
+contenido se pasa con proyección (`<ng-content>`) o con inputs/`ng-template`
+según el componente. No traduzcas `{% call %}` a Angular; para Ionic, la API de
+la librería.
+
 ### Macros atómicos (siguen el patrón directo)
 
 - `componentButton` — `{text, classes, href, type, disabled, ...}`
@@ -200,7 +251,7 @@ Espera `items: []`. La llamada mínima correcta:
 - `componentSelect` — `{id, name, label, items: [{value, text}]}`
 - `componentLink` — **NO EXISTE como macro** — usa `<a class="c-link" href="...">...</a>` **solo para enlaces dentro de texto o en listas de enlaces**. Las acciones de página («Volver», «Cancelar», «Saltar», «Ver más») no son enlaces: son `componentButton` con `"classes": "c-button--transparent"` (y `href` si navegan).
 - `componentPill` — `{text, classes, type, href, ...}`
-- `componentCard` — **usa el macro de la librería** con `caller` (y `super`/`sub`/`left`/`right`); no crees un macro nuevo que reescriba el `<article>`. Si necesitas una variante con nombre, envuelve `componentCard` y pásale el `caller`. Ver `_examples.card.njk` (`withButton` es la card con botón al pie). Si la card tiene un botón o más de un enlace, no uses `c-link--full` ni `hover:bg-neutral-light`: el título es `c-link` normal (ver `desy-implement-layout-patterns` → «Cards grid (misma altura)»). Si el botón tiene texto genérico («Ver más», «Más»), apunta al título con `aria-labelledby` o `aria-describedby` (ver `desy-validate-accessibility` → «Botones»). El icono de card va a 36 px en escritorio (`w-6 h-6 lg:w-9 lg:h-9`); ver `desy-styles-reference` → «Iconografía».
+- `componentCard` — **usa el macro de la librería** con `caller` (y `super`/`sub`/`left`/`right`); no crees un macro nuevo que reescriba el `<article>`. Para envolverlo, ver «Macros con `caller` (solo `desy-html`)». Ver `_examples.card.njk` (`withButton` es la card con botón al pie). Si la card tiene un botón o más de un enlace, no uses `c-link--full` ni `hover:bg-neutral-light`: el título es `c-link` normal (ver `desy-implement-layout-patterns` → «Cards grid (misma altura)»). Si el botón tiene texto genérico («Ver más», «Más»), apunta al título con `aria-labelledby` o `aria-describedby` (ver `desy-validate-accessibility` → «Botones»). El icono de card va a 36 px en escritorio (`w-6 h-6 lg:w-9 lg:h-9`); ver `desy-styles-reference` → «Iconografía».
 
 ### Enlaces externos (flecha diagonal)
 

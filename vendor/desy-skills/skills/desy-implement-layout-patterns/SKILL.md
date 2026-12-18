@@ -403,27 +403,40 @@ Convención oficial de DESY (ver `_pattern.cabecera-editar.njk` y `_pattern.cabe
 
 Convención oficial de DESY (ver `_pattern.cards-misma-altura.njk`):
 
-```html
+> **No copies el `<article>` a mano.** Es el HTML que genera `componentCard`;
+> usa el macro con `{% call %}` (ver `desy-implement-component` → «Macros con
+> `caller` (solo `desy-html`)»). El ejemplo queda para leer la estructura y las
+> clases.
+
+```njk
+{% from "components/card/_macro.card.njk" import componentCard %}
+
 <ul class="grid grid-cols-2 lg:grid-cols-4 content-stretch gap-base">
   <li>
-    <article class="h-full p-base border border-neutral-base rounded-sm relative hover:bg-neutral-light">
+    {% call componentCard({
+      "classes": "h-full",
+      "containerClasses": "h-full p-base border border-neutral-base rounded-sm relative hover:bg-neutral-light"
+    }) %}
       <h3 id="titulo-card-1" class="c-h3">
         <a href="#" class="c-link c-link--full">Servicios sociales</a>
       </h3>
       <div class="prose max-w-none mb-base">
         <p>Información de discapacidad, dependencia y hogares.</p>
       </div>
-    </article>
+    {% endcall %}
   </li>
   <li>
-    <article class="h-full p-base border border-neutral-base rounded-sm relative hover:bg-neutral-light">
+    {% call componentCard({
+      "classes": "h-full",
+      "containerClasses": "h-full p-base border border-neutral-base rounded-sm relative hover:bg-neutral-light"
+    }) %}
       <h3 id="titulo-card-2" class="c-h3">
         <a href="#" class="c-link c-link--full">Oposiciones</a>
       </h3>
       <div class="prose max-w-none mb-base">
         <p>Consulta las próximas oposiciones.</p>
       </div>
-    </article>
+    {% endcall %}
   </li>
   <!-- ... más cards ... -->
 </ul>
