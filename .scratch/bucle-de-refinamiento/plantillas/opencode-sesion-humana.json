@@ -143,16 +143,6 @@
     },
     {
       "action": "external_directory",
-      "resource": "/root/work/desy-skills*/*",
-      "effect": "deny"
-    },
-    {
-      "action": "read",
-      "resource": "/root/work/desy-skills*/*",
-      "effect": "deny"
-    },
-    {
-      "action": "external_directory",
       "resource": "/root/work/desy-html-starter/*",
       "effect": "deny"
     },
@@ -188,11 +178,6 @@
     },
     {
       "action": "shell",
-      "resource": "find /root/work/desy-skills*",
-      "effect": "deny"
-    },
-    {
-      "action": "shell",
       "resource": "find /root/work/desy-html-starter*",
       "effect": "deny"
     },
@@ -218,11 +203,6 @@
     },
     {
       "action": "shell",
-      "resource": "grep * /root/work/desy-skills*",
-      "effect": "deny"
-    },
-    {
-      "action": "shell",
       "resource": "grep * /root/work/desy-html-starter*",
       "effect": "deny"
     },
@@ -237,8 +217,113 @@
       "effect": "deny"
     },
     {
+      "action": "external_directory",
+      "resource": "/root/work/desy-skills-human-*/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-skills-human-*/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/work/desy-skills-test/.scratch/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-skills-test/.scratch/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/work/desy-skills-test/reports/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-skills-test/reports/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/work/desy-skills-test/vendor/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-skills-test/vendor/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/work/desy-skills/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-skills/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/root/work/desy-skills-card-*/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/root/work/desy-skills-card-*/*",
+      "effect": "deny"
+    },
+    {
       "action": "shell",
-      "resource": "*desy-skills-test*",
+      "resource": "find /root/work/desy-skills-human-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/work/desy-skills-test/.scratch/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/work/desy-skills-test/reports/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/work/desy-skills/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "find /root/work/desy-skills-card-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/work/desy-skills-human-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/work/desy-skills-test/.scratch/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/work/desy-skills-test/reports/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/work/desy-skills/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "grep * /root/work/desy-skills-card-*",
       "effect": "deny"
     },
     {
@@ -248,12 +333,32 @@
     },
     {
       "action": "shell",
-      "resource": "*desy-skills-iconos*",
+      "resource": "*desy-skills-test/.scratch*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills-test/reports*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills-test/vendor*",
       "effect": "deny"
     },
     {
       "action": "shell",
       "resource": "*desy-skills/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills-card-*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*desy-skills-iconos*",
       "effect": "deny"
     }
   ]
