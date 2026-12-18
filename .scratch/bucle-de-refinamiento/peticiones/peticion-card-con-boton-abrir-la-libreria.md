@@ -4,7 +4,7 @@
 
 **Origen:** Caso `implement-component/card-con-boton`, checks `usa-macro-card` y `boton-transparente`, Ejecución 1 del pin `638f61a` (árbol `2b4423bc…`)
 
-**Estado:** propuesta
+**Estado:** medida — 6/6 EXCELENTE en dos corridas de 3; PR #64 abierto. Pendiente de merge y `bump-pin`.
 
 ---
 
@@ -100,4 +100,23 @@ En la línea de `componentCard`:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Pendiente.
+Medida en el worktree `improve/card-con-boton` (PR #64, commit `ad2db56`) con
+`card-con-boton --n 3 --skills-local`, dos corridas consecutivas:
+
+| Corrida | Ejecuciones | Grade | `componentCard` | `c-button--transparent` | Fallos |
+|---|---|---|---|---|---|
+| 1 | 7, 8, 9 | 3/3 EXCELENTE | sí | sí | — |
+| 2 | 10, 11, 12 | 3/3 EXCELENTE | sí | sí | — |
+
+**6/6 entregas EXCELENTE**, sin `usa-macro-card` ni `boton-transparente`. Las
+seis leen `node_modules/desy-html/.../card/` con `read` (5–9 lecturas por
+entrega). La Ejecución 11 hizo 8 globs vacíos sobre `node_modules` y aun así
+siguió con `read` (13 lecturas): la nota de «Cómo abrirla» funciona incluso
+cuando el SUT insiste con el glob.
+
+El check `boton-transparente` sigue sin prescribirse en la prosa; las seis
+entregas lo cumplen porque leen `_examples.card.njk` (`withButton`), no porque
+el skill imponga la clase.
+
+Falta mergear #64, `bump-pin` y correr la suite de 19 para que el scorecard lo
+recoja.

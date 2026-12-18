@@ -1,7 +1,7 @@
 # Ciclo: implement-component-card-con-boton
 
-**Estado:** abierto
-**Fase:** 2
+**Estado:** pendiente-merge
+**Fase:** 5
 **Base:** 2b4423bc5147c7721f905207eda30fc73b190698518295392beb0a31309976a4
 **Skills en foco:** implement-component
 **Casos:** card-con-boton
@@ -19,3 +19,9 @@ botón; solo el descubrimiento de la librería y el nombre accesible.
 
 | Fecha | Versión | Caso | Entregas | Veredicto |
 |---|---|---|---|---|
+| 2026-12-18 | worktree `improve/card-con-boton` (`ad2db56`) | card-con-boton | 3 (7–9) | 3/3 EXCELENTE |
+| 2026-12-18 | worktree `improve/card-con-boton` (`ad2db56`) | card-con-boton | 3 (10–12) | 3/3 EXCELENTE |
+
+**PASA sostenido:** 6/6 EXCELENTE en dos corridas de 3. Sin `usa-macro-card`
+ni `boton-transparente`. Pendiente el merge de #64, el `bump-pin` y la suite
+de 19.
