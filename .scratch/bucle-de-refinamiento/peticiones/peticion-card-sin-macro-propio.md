@@ -12,9 +12,8 @@ suspendieron por `usa-macro-card`: cada una se inventó un macro
 llamar a `componentCard`. Los guards de la condición (`card-sin-full`,
 `card-sin-hover`) pasaron: el fallo no es `c-link--full`, es el macro.
 
-**Estado:** medida en worktree; pendiente de PR/merge. La línea cambiada está en
-`/root/work/desy-skills-card-caller` (rama `improve/card-caller`, commit
-`10e91c8`).
+**Estado:** aplicada — PR #60 mergeado en `f82e4a8`; incluida en el pin
+`48e7a69`.
 
 ---
 
@@ -108,14 +107,11 @@ En «Macros atómicos (siguen el patrón directo)»:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Medida en `improve/card-caller` (commit `10e91c8`) con
-`card-con-boton --n 2 --skills-local`:
+Aplicada y mergeada: PR #60 (`f82e4a8`), pin `48e7a69`. Medida final con el
+Caso `card-con-boton --n 2` contra el pin: **2/2 EXCELENTE**; las dos
+ejecuciones envuelven `componentCard` y pasan `usa-macro-card`, `card-sin-full`,
+`card-sin-hover`, `boton-transparente`, `boton-contexto`, iconos y `h-full`.
+La ejecución 6 usa `aria-labelledby`; el Caso acepta también
+`aria-describedby` desde `contiene_alguno`.
 
-- **Ejecución 3: EXCELENTE.** Envuelve `componentCard` y le pasa el `caller`;
-  título `c-link`, botón transparente con `aria-labelledby`, icono 24/36,
-  `h-full`; sin `c-link--full` ni hover en el código.
-- **Ejecución 4: INACEPTABLE.** Macro propio que no llama a `componentCard` y
-  botón no transparente.
-
-La Petición mueve al SUT a usar el macro de la librería. Queda el PR y el
-`bump-pin`; no se toca el Caso ni el prompt.
+No se toca el Caso ni el prompt.

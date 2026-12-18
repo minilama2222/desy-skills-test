@@ -96,13 +96,34 @@ comentario) y el replay daba 1 deriva; el arreglo de los positivos será otra
 Petición, con su re-medida. Con el cambio actual, `replay-grader` sigue en
 **54/54** con el mismo Grade.
 
+## Tercera medida (pin `48e7a69`, las dos Peticiones mergeadas)
+
+`main` de `desy-skills` en `48e7a69` (PR #60 y #61, este último llevado a main
+en #62). Pin bumpeado y `run --n 2` contra el pin:
+
+| Ejecución | Grade | Qué pasó |
+|---|---|---|
+| 5 | **EXCELENTE** | Envuelve `componentCard` en `componentCardTramite`, pasa el `caller`, título `c-link`, botón transparente con `aria-labelledby`, icono 24/36 y `h-full`; todos los guards y quality en verde |
+| 6 | **EXCELENTE** | Igual, con `aria-labelledby` y el comentario que dice que no usa `c-link--full`; el assert negativo ya no lo lee |
+
+**2/2 EXCELENTE**. Es la primera vez que el Caso sale entero en verde con el
+pin: la ejecución 5 viene de la prosa de `componentCard` con `caller`; la 6
+demuestra que el arreglo de comentarios de `no_contiene_texto` no la tumba. El
+`boton-contexto` pasa con `aria-labelledby`; el assert nuevo `contiene_alguno`
+acepta también `aria-describedby`, que es la forma del gold de
+`inicio-de-portal`.
+
 ## Cierre
 
-El Caso mide lo que tiene que medir: la condición se cumple en las ejecuciones
-que usan el macro, y el guard que suspende es el del macro o el del botón. Queda
-como guardarraíl del lado «card con botón». La Petición
+El Caso mide lo que tiene que medir: la condición se cumple en las dos
+ejecuciones, el macro es `componentCard` y el botón tiene contexto. Queda como
+guardarraíl del lado «card con botón». La Petición
 [`peticion-card-sin-macro-propio`](../peticiones/peticion-card-sin-macro-propio.md)
-está medida en el worktree y lista para PR; no se toca el Caso ni el prompt.
+está aplicada y mergeada; la de
+[`accesibilidad-acciones-repetidas`](../peticiones/peticion-accesibilidad-acciones-repetidas.md)
+también, y el Caso ya acepta las dos formas de contexto.
 
 No se ha vuelto a correr la suite de 19 Casos: el replay cubre la no-deriva del
-grader y las medidas puntuales cubren el Caso nuevo.
+grader y las medidas puntuales cubren el Caso nuevo. La prosa de listas y
+jerarquía de encabezados no se ha medido en una página; la próxima sesión humana
+con cards repetidas es su medida natural.

@@ -14,7 +14,8 @@ puso las dos cards de Actualidad en `<div>` en vez de `<ul><li>`; y usó un
 `h2.c-h3` para el título del card lateral. El mantenedor aclaró que las tres
 cosas son reglas generales de accesibilidad, no caprichos del gold.
 
-**Estado:** propuesta.
+**Estado:** aplicada — PR #61 mergeado en `improve/card-caller` y llevado a
+`main` en #62 (`48e7a69`); pin `48e7a69`.
 
 ---
 
@@ -140,4 +141,14 @@ Añadir:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Pendiente.
+Aplicada y mergeada: PR #61 (`improve/card-caller`) y #62 (main `48e7a69`);
+pin `48e7a69`.
+
+- **Acciones repetidas y `boton-contexto`:** el Caso `card-con-boton --n 2`
+  contra el pin da **2/2 EXCELENTE**; las dos ejecuciones pasan
+  `boton-contexto` con `aria-labelledby`. El Caso acepta también
+  `aria-describedby` desde el assert `contiene_alguno`, que es la forma del
+  gold de `inicio-de-portal`.
+- **Listas y jerarquía:** la prosa está en el pin, pero no se ha medido en una
+  página; la próxima sesión humana con cards repetidas es su medida natural.
+  No se toca ningún Caso por estas dos reglas.
