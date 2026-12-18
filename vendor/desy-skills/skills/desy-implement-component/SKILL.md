@@ -251,7 +251,7 @@ la librería.
 - `componentSelect` — `{id, name, label, items: [{value, text}]}`
 - `componentLink` — **NO EXISTE como macro** — usa `<a class="c-link" href="...">...</a>` **solo para enlaces dentro de texto o en listas de enlaces**. Las acciones de página («Volver», «Cancelar», «Saltar», «Ver más») no son enlaces: son `componentButton` con `"classes": "c-button--transparent"` (y `href` si navegan).
 - `componentPill` — `{text, classes, type, href, ...}`
-- `componentCard` — **usa el macro de la librería** con `caller` (y `super`/`sub`/`left`/`right`); no crees un macro nuevo que reescriba el `<article>`. Para envolverlo, ver «Macros con `caller` (solo `desy-html`)». Ver `_examples.card.njk` (`withButton` es la card con botón al pie). Si la card tiene un botón o más de un enlace, no uses `c-link--full` ni `hover:bg-neutral-light`: el título es `c-link` normal (ver `desy-implement-layout-patterns` → «Cards grid (misma altura)»). Si el botón tiene texto genérico («Ver más», «Más»), apunta al título con `aria-labelledby` o `aria-describedby` (ver `desy-validate-accessibility` → «Botones»). El icono de card va a 36 px en escritorio (`w-6 h-6 lg:w-9 lg:h-9`); ver `desy-styles-reference` → «Iconografía».
+- `componentCard` — **usa el macro de la librería** con `caller` (y `super`/`sub`/`left`/`right`); no crees un macro nuevo que reescriba el `<article>`. Para envolverlo, ver «Macros con `caller` (solo `desy-html`)». Ver `_examples.card.njk` (`withButton` es la card con botón al pie). Si la card tiene un botón o más de un enlace, no uses `c-link--full` ni `hover:bg-neutral-light`: el título es `c-link` normal (ver `desy-implement-layout-patterns` → «Cards grid (misma altura)»). Si el botón tiene texto genérico («Leer más», «Ver más», «Más» o similar), apunta al título con `aria-labelledby` o `aria-describedby` (ver `desy-validate-accessibility` → «Botones»). El icono de card va a 36 px en escritorio (`w-6 h-6 lg:w-9 lg:h-9`); ver `desy-styles-reference` → «Iconografía».
 
 ### Enlaces externos (flecha diagonal)
 
@@ -336,6 +336,13 @@ equivalente de la librería). La doc oficial sigue el patrón
 `https://desy.aragon.es/angular-md/demo-<nombre>.md` para Angular; el catálogo
 completo está en `https://desy.aragon.es/componentes.html.md`.
 
+**Cómo abrirla.** `node_modules` está ignorado por los globs del agente: un
+`glob` sobre `node_modules/...` puede devolver «No files found» aunque la
+carpeta exista. No es un macro ausente. Ábrela con `read` sobre la carpeta
+(`node_modules/desy-html/src/templates/components/<X>/`) o con `ls`/`cat` en
+bash. Los `src/templates/components/test-component*` del starter son andamiaje
+de prueba, no la librería: no los copies como modelo.
+
 ### Paso 2: Lee el yaml y los ejemplos
 
 `params.<X>.yaml` es la **lista completa de parámetros**; `_examples.<X>.njk`
@@ -348,6 +355,10 @@ ls node_modules/desy-html/src/templates/components/
 cat node_modules/desy-html/src/templates/components/table-advanced/params.table-advanced.yaml
 cat node_modules/desy-html/src/templates/components/table-advanced/_examples.table-advanced.njk
 ```
+
+Si no puedes usar `cat`, `read` sobre la carpeta y luego sobre
+`params.<X>.yaml` y `_examples.<X>.njk`. El `glob` no es la vía para
+`node_modules`.
 
 ### Paso 3: Adapta los parámetros
 
