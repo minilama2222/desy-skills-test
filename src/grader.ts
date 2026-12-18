@@ -331,7 +331,11 @@ function evaluar(
     case "contiene_texto":
       return normalizarEspacios(htmlText).includes(normalizarEspacios(assert.texto));
     case "no_contiene_texto":
-      return !normalizarEspacios(htmlText).includes(normalizarEspacios(assert.texto));
+      // Un comentario que dice «no lleva c-link--full» no es una card con
+      // `c-link--full`: el hecho negativo se mide sobre el código renderizable.
+      return !normalizarEspacios(sinComentariosDeCodigo(htmlText)).includes(
+        normalizarEspacios(assert.texto),
+      );
     case "declara_decision":
       return textoDeclara(htmlText, assert.valor);
     case "no_declara_decision":

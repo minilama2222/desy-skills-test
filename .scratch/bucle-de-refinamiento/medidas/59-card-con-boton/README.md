@@ -63,13 +63,46 @@ Corrección en `desy-skills-test`:
 - `npm run replay-grader`: **54/54** Ejecuciones de la suite re-graduadas con el
   mismo Grade. El cambio no mueve ninguna medida guardada.
 
+## Segunda medida (Petición aplicada en un worktree)
+
+Worktree `/root/work/desy-skills-card-caller` (rama `improve/card-caller`,
+commit `10e91c8`): la línea de `componentCard` pasa a decir «usa el macro de la
+librería con `caller`; no crees un macro que reescriba el `<article>`» y nombra
+`withButton`. `run --n 2 --skills-local` contra ese árbol:
+
+| Ejecución | Grade | Qué pasó |
+|---|---|---|
+| 3 | **EXCELENTE** | Envuelve `componentCard` en `componentCardTramite` y le pasa el `caller`; título `c-link`, botón `c-button--transparent` con `aria-labelledby`, icono 24/36, `h-full`; sin `c-link--full` ni hover en el código |
+| 4 | **INACEPTABLE** | Sigue con un macro propio (`card-tramite`) que no llama a `componentCard` (`usa-macro-card`) y el botón no es `c-button--transparent` (`boton-transparente`) |
+
+La Petición mueve al SUT: una de las dos ejecuciones usa el macro de la
+librería y cumple la condición entera. La otra mantiene el fallo de macro, que
+es el que la Petición ataca; no es un fallo del Caso.
+
+### El comentario que tumbaba la ejecución 3
+
+La ejecución 3 escribió en el macro:
+
+```
+{# La card NO es clicable entera: no usa c-link--full ni hover:bg-neutral-light. #}
+```
+
+El assert `no_contiene_texto` buscaba el texto en el código **con comentarios**,
+así que la ejecución correcta suspendía por documentar la regla. Ahora
+`no_contiene_texto` quita comentarios Nunjucks, HTML, CSS y JS antes de buscar.
+`contiene_texto` se queda como estaba a propósito: cambiarlo movía
+`politicas-privacidad` 1 de la suite (su `texto-politica` solo estaba en un
+comentario) y el replay daba 1 deriva; el arreglo de los positivos será otra
+Petición, con su re-medida. Con el cambio actual, `replay-grader` sigue en
+**54/54** con el mismo Grade.
+
 ## Cierre
 
-El Caso mide lo que tiene que medir: la condición se cumple en las dos
-ejecuciones y el guard que suspende es el del macro. Queda como guardarraíl del
-lado «card con botón». El siguiente paso no es tocar el Caso, sino la prosa de
-`desy-implement-component` si se quiere atacar el macro propio; eso será otra
-Petición, con su propia medida.
+El Caso mide lo que tiene que medir: la condición se cumple en las ejecuciones
+que usan el macro, y el guard que suspende es el del macro o el del botón. Queda
+como guardarraíl del lado «card con botón». La Petición
+[`peticion-card-sin-macro-propio`](../peticiones/peticion-card-sin-macro-propio.md)
+está medida en el worktree y lista para PR; no se toca el Caso ni el prompt.
 
 No se ha vuelto a correr la suite de 19 Casos: el replay cubre la no-deriva del
-grader y la medida puntual cubre el Caso nuevo.
+grader y las medidas puntuales cubren el Caso nuevo.

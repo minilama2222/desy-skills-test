@@ -1180,3 +1180,46 @@ describe("los hechos estructurales miran el código, no la prosa", () => {
     expect(resultado.detalle.find((d) => d.id === "icono-36")?.passed).toBe(false);
   });
 });
+
+describe("los textos ignoran los comentarios de código", () => {
+  it("no_contiene_texto no falla por un comentario que dice que no se usa", () => {
+    const check = checkGuard({
+      id: "sin-full",
+      assert: { kind: "no_contiene_texto", texto: "c-link--full" },
+    });
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "src/card.njk": [
+            "{# La card no usa c-link--full ni hover:bg-neutral-light. #}",
+            '<a class="c-link">Título</a>',
+          ].join("\n"),
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [check] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "sin-full")?.passed).toBe(true);
+  });
+
+  it("no_contiene_texto no falla por un comentario HTML", () => {
+    const check = checkGuard({
+      id: "sin-full",
+      assert: { kind: "no_contiene_texto", texto: "c-link--full" },
+    });
+    const resultado = grado(
+      {
+        artefactos: artefactos({
+          "index.html": htmlValidoPagina(
+            '<!-- la card no lleva c-link--full --><a class="c-link">Título</a>',
+          ),
+        }),
+        transcript: transcript(),
+      },
+      { tipo: "caso-componente", checks: [check] },
+    );
+
+    expect(resultado.detalle.find((d) => d.id === "sin-full")?.passed).toBe(true);
+  });
+});
