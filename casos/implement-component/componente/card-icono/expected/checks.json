@@ -34,7 +34,7 @@
       "id": "icono-24",
       "severity": "quality",
       "weight": 1,
-      "assert": { "kind": "contiene_texto", "texto": "w-6 h-6" }
+      "assert": { "kind": "contiene_alguno", "textos": ["w-6 h-6", "aspect-square"] }
     },
     {
       "id": "icono-decorativo",

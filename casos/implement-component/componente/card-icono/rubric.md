@@ -49,12 +49,14 @@ enlace y ningún botón**. Estas cards de acceso no llevan botón; el título es
 
 - **icono-36**: el icono de card lleva `lg:w-9` (36 px en escritorio). La página
   oficial de Iconos fija 36 para cards; 32 es el tamaño de ítem. Peso 2.
-- **icono-24**: el icono lleva `w-6 h-6` (24 px en móvil). Peso 1.
+- **icono-24**: el icono mide 24 px en móvil con `w-6 h-6` o con `w-6` +
+  `aspect-square` (el contenedor cuadrado da el alto). Peso 1.
 - **icono-decorativo**: el SVG lleva `aria-hidden` (icono de apoyo, no
   accionable). Peso 1.
 - **detalle-en-negrita**: «4 notificaciones» va en `<strong>`, que es el semibold
   de la librería y lo que usa el Gold. `font-bold` es bold (700), no el semibold
-  del Gold (600); el check busca el `<strong>` literal. Peso 1.
+  del Gold (600); el check busca el `<strong>` literal y el prompt ya dice
+  `<strong>` (semibold, sin `font-bold`) para que «negrita» no se confunda. Peso 1.
 - **link-con-underline**: el título es `c-link c-link--full`, con el subrayado
   del enlace. `c-link--no-underline` quita la affordance de enlace; el Gold no lo
   usa. El check busca la secuencia del Gold. Peso 1.

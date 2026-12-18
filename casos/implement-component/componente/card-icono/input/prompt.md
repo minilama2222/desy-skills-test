@@ -14,7 +14,8 @@ descripción y una línea de detalle:
 La card entera se puede pinchar y se resalta al pasar el ratón. **Estas cards no
 llevan botón ni otros enlaces dentro: el título es el único enlace**, así que el
 patrón «todo el card clicable» es el correcto. El icono es decorativo y mide 24
-px en móvil y 36 px en escritorio. «4 notificaciones» va en negrita. La lista va
+px en móvil y 36 px en escritorio. «4 notificaciones» va en `<strong>`
+(semibold, sin `font-bold`). La lista va
 en una lista semántica.
 
 Contexto:
