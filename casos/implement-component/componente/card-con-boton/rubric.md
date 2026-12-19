@@ -30,8 +30,10 @@ enlace único.
 ## Quality (puntúan hacia el Grade)
 
 - **boton-componente**: el botón es `componentButton` (una acción, no un
-  `c-link`). La variante —transparente, base o primaria— la decide la
-  referencia; el Gold usa `c-button c-button--transparent`, pero no es
+  `c-link`). En `desy-html`, si navega, lleva `href` y el macro renderiza un
+  `<a class="c-button">`; en `desy-angular`/`desy-ionic` puede ser un `<button>`
+  con router, sin `href`. La variante —transparente, base o primaria— la decide
+  la referencia; el Gold usa `c-button c-button--transparent`, pero no es
   obligatorio. Peso 2.
 - **boton-contexto**: el botón referencia el título de la card con
   `aria-labelledby` (id del botón + id del título) o `aria-describedby` (id del
