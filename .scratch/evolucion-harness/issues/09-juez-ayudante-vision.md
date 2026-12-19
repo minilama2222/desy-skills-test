@@ -6,9 +6,7 @@ anchura del Gold, la compare con el Gold-imagen y escriba una nota de opinión.
 
 **Blocked by:** —
 
-**Status:** needs-triage
-
-**Status depende de:** H3 abierto y H2 cerrado; H3 no está comprometido.
+**Status:** ready-for-agent
 
 - [ ] `npm run juez-visual -- --skill <skill> --case <caso>` captura la página generada con `agent-browser` a la anchura de `gold.captura.json`
 - [ ] Guarda la captura junto a la nota (`reports/juez/<skill>/<caso>-visual/`)
@@ -31,3 +29,10 @@ anchura del Gold, la compare con el Gold-imagen y escriba una nota de opinión.
   `capturar-gold`/`verificar-captura-gold` adaptados) y decidir qué imagen se
   adjunta al SUT; cuando exista, el juez visual podrá comparar cada captura con
   su Gold por viewport y escribir la anchura en la cabecera.
+
+## Comments
+
+### 19/12/2026 — H3 abierto
+
+El mantenedor abre H3 y aprueba este ticket el 19/12/2026; queda listo para
+implementar.

@@ -6,9 +6,7 @@ de opinión. **No** puntúa, no entra en el Scorecard y no bloquea nada.
 
 **Blocked by:** —
 
-**Status:** needs-triage
-
-**Status depende de:** H3 abierto y H2 cerrado; H3 no está comprometido.
+**Status:** ready-for-agent
 
 - [ ] `npm run juez -- --skill <skill> --case <caso>` lee una Ejecución (la última por defecto; `--ejecucion <n>` para otra)
 - [ ] Escribe `reports/juez/<skill>/<caso>.md` con «lo que veo», «lo que me chirría» (con la línea citada) y «lo que no puedo saber»
@@ -23,3 +21,10 @@ de opinión. **No** puntúa, no entra en el Scorecard y no bloquea nada.
 - El diseño vive en `spec.md`, «Juez ayudante (H3, no H1)».
 - Es un ayudante, no una tercera capa: si el humano no lo usa, no pasa nada; si
   lo usa, decide él.
+
+## Comments
+
+### 19/12/2026 — H3 abierto
+
+El mantenedor abre H3 y aprueba este ticket el 19/12/2026; queda listo para
+implementar.

@@ -42,7 +42,8 @@ no con fechas.
 - **H3 — el bucle de trabajo.** Tier rápido (≤5 min), pipeline fallo real →
   Caso, nightly acotado y **jueces ayudantes** de texto y de visión (leen y
   opinan; no puntúan, no entran en el gate). Entra cuando H2 esté cerrado; sus
-  primeros tickets son el 08 (texto) y el 09 (visión).
+  primeros tickets son el 08 (texto) y el 09 (visión). **Abierto el 19/12/2026:**
+  el mantenedor aprueba H3 y sus dos primeros tickets, el 08 y el 09.
 
 Fuera del plan: **matriz de modelos**. No hay presupuesto ni tiempo; un solo SUT
 y un solo modelo. El **juez LLM como tercera capa** también queda fuera: no
