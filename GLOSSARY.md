@@ -385,6 +385,19 @@ decide quien lo lee. Ver `src/informe.ts` y el ticket 06 del bucle de refinamien
 _Avoid_: llamarlo «scorecard» (el Scorecard es el agregado por Skill, no el
 detalle por Check); leerlo como un juicio del Skill.
 
+**Juez ayudante**:
+El comando a demanda `npm run juez -- --skill <skill> --case <caso>` (ticket 08 de
+H3): lee el Artefacto de una Ejecución, los Checks fallidos, la rúbrica y las
+secciones del skill ancladas, y escribe una nota de opinión en
+`reports/juez/<skill>/<caso>.md` con el modelo fijado en la cabecera
+(`Qwen/Qwen3-235B-A22B-Instruct-2507`). Devuelve tres secciones —«Lo que veo»,
+«Lo que me chirría» con la línea citada y «Lo que no puedo saber»— y **no**
+devuelve Grade, veredicto ni nota numérica. **Opina, no puntúa ni bloquea**: no
+escribe el Scorecard, no entra en `suite` ni en `precommit` y no toca
+`reports/suite` ni `reports/ejecuciones`.
+_Avoid_: leerlo como un Grade o un veredicto; meterlo en el gate; cambiarlo de
+modelo sin anotarlo (cambiar la cabecera invalida comparar notas).
+
 **Ancla de skill**:
 La sección concreta de un `SKILL.md` de la que un Caso declara depender para un
 Check, escrita en su `rubric.md` bajo `## Anclaje en desy-skills` como

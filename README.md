@@ -32,6 +32,7 @@ npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-deci
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
 npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
 npm run salud     # salud de los checks: siempre-pasa / siempre-falla por Caso y Check desde las Ejecuciones (report-only)
+npm run juez -- --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>]  # nota de opinión del juez ayudante (report-only, sin Grade ni Scorecard)
 npm run trigger   # set de trigger de los 12 skills (debe/no debe disparar) por el SUT; JSON + markdown en reports/trigger
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
 npm run replay-grader  # ¿el grader vuelve a dar el mismo Grade sobre la Evidencia guardada? (en el precommit)
@@ -517,6 +518,28 @@ anclaje por Check se anclaron en el ticket 12. Se conserva porque `verificar-cas
 sigue enumerando lo que hubiera en ella y falla si nombra un Caso que no existe o
 que ya está anclado: si alguien la usa, no puede quedarse desactualizada en silencio.
 
+
+## Juez ayudante
+
+`npm run juez -- --skill <skill> --case <caso>` es un comando **a demanda** que
+lee la última Ejecución del Caso (o la que se pida con `--ejecucion <n>`), su
+Artefacto, los Checks fallidos, la rúbrica y las secciones del skill que anclan
+esos Checks, y pide a un modelo una nota de opinión. Por defecto lee
+`reports/ejecuciones/<skill>/<caso>/` y escribe
+`reports/juez/<skill>/<caso>.md`; `--reports <dir>` cambia la raíz de reportes.
+
+La nota lleva en la cabecera el modelo fijado
+(`Qwen/Qwen3-235B-A22B-Instruct-2507`), el skill/Caso, la ruta de la Ejecución y
+la fecha, y un aviso de que es una opinión: **no** es un Grade, un veredicto ni
+una puntuación numérica. Tiene exactamente tres secciones —«Lo que veo», «Lo que
+me chirría» (con la línea citada) y «Lo que no puedo saber»— y siempre las
+conserva, aunque el modelo no devuelva el JSON pedido.
+
+No escribe el Scorecard ni toca `reports/suite` ni `reports/ejecuciones`, no entra
+en `suite` ni en `precommit` y no bloquea nada; sale con `0` salvo error de uso
+(falta `--skill`/`--case`, opción sin valor, Ejecución inexistente…). Necesita una
+clave de DeepInfra: la variable de entorno `DEEPINFRA_API_KEY` o la cuenta
+conectada con `opencode auth login`.
 
 ## Pin
 

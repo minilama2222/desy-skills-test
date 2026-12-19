@@ -30,6 +30,7 @@
     "report": "tsx src/cli.ts report",
     "tasa": "tsx src/cli.ts tasa",
     "salud": "tsx src/cli.ts salud",
+    "juez": "tsx src/cli.ts juez",
     "trigger": "tsx src/cli.ts trigger",
     "diff-versiones": "tsx scripts/diff-versiones.ts",
     "replay-grader": "tsx scripts/replay-grader.ts",
