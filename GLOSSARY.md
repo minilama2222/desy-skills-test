@@ -115,6 +115,18 @@ _Avoid_: leer `sin-artefacto` como un Grade; contar las Ejecuciones `sin-artefac
 Si el Flujo observado contiene el paso del skill bajo test: es el punto hasta donde llegó el SUT. **Ortogonal** a la Entrega — se puede llegar al skill y no entregar, o no llegar siquiera. Cuando es falso, un INACEPTABLE **no evalúa el skill**: el agente ni lo invocó, así que esa Ejecución no cuenta para medir el skill (sí para medir el agente). Ver el ticket 15.
 _Avoid_: confundirlo con «entregó mal»; meterlo dentro de la Entrega (son ejes distintos).
 
+**Control sin skill**:
+Una Ejecución del mismo Caso y prompt con el sandbox **sin skills** copiadas
+(modo `--control`, ticket 12): sirve de grupo de control para medir el lift
+frente a la Ejecución con skill. Se gradúa con los mismos Checks, se marca
+`control: true` en la Ejecución (campo explícito, nunca inferido por el nombre) y
+su `arbolHash` sale del árbol fuente que se habría medido. Su `flujoAlcanzoSkill`
+es siempre `false`, y sus cuentas viven aparte (`control` en el Scorecard y en la
+versión), fuera de los veredictos y de la tasa normal.
+_Avoid_: contarla como entrega que mide el skill; llamar «control» a un
+Caso-decisión normal; inferirla por el nombre del Caso o por la ausencia de
+invocaciones.
+
 **Hallazgo de trigger**:
 Una Ejecución que **entregó** un Artefacto **EXCELENTE sin invocar el Skill** bajo
 test. El veredicto la descarta como dato (ADR-0007: no midió el Skill), y eso es

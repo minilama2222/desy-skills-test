@@ -236,6 +236,18 @@ describe("correrCaso: presupuesto de entregas con tope duro (ADR-0014)", () => {
     expect(intentos()).toBe(3);
   });
 
+  it("en control el presupuesto cuenta entregas aunque flujoAlcanzoSkill sea false (ticket 12)", async () => {
+    const { deps, intentos } = guion(["bueno", "bueno", "bueno"]);
+
+    const resultados = await correrCaso(caso, pin, { n: 1, control: true, deps });
+
+    expect(intentosHechos(resultados)).toBe(1);
+    expect(intentos()).toBe(1);
+    expect(resultados[0]?.control).toBe(true);
+    expect(resultados[0]?.flujoAlcanzoSkill).toBe(false);
+    expect(resultados[0]?.grade).toBe("EXCELENTE");
+  });
+
   it("avisa antes de cada intento y guarda cada Ejecución en cuanto termina", async () => {
     // El adaptador de la suite guarda y anuncia intento a intento: una suite
     // cortada a mitad conserva lo medido (ticket 07). Con presupuesto de entregas

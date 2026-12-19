@@ -17,7 +17,9 @@ npm test          # corre los tests unitarios del harness (vitest)
 npm run typecheck # tsc --noEmit
 npm run suite     # corre TODOS los Casos por el SUT y emite JSON + Scorecard (comando de CI)
 npm run suite -- --skill implement-component --case boton-primario --n 1  # un subconjunto
+npm run suite -- --skill implement-component --case boton-primario --n 1 --control  # control sin skill (report-only)
 npm run run -- --skill implement-component --case boton-primario  # ejecuta un Caso por el SUT y emite Evidencia + Grade
+npm run run -- --skill implement-component --case boton-primario --control  # ejecuta el control sin skill de un Caso
 npm run grade     # puntúa un Check sobre Evidencia vacía (herramienta de autoría)
 npm run load -- <ruta>  # carga un Caso desde su carpeta y muestra su JSON
 npm run verificar-casos  # guardarraíl: todos los Casos de casos/ deben ser cargables
@@ -236,6 +238,30 @@ npm run suite -- --skills-local ../desy-skills --skill implement-component --cas
 Cada `npm run suite` escribe en su propio árbol y vacía el anterior, así que el
 veredicto no mezcla Ejecuciones de corridas distintas. Las corridas sueltas de
 `npm run run` siguen en `reports/ejecuciones/` y su reporte es `npm run report`.
+
+### Control sin skill
+
+`--control` corre el Caso con el sandbox **sin copiar skills** (`copySkills` no
+se llama), con el mismo prompt, los mismos Checks, Evidencia, artefactos y
+`exitCode`. La Ejecución se persiste con `control: true` explícito (nunca se
+infiere por el nombre del Caso), su `flujoAlcanzoSkill` queda en `false` aunque
+el transcript mencione una invocación, y su `arbolHash` sale del árbol fuente que
+se habría medido (`vendor/` o `--skills-local`) para asociarla a la misma
+versión.
+
+Las Ejecuciones de control **no entran** en las cuentas ni en los veredictos
+normales de la suite, ni en `tasa` normal, ni en los hallazgos de trigger. El
+Scorecard las lista aparte en `control` (por `skill/caso`) y en la sección
+«Control (sin skill)»; el fichero de versión guarda `control` en la versión y en
+la corrida, sin mezclarlo con `skills`/`veredictos`/`cuentas`. Una corrida de
+control sobre una versión ya medida conserva los `skills` y el `pin` de la
+versión anterior. `npm run suite -- --control` es **report-only**: sale con `0`
+aunque el Grade de control sea INACEPTABLE.
+
+```bash
+npm run suite -- --skill implement-component --case boton-primario --n 1 --control
+npm run run -- --skill implement-component --case boton-primario --control
+```
 
 ## Comparar dos versiones
 

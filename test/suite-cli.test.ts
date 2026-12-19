@@ -433,6 +433,50 @@ describe("suite (comando de CI, ticket 13)", () => {
   );
 
   it(
+    "suite --control corre sin skills, marca control: true, lista el control aparte y sale con 0 (ticket 12)",
+    async () => {
+      const corrida = await correrSuite([...BOTON, "--n", "1", "--control"], ["malo"]);
+
+      expect(corrida.vistas).toEqual(["malo"]);
+      expectDentroDelPresupuesto(corrida);
+      // Control es report-only: aunque el Grade sea INACEPTABLE, no bloquea.
+      expect(corrida.code, corrida.stderr).toBe(0);
+
+      expect(corrida.ejecuciones).toHaveLength(1);
+      const ejecucion = corrida.ejecuciones[0]!;
+      expect(ejecucion.control).toBe(true);
+      // El guion del SUT emite las invocaciones; en control no cuentan como
+      // alcanzar el skill y el sandbox no tenía skills que leer.
+      expect(ejecucion.flujoObservado).toEqual(["preflight-check", "implement-component"]);
+      expect(ejecucion.flujoAlcanzoSkill).toBe(false);
+      expect(ejecucion.grade).toBe("INACEPTABLE");
+      expect(ejecucion.detalle.map((d) => d.id)).toEqual(
+        expect.arrayContaining(["usa-macro-boton", "variante-primaria"]),
+      );
+      expect(ejecucion.salida.stdout).toContain("sin preflight local");
+
+      expect(corrida.scorecard?.skills).toEqual([]);
+      expect(corrida.scorecard?.control?.["implement-component/boton-primario"]).toEqual({
+        correctas: 0,
+        entregas: 1,
+        intentos: 1,
+        conDato: 0,
+        alcanzaronSkill: 0,
+        hallazgosDeTrigger: 0,
+      });
+      expect(corrida.markdown).toContain("## Control (sin skill)");
+      expect(corrida.markdown).not.toContain("Hallazgo de trigger");
+
+      expect(corrida.version?.skills).toEqual([]);
+      expect(corrida.version?.control).toEqual(corrida.scorecard?.control);
+      expect(corrida.version?.corridas?.[0]?.control).toEqual(corrida.scorecard?.control);
+      expect(corrida.version?.corridas?.[0]?.veredictos).toEqual({});
+      expect(corrida.version?.corridas?.[0]?.cuentas ?? {}).toEqual({});
+    },
+    180_000,
+  );
+
+  it(
     "destaca la entrega EXCELENTE sin invocar el skill, en el scorecard y en el informe (ticket 07)",
     async () => {
       // La corrida del 27/10: una Ejecución llega al skill y entrega mal, otra

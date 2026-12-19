@@ -35,6 +35,13 @@ export interface ResultadoEjecucion {
   artefactos: Record<string, string>;
   entrega: Entrega;
   flujoAlcanzoSkill: boolean;
+  /**
+   * Marca explícita de **control sin skill** (ticket 12): la Ejecución corrió con
+   * el sandbox sin copiar skills. Sólo está presente (`true`) en las de control;
+   * las normales y los JSON antiguos no lo traen y se leen como normales. No se
+   * infiere del nombre del Caso ni de la ausencia de invocaciones.
+   */
+  control?: boolean;
   /** Exit code del SUT: ≠ 0 ⇒ crasheó; 0 sin Artefacto ⇒ terminó sin entregar. */
   exitCode: number;
   /**
@@ -141,8 +148,11 @@ export function alcanzoSkill(flujoObservado: string[], skill: string): boolean {
  * (decisión del mantenedor, ticket 22).
  */
 export function daDato(
-  ejecucion: Pick<ResultadoEjecucion, "tipo" | "flujoAlcanzoSkill">,
+  ejecucion: Pick<ResultadoEjecucion, "tipo" | "flujoAlcanzoSkill" | "control">,
 ): boolean {
+  // Una Ejecución de control no mide el skill ni da dato sobre él: su cuenta es
+  // aparte, para el lift (ticket 12).
+  if (ejecucion.control === true) return false;
   return ejecucion.flujoAlcanzoSkill || ejecucion.tipo === "caso-decision";
 }
 
@@ -155,8 +165,11 @@ export function daDato(
  * (`scorecard.ts`): si discreparan, el bucle podría parar sin haber medido nada.
  */
 export function cuentaComoEntrega(
-  ejecucion: Pick<ResultadoEjecucion, "tipo" | "entrega" | "flujoAlcanzoSkill">,
+  ejecucion: Pick<ResultadoEjecucion, "tipo" | "entrega" | "flujoAlcanzoSkill" | "control">,
 ): boolean {
+  // En control no hay skill que alcanzar: la entrega con Artefacto es la que
+  // cierra el presupuesto de la muestra de control (ticket 12).
+  if (ejecucion.control === true) return ejecucion.entrega === "con-artefacto";
   return ejecucion.entrega === "con-artefacto" && daDato(ejecucion);
 }
 
@@ -201,6 +214,7 @@ export async function ejecutarCaso(
   pin: Pin,
   deps: RunDeps,
 ): Promise<ResultadoEjecucion> {
+  const control = deps.control === true;
   const evidencia = await runCaso(caso, pin, deps);
   const { grade, detalle } = grado(evidencia, {
     tipo: caso.tipo,
@@ -231,7 +245,12 @@ export async function ejecutarCaso(
     flujoObservado: evidencia.transcript.invocaciones,
     artefactos: evidencia.artefactos.files,
     entrega: entregaDeArtefactos(evidencia.artefactos.files),
-    flujoAlcanzoSkill: alcanzoSkill(evidencia.transcript.invocaciones, caso.skill),
+    // En control, el sandbox no tiene skills: aunque el transcript mencione una
+    // invocación, no se confunde con haber alcanzado el skill (ticket 12).
+    flujoAlcanzoSkill: control
+      ? false
+      : alcanzoSkill(evidencia.transcript.invocaciones, caso.skill),
+    ...(control ? { control: true } : {}),
     exitCode: evidencia.exitCode,
     ...(infraestructura === undefined ? {} : { infraestructura }),
     ultimoPasoDelFlujo: ultimoPasoDelFlujo(evidencia.transcript.invocaciones),

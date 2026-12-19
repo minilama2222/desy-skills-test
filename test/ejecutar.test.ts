@@ -1,13 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   alcanzoSkill,
+  cuentaComoEntrega,
+  daDato,
   entregaDeArtefactos,
   ejecutarCaso,
   motivoDeInfraestructura,
 } from "../src/ejecutar.js";
 import type { CasoComponente } from "../src/caso.js";
 import type { Pin } from "../src/pin.js";
-import type { Sandbox } from "../src/runner.js";
+import { pinLocal } from "../src/pin.js";
+import { hashDelArbolDeSkills, type Sandbox } from "../src/runner.js";
 
 const pin: Pin = {
   ref: "main",
@@ -293,6 +299,111 @@ describe("flujoAlcanzoSkill: ¿llegó a ejecutarse el skill bajo test?", () => {
 
     expect(llegoSinEntregar.flujoAlcanzoSkill).toBe(true);
     expect(llegoSinEntregar.entrega).toBe("sin-artefacto");
+  });
+});
+
+describe("control sin skill (ticket 12)", () => {
+  const checkoutConSkill = (): string => {
+    const dir = mkdtempSync(join(tmpdir(), "control-checkout-"));
+    const skill = join(dir, "skills", "desy-implement-component");
+    mkdirSync(skill, { recursive: true });
+    writeFileSync(join(skill, "SKILL.md"), "# skill de prueba\n", "utf8");
+    return dir;
+  };
+
+  const flujoQueInvocaElSkill = '→ Skill "desy-preflight-check"\n→ Skill "desy-implement-component"\n';
+
+  it("no copia skills, se marca control: true y flujoAlcanzoSkill queda false aunque el transcript invoque el skill", async () => {
+    const dir = checkoutConSkill();
+    try {
+      const sb = sandbox([
+        {
+          path: "index.njk",
+          contenido: '{{ componentButton({ "classes": "c-button--primary" }) }}',
+        },
+      ]);
+      const resultado = await ejecutarCaso(caso, pinLocal(dir, "2026-10-29"), {
+        sandbox: { create: () => sb },
+        command: {
+          run: () => ({ stdout: "", stderr: flujoQueInvocaElSkill, code: 0 }),
+        },
+        control: true,
+      });
+
+      expect(sb.copySkills).not.toHaveBeenCalled();
+      expect(sb.configurar).toHaveBeenCalledOnce();
+      expect(resultado.control).toBe(true);
+      expect(resultado.flujoAlcanzoSkill).toBe(false);
+      // El Flujo observado sigue siendo lo que el SUT dijo; lo que no se
+      // confunde con alcanzar el skill es el eje `flujoAlcanzoSkill`.
+      expect(resultado.flujoObservado).toEqual(["preflight-check", "implement-component"]);
+      expect(resultado.grade).toBe("EXCELENTE");
+      expect(resultado.detalle.map((d) => d.id)).toEqual(
+        expect.arrayContaining(["usa-macro-boton", "variante-primaria"]),
+      );
+      // El hash sale del árbol fuente que se habría medido, no del sandbox vacío.
+      expect(resultado.arbolHash).toBe(hashDelArbolDeSkills(join(dir, "skills")));
+      expect(sb.cleanup).toHaveBeenCalledOnce();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("control positivo: sin control la misma Evidencia copia skills, alcanza el skill y no se marca control", async () => {
+    const dir = checkoutConSkill();
+    try {
+      const sb = sandbox([
+        {
+          path: "index.njk",
+          contenido: '{{ componentButton({ "classes": "c-button--primary" }) }}',
+        },
+      ]);
+      const resultado = await ejecutarCaso(caso, pinLocal(dir, "2026-10-29"), {
+        sandbox: { create: () => sb },
+        command: {
+          run: () => ({ stdout: "", stderr: flujoQueInvocaElSkill, code: 0 }),
+        },
+      });
+
+      expect(sb.copySkills).toHaveBeenCalledWith(join(dir, "skills"));
+      expect(resultado.flujoAlcanzoSkill).toBe(true);
+      expect(resultado).not.toHaveProperty("control");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("se gradúa con los mismos Checks del Caso: un artefacto malo hunde el Grade", async () => {
+    const sb = sandbox([{ path: "src/boton.html", contenido: "<button>Enviar</button>" }]);
+    const resultado = await ejecutarCaso(caso, pin, {
+      sandbox: { create: () => sb },
+      command: { run: () => ({ stdout: "", stderr: "", code: 0 }) },
+      control: true,
+    });
+
+    expect(resultado.control).toBe(true);
+    expect(resultado.grade).toBe("INACEPTABLE");
+    expect(resultado.detalle.map((d) => d.id)).toEqual(
+      expect.arrayContaining(["usa-macro-boton", "variante-primaria"]),
+    );
+  });
+
+  it("no da dato del skill pero su entrega sí cierra el presupuesto", () => {
+    const control = {
+      tipo: "caso-componente" as const,
+      entrega: "con-artefacto" as const,
+      flujoAlcanzoSkill: false,
+      control: true,
+    };
+
+    expect(daDato(control)).toBe(false);
+    expect(cuentaComoEntrega(control)).toBe(true);
+    // Control positivo: sin la marca, una entrega sin alcanzar el skill no cuenta.
+    expect(cuentaComoEntrega({ ...control, control: undefined })).toBe(false);
+    // Un Caso-decisión en control tampoco da dato del skill.
+    expect(
+      daDato({ tipo: "caso-decision", flujoAlcanzoSkill: false, control: true }),
+    ).toBe(false);
   });
 });
 
