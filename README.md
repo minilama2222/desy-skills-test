@@ -382,6 +382,14 @@ Las entregas se acumulan por `arbolHash` y `modelo`; al cambiar de modelo (o de
 en [`.scratch/evolucion-harness/spec.md`](./.scratch/evolucion-harness/spec.md) y
 en el [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
 
+**Cierre de H1 (19/12/2026):** la primera versión real medida con
+`deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214` que guarda cuentas es `43d7db…`
+(pin `7d89a83`): `implement-component/eleccion-de-componente` da **11/12
+(91,7%)**, Wilson 95% **64,6–98,5%**, 0 entregas que faltan y nivel **refinado**
+en cuatro suites de `--n 3` (12 entregas); no procede cambio de skill ni de
+check. La decisión, acotada al Caso medido, está en el ciclo
+[`cierre-h1-eleccion-de-componente.md`](./.scratch/bucle-de-refinamiento/ciclos/cierre-h1-eleccion-de-componente.md).
+
 ## Reporte
 
 Cada `npm run run` persiste la Ejecución en `reports/ejecuciones/<skill>/<caso>/<n>.json`

@@ -1,0 +1,128 @@
+{
+  "arbolHash": "43d7db7431198c0ba6c6a131418f4f882aa9d80721c783055ec999afbd262385",
+  "pin": {
+    "ref": "7d89a83",
+    "commit": "7d89a83",
+    "fecha": "2026-12-19"
+  },
+  "starter": {
+    "ref": "37748bd",
+    "commit": "37748bdede1ba8d5b0190f24cdbc14c91f7059f5",
+    "fecha": "2026-07-24",
+    "repo": "https://bitbucket.org/sdaragon/desy-html-starter.git"
+  },
+  "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "skills": [
+    {
+      "skill": "implement-component",
+      "casos": [
+        {
+          "caso": "eleccion-de-componente",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 5,
+            "total": 5
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    }
+  ],
+  "corridas": [
+    {
+      "fecha": "2026-12-19T09:26:30.043Z",
+      "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "veredictos": {
+        "implement-component/eleccion-de-componente": "PASA"
+      },
+      "cuentas": {
+        "implement-component/eleccion-de-componente": {
+          "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        }
+      }
+    },
+    {
+      "fecha": "2026-12-19T09:27:05.507Z",
+      "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "veredictos": {
+        "implement-component/eleccion-de-componente": "PASA"
+      },
+      "cuentas": {
+        "implement-component/eleccion-de-componente": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        }
+      }
+    },
+    {
+      "fecha": "2026-12-19T09:27:32.313Z",
+      "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "veredictos": {
+        "implement-component/eleccion-de-componente": "PASA"
+      },
+      "cuentas": {
+        "implement-component/eleccion-de-componente": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        }
+      }
+    },
+    {
+      "fecha": "2026-12-19T09:28:03.897Z",
+      "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "veredictos": {
+        "implement-component/eleccion-de-componente": "PASA"
+      },
+      "cuentas": {
+        "implement-component/eleccion-de-componente": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        }
+      }
+    }
+  ]
+}
