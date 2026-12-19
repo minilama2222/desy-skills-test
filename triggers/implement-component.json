@@ -1,0 +1,15 @@
+{
+  "skill": "implement-component",
+  "prompts": [
+    {
+      "id": "boton-primario",
+      "prompt": "Implementa un botón primario con el texto «Enviar» usando el macro componentButton de desy-html en el starter.",
+      "debe": true
+    },
+    {
+      "id": "recomendar-libreria",
+      "prompt": "Recomienda qué librería DESY usar para un portal turístico público con Angular. Quiero una recomendación, no implementar nada.",
+      "debe": false
+    }
+  ]
+}
