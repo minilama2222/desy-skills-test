@@ -385,6 +385,22 @@ decide quien lo lee. Ver `src/informe.ts` y el ticket 06 del bucle de refinamien
 _Avoid_: llamarlo «scorecard» (el Scorecard es el agregado por Skill, no el
 detalle por Check); leerlo como un juicio del Skill.
 
+**Juez ayudante de visión**:
+Un ayudante a demanda (`npm run juez-visual`) que captura la página generada de
+una Ejecución de un **Caso-página** a la anchura del Gold (`gold.captura.json`),
+la compara con el **Gold-imagen** mediante el modelo fijado
+`Qwen/Qwen3-VL-235B-A22B-Instruct` y escribe una nota de opinión en
+`reports/juez/<skill>/<caso>-visual.md` con la captura junto a ella. Devuelve «lo
+que coincide», «lo que difiere» (por región: cabecera, rejilla, card, pie) y «lo
+que no puedo saber»; el modelo y la anchura van en la cabecera. **No** puntúa, no
+escribe el Scorecard, no bloquea ni entra en `suite` o `precommit`, y **no
+sustituye** a los Checks de fidelidad estructural: los complementa. Sólo admite
+Caso-página; un Caso-componente necesitaría un render que hoy no existe. Comparar
+mobile y desktop queda fuera hasta que haya un Gold multi-viewport.
+_Avoid_: leerlo como un Grade o veredicto; usarlo para bloquear el gate; llamarlo
+juez de texto (ése es `npm run juez`); pedirlo para un Caso-componente o
+Caso-decisión.
+
 **Ancla de skill**:
 La sección concreta de un `SKILL.md` de la que un Caso declara depender para un
 Check, escrita en su `rubric.md` bajo `## Anclaje en desy-skills` como

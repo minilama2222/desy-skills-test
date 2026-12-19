@@ -31,6 +31,7 @@
     "tasa": "tsx src/cli.ts tasa",
     "salud": "tsx src/cli.ts salud",
     "trigger": "tsx src/cli.ts trigger",
+    "juez-visual": "tsx src/cli.ts juez-visual",
     "diff-versiones": "tsx scripts/diff-versiones.ts",
     "replay-grader": "tsx scripts/replay-grader.ts",
     "checklist-casos": "tsx scripts/checklist-casos.ts",

@@ -33,6 +33,7 @@ npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JS
 npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
 npm run salud     # salud de los checks: siempre-pasa / siempre-falla por Caso y Check desde las Ejecuciones (report-only)
 npm run trigger   # set de trigger de los 12 skills (debe/no debe disparar) por el SUT; JSON + markdown en reports/trigger
+npm run juez-visual -- --skill <skill> --case <caso>  # juez ayudante de visión: captura la página generada y la compara con el Gold-imagen (sólo Caso-página; report-only)
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
 npm run replay-grader  # ¿el grader vuelve a dar el mismo Grade sobre la Evidencia guardada? (en el precommit)
 npm run checklist-casos  # qué Casos re-correr tras editar una sección de un SKILL.md (no es un gate)
@@ -517,6 +518,42 @@ anclaje por Check se anclaron en el ticket 12. Se conserva porque `verificar-cas
 sigue enumerando lo que hubiera en ella y falla si nombra un Caso que no existe o
 que ya está anclado: si alguien la usa, no puede quedarse desactualizada en silencio.
 
+
+## Juez ayudante de visión
+
+`npm run juez-visual` es un ayudante **a demanda** para un Caso-página: captura
+la página generada de una Ejecución a la misma anchura que el Gold
+(`gold.captura.json`), la compara con el Gold-imagen mediante el modelo fijado
+`Qwen/Qwen3-VL-235B-A22B-Instruct` y escribe una nota de opinión en
+`reports/juez/<skill>/<caso>-visual.md`, con la captura guardada junto a ella en
+`reports/juez/<skill>/<caso>-visual/`.
+
+```bash
+npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif
+npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif --ejecucion 2
+npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif --reports reports/suite
+```
+
+- Lee la última Ejecución de `<reports>/ejecuciones/<skill>/<caso>/` (por índice
+  numérico) o la que diga `--ejecucion <n>`; por defecto `--reports reports`.
+- La nota lleva cabecera con el modelo, la anchura de captura, las rutas de la
+  captura, el Gold-imagen y la Ejecución, y un aviso de que no sustituye a los
+  Checks de fidelidad estructural ni entra en el gate. Tiene tres secciones: «Lo
+  que coincide», «Lo que difiere» (por región: cabecera, rejilla, card, pie) y
+  «Lo que no puedo saber».
+- **Sólo Caso-página**: un Caso-componente necesitaría un render que hoy no
+  existe, y un Caso-decisión no produce página. Se rechazan antes de abrir el
+  navegador o llamar al modelo.
+- No puntúa, no escribe el Scorecard, no toca `reports/suite` ni
+  `reports/ejecuciones`, y no entra en `suite` ni en `precommit`. Complementa a
+  los Checks de fidelidad estructural; no los sustituye. El humano sigue
+  decidiendo.
+- Necesita la clave de DeepInfra (`DEEPINFRA_API_KEY` o la cuenta conectada con
+  `opencode auth login`) y `agent-browser` para la captura. La captura se hace
+  contra el HTML del Artefacto, sin exigir sus hojas de estilo locales.
+- En H3 sólo se compara la anchura única del manifiesto del Gold; mobile y
+  desktop (varias anchuras por Caso) queda fuera hasta que exista un Gold
+  multi-viewport.
 
 ## Pin
 

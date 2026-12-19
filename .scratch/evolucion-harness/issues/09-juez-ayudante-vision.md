@@ -6,16 +6,16 @@ anchura del Gold, la compare con el Gold-imagen y escriba una nota de opinión.
 
 **Blocked by:** —
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `npm run juez-visual -- --skill <skill> --case <caso>` captura la página generada con `agent-browser` a la anchura de `gold.captura.json`
-- [ ] Guarda la captura junto a la nota (`reports/juez/<skill>/<caso>-visual/`)
-- [ ] Escribe «lo que coincide», «lo que difiere» (por región) y «lo que no puedo saber»; sin Grade ni nota numérica
-- [ ] Sólo Caso-página: un Caso-componente necesita un render que hoy no existe
-- [ ] Modelo fijado: `Qwen3-VL-235B-A22B-Instruct`; el id y la anchura se escriben en la cabecera
-- [ ] No entra en `suite` ni en `precommit`; no toca el Scorecard
-- [ ] Tests: la captura se hace contra un HTML de fixture; el cliente del modelo es un doble; sin red
-- [ ] `npm test` y `npm run typecheck` en verde
+- [x] `npm run juez-visual -- --skill <skill> --case <caso>` captura la página generada con `agent-browser` a la anchura de `gold.captura.json`
+- [x] Guarda la captura junto a la nota (`reports/juez/<skill>/<caso>-visual/`)
+- [x] Escribe «lo que coincide», «lo que difiere» (por región) y «lo que no puedo saber»; sin Grade ni nota numérica
+- [x] Sólo Caso-página: un Caso-componente necesita un render que hoy no existe
+- [x] Modelo fijado: `Qwen3-VL-235B-A22B-Instruct`; el id y la anchura se escriben en la cabecera
+- [x] No entra en `suite` ni en `precommit`; no toca el Scorecard
+- [x] Tests: la captura se hace contra un HTML de fixture; el cliente del modelo es un doble; sin red
+- [x] `npm test` y `npm run typecheck` en verde
 
 ## Notas
 
@@ -36,3 +36,25 @@ anchura del Gold, la compare con el Gold-imagen y escriba una nota de opinión.
 
 El mantenedor abre H3 y aprueba este ticket el 19/12/2026; queda listo para
 implementar.
+
+### 19/12/2026 — implementado
+
+Implementado `npm run juez-visual` (ticket 09): subcomando `juez-visual` en
+`src/cli.ts`, módulo `src/juez-visual.ts` con handler inyectable y cliente
+compartido `src/juez-cliente.ts` (DeepInfra, OpenAI-compatible). Captura el HTML
+del Artefacto a la anchura de `gold.captura.json` con un adaptador inyectable
+(`capturarPaginaConAgentBrowser` en la CLI real, sin validar hojas de estilo
+locales), guarda la captura en `reports/juez/<skill>/<caso>-visual/` y escribe la
+nota en `reports/juez/<skill>/<caso>-visual.md` con cabecera (modelo
+`Qwen/Qwen3-VL-235B-A22B-Instruct`, anchura, rutas y aviso) y tres secciones.
+Sólo admite Caso-página: rechaza componente y decisión antes de capturar o
+llamar al modelo. No toca Scorecard, `suite` ni `ejecuciones`, y queda fuera de
+`suite` y `precommit`.
+
+Tests: `test/juez-visual.test.ts` con fixtures temporales de Caso-página y
+Ejecución, capturador y cliente dobles (sin red ni navegador), rechazo de
+componente/decisión, manifiesto ausente o inválido, fallo de captura, selección
+de última Ejecución y `--ejecucion`, Artefacto `.html`, secciones garantizadas
+ante formato inesperado, no toque del Scorecard/suite/ejecuciones, cliente
+DeepInfra con `fetch` doble y cableado del script/usage. `npm test` y
+`npm run typecheck` en verde.
