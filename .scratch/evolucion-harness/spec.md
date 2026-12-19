@@ -36,6 +36,9 @@ no con fechas.
 - **H2 — los ejes que faltan.** Set de trigger (debe/no debe disparar), control
   sin skill (lift) y salud de los checks (siempre-pasa / siempre-falla). Entra
   cuando H1 esté cerrado y haya una versión con ≥10 entregas acumuladas.
+  **Cumplido el 19/12/2026:** la versión `43d7db…` (pin `7d89a83`, modelo 1214)
+  tiene 19 Casos con dato y 69 entregas acumuladas (57 de la suite completa);
+  H2 se reparte en los tickets 10–15.
 - **H3 — el bucle de trabajo.** Tier rápido (≤5 min), pipeline fallo real →
   Caso, nightly acotado y **jueces ayudantes** de texto y de visión (leen y
   opinan; no puntúan, no entran en el gate). Entra cuando H2 esté cerrado; sus
