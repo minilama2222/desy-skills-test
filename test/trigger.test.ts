@@ -434,6 +434,42 @@ describe("set de trigger: informe JSON + markdown", () => {
     }
   });
 
+  it("correrSetsDeTrigger avisa al empezar y al terminar cada set", async () => {
+    const setA = setCon([{ id: "boton", prompt: PROMPT_BOTON, debe: true }]);
+    const setB = setCon(
+      [{ id: "libreria", prompt: PROMPT_LIBRERIA, debe: false }],
+      "desy-choose-library",
+    );
+    const eventos: string[] = [];
+    const dir = mkdtempSync(join(tmpdir(), "trigger-"));
+    try {
+      await correrSetsDeTrigger([setA, setB], {
+        dirSalida: dir,
+        pin: PIN,
+        fecha: "2026-12-19",
+        deps: depsConFlujos({
+          [PROMPT_BOTON]: ["implement-component"],
+          [PROMPT_LIBRERIA]: ["preflight-check"],
+        }),
+        alEmpezarSet: (set, indice, total) =>
+          eventos.push(`empieza ${indice + 1}/${total} ${set.skill}`),
+        alTerminarSet: (informe, indice, total) =>
+          eventos.push(
+            `termina ${indice + 1}/${total} ${informe.skill} ${informe.aciertos}/${informe.prompts.length}`,
+          ),
+      });
+
+      expect(eventos).toEqual([
+        "empieza 1/2 implement-component",
+        "termina 1/2 implement-component 1/1",
+        "empieza 2/2 choose-library",
+        "termina 2/2 choose-library 1/1",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("existeSkillEnArbol acepta el nombre con o sin prefijo desy-", () => {
     conDirTemporal((dir) => {
       expect(existeSkillEnArbol("implement-component", dir)).toBe(false);

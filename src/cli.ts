@@ -899,16 +899,24 @@ async function runTrigger(args: string[]): Promise<number> {
   }
 
   const dirSalida = resolve(reports ?? join("reports", "trigger"));
-  const informes = await correrSetsDeTrigger(sets, { dirSalida, pin });
-  for (const informe of informes) {
-    console.error(
-      `Trigger ${informe.skill}: ${informe.aciertos}/${informe.prompts.length} acierto/s` +
-        (informe.fallos > 0 ? ` · ${informe.fallos} fallo/s` : "") +
-        ` → ${rutaRelativa(join(dirSalida, `${informe.skill}.json`))} + ` +
-        `${rutaRelativa(join(dirSalida, `${informe.skill}.md`))}`,
-    );
-    console.log(renderInformeDeTrigger(informe).trimEnd());
-  }
+  await correrSetsDeTrigger(sets, {
+    dirSalida,
+    pin,
+    alEmpezarSet: (set, indice, total) => {
+      console.error(
+        `Trigger ${set.skill}: ${indice + 1}/${total} — corriendo ${set.prompts.length} prompt/s…`,
+      );
+    },
+    alTerminarSet: (informe) => {
+      console.error(
+        `Trigger ${informe.skill}: ${informe.aciertos}/${informe.prompts.length} acierto/s` +
+          (informe.fallos > 0 ? ` · ${informe.fallos} fallo/s` : "") +
+          ` → ${rutaRelativa(join(dirSalida, `${informe.skill}.json`))} + ` +
+          `${rutaRelativa(join(dirSalida, `${informe.skill}.md`))}`,
+      );
+      console.log(renderInformeDeTrigger(informe).trimEnd());
+    },
+  });
   return 0;
 }
 

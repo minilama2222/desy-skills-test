@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 # .gitignore is ASCII on purpose: it is read by git, not by the Spanish prose
 # guardrail, and a comment with tildes broke its encoding once (ticket 09).
 # Everything under reports/ is ignored EXCEPT the scorecard of each version and
@@ -10,5 +10,5 @@ node_modules/
 !/reports/legado/
 sandbox/
 .vendor-tmp/
-.scaffold-cache/
+.scaffold-cache
 *.log

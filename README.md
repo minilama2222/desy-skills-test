@@ -44,6 +44,10 @@ npm run bump-pin <ref>  # actualiza vendor/ + pin.json al ref dado
 (grader, runner, agregado) sin modelo ni red; `npm run suite` ejercita los skills
 a través del SUT y tarda ~1 min por Ejecución. Ver [Correr la suite](#correr-la-suite).
 
+`npm run trigger` completo corre 24 prompts por el SUT y puede tardar; escribe un
+informe por skill en cuanto lo termina y acepta `--skill <skill>` para relanzar
+uno solo.
+
 ## El gate
 
 `npm run precommit` corre el typecheck, los `verificar-*` y los tests. Es lo

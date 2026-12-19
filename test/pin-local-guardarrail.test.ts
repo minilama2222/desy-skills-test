@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { problemasDeArbolLocalSucio } from "../src/guardarrail-pin.js";
+import { problemasDeArbolLocalSucio, problemasDeVendorSucio } from "../src/guardarrail-pin.js";
 
 /**
  * Ticket 05: el guardarraíl del 04 se aplica igual a un checkout local. Un árbol
@@ -104,6 +104,35 @@ describe("problemasDeArbolLocalSucio: el guardarraíl del 04, sobre un checkout 
   it("una ruta que no existe es un error explícito, no un árbol limpio", () => {
     conCheckout((dir) => {
       expect(() => problemasDeArbolLocalSucio(join(dir, "no-existe"))).toThrow(/no-existe/);
+    });
+  });
+
+  it("no hereda el GIT_DIR de otro repo que Git exporta al hook de un worktree", () => {
+    // Retro de H2: con GIT_DIR apuntando a otro repo, el `git status` del
+    // adaptador preguntaba por el árbol equivocado y `verificar-pin` veía sucio
+    // el vendor limpio. El guardarraíl tiene que preguntar por `skills/`.
+    conCheckout((dir) => {
+      const otro = mkdtempSync(join(tmpdir(), "otro-repo-"));
+      try {
+        execFileSync("git", ["init", "--quiet"], { cwd: otro });
+        writeFileSync(join(otro, "sucio.txt"), "sin rastrear", "utf8");
+        const anteriores = {
+          GIT_DIR: process.env.GIT_DIR,
+          GIT_WORK_TREE: process.env.GIT_WORK_TREE,
+        };
+        process.env.GIT_DIR = join(otro, ".git");
+        process.env.GIT_WORK_TREE = otro;
+        try {
+          expect(problemasDeVendorSucio(join(dir, "skills"))).toEqual([]);
+        } finally {
+          if (anteriores.GIT_DIR === undefined) delete process.env.GIT_DIR;
+          else process.env.GIT_DIR = anteriores.GIT_DIR;
+          if (anteriores.GIT_WORK_TREE === undefined) delete process.env.GIT_WORK_TREE;
+          else process.env.GIT_WORK_TREE = anteriores.GIT_WORK_TREE;
+        }
+      } finally {
+        rmSync(otro, { recursive: true, force: true });
+      }
     });
   });
 });

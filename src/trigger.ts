@@ -327,6 +327,10 @@ export function escribirInformeDeTrigger(
 export interface OpcionesDeSetsDeTrigger extends OpcionesDeTrigger {
   /** Directorio donde se escriben `<skill>.json` y `<skill>.md`. */
   dirSalida: string;
+  /** Avisa al empezar cada set, para que una corrida larga no parezca colgada. */
+  alEmpezarSet?: (set: SetDeTrigger, indice: number, total: number) => void;
+  /** Avisa al terminar cada set, con el informe ya escrito en disco. */
+  alTerminarSet?: (informe: InformeDeTrigger, indice: number, total: number) => void;
 }
 
 /** Corre los sets en orden, escribe un JSON + markdown por skill y los devuelve. */
@@ -335,9 +339,11 @@ export async function correrSetsDeTrigger(
   opciones: OpcionesDeSetsDeTrigger,
 ): Promise<InformeDeTrigger[]> {
   const informes: InformeDeTrigger[] = [];
-  for (const set of sets) {
+  for (const [indice, set] of sets.entries()) {
+    opciones.alEmpezarSet?.(set, indice, sets.length);
     const informe = await correrSetDeTrigger(set, opciones);
     escribirInformeDeTrigger(opciones.dirSalida, informe);
+    opciones.alTerminarSet?.(informe, indice, sets.length);
     informes.push(informe);
   }
   return informes;

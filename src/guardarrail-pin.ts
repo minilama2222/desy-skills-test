@@ -137,7 +137,34 @@ function porcelainDe(dir: string, pathspec: string): string {
   return execFileSync("git", ["status", "--porcelain", "--untracked-files=all", "--", pathspec], {
     cwd: dir,
     encoding: "utf8",
+    env: entornoSinVariablesDeHook(),
   });
+}
+
+/**
+ * Git exporta estas variables a sus hooks. En un worktree enlazado `GIT_DIR`
+ * apunta al gitdir del worktree, así que un `git status` lanzado desde otro
+ * árbol (como `vendor/desy-skills`) heredaría el repo equivocado y lo vería
+ * sucio. El adaptador las limpia para preguntar siempre por el árbol que recibe
+ * (retro de H2, ticket 14).
+ */
+const VARIABLES_DE_GIT_DE_HOOK = [
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_PREFIX",
+  "GIT_COMMON_DIR",
+  "GIT_CONFIG_PARAMETERS",
+  "GIT_CONFIG_COUNT",
+] as const;
+
+/** Entorno de Git sin las variables que Git exporta a sus hooks. */
+export function entornoSinVariablesDeHook(
+  env: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const limpio = { ...env };
+  for (const variable of VARIABLES_DE_GIT_DE_HOOK) delete limpio[variable];
+  return limpio;
 }
 
 /**

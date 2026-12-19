@@ -82,3 +82,9 @@ anclada, no afirma su texto), `sandbox.test.ts` (enumera las skills para copiarl
 `vitest run [fichero]` para mirar un fichero mientras se trabaja. `npm run test:gate`
 corre la suite entera, recoge los dos canales y reproduce el exit code: es lo que
 usa el pre-commit, y su exit es el veredicto (ver `AGENTS.md`).
+
+Los gates comparten la CPU: no lances `npm run precommit` en varios worktrees a
+la vez. Cada uno corre con un worker (`--maxWorkers=1`), pero dos gates en una
+máquina de dos núcleos se pisan y el presupuesto de tiempo de `test/fixtures/cli.ts`
+puede fallar por contención (pasó en el ticket 12: 590 s bajo carga 6,8). Si
+necesitas varios, lánzalos en serie.

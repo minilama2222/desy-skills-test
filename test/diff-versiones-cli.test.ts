@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -234,6 +236,34 @@ describe(".gitignore: se versionan reports/versiones/ y reports/legado/, y nada 
     expect(ignorado("reports/suite/ejecuciones/implement-component/boton-primario/1.json")).toBe(true);
     expect(ignorado("reports/suite/scorecard.json")).toBe(true);
     expect(ignorado("reports/ejecuciones/x/y/1.json")).toBe(true);
+  });
+});
+
+describe(".gitignore: los symlinks de node_modules y .scaffold-cache no ensucian un worktree", () => {
+  it("un symlink llamado node_modules o .scaffold-cache queda ignorado", () => {
+    // Retro de H2: los worktrees enlazan node_modules y .scaffold-cache con
+    // symlinks; con `node_modules/` (barra final) Git no los veía como
+    // directorios y aparecían como `?? node_modules` en cada worktree.
+    const dir = mkdtempSync(join(tmpdir(), "gitignore-worktree-"));
+    try {
+      spawnSync("git", ["init", "--quiet"], { cwd: dir });
+      writeFileSync(join(dir, ".gitignore"), readFileSync(join(REPO_ROOT, ".gitignore"), "utf8"));
+      const destino = join(dir, "destino");
+      mkdirSync(destino);
+      const tipo = process.platform === "win32" ? "junction" : "dir";
+      symlinkSync(destino, join(dir, "node_modules"), tipo);
+      symlinkSync(destino, join(dir, ".scaffold-cache"), tipo);
+
+      const r = spawnSync("git", ["status", "--porcelain", "--untracked-files=all"], {
+        cwd: dir,
+        encoding: "utf8",
+      });
+
+      expect(r.status).toBe(0);
+      expect(r.stdout).not.toMatch(/node_modules|\.scaffold-cache/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EXCLUIDOS_DEL_HASH,
   cuentaParaElHash,
+  entornoSinVariablesDeHook,
   hashDelArbol,
   problemasDelArbolSucio,
 } from "../src/guardarrail-pin.js";
@@ -67,6 +68,24 @@ describe("cuentaParaElHash", () => {
 
   it("no cuenta el catálogo, que está en la lista de excluidos", () => {
     expect(cuentaParaElHash(EXCLUIDOS_DEL_HASH[0]!)).toBe(false);
+  });
+});
+
+describe("entornoSinVariablesDeHook: el adaptador no hereda el repo del hook", () => {
+  it("quita las variables de Git del hook y conserva el resto del entorno", () => {
+    const limpio = entornoSinVariablesDeHook({
+      PATH: "/bin",
+      HOME: "/home/test",
+      GIT_DIR: "/repo/.git/worktrees/wt-14",
+      GIT_WORK_TREE: "/repo/wt-14",
+      GIT_INDEX_FILE: "/repo/.git/worktrees/wt-14/index",
+      GIT_PREFIX: "vendor/",
+      GIT_COMMON_DIR: "/repo/.git",
+      GIT_CONFIG_PARAMETERS: "'core.hooksPath=scripts/git-hooks'",
+      GIT_CONFIG_COUNT: "1",
+    });
+
+    expect(limpio).toEqual({ PATH: "/bin", HOME: "/home/test" });
   });
 });
 

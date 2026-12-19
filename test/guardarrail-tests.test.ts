@@ -27,6 +27,22 @@ describe("el hook de pre-commit delega en `npm run precommit`", () => {
     expect(hook).not.toMatch(/npm run verificar-/);
   });
 
+  it("limpia las variables GIT_* que Git exporta al hook en un worktree enlazado", () => {
+    // Retro de H2: los seis subagentes tuvieron que envolver el hook porque
+    // `verificar-pin` heredaba el GIT_DIR del worktree y veía sucio el vendor.
+    for (const variable of [
+      "GIT_DIR",
+      "GIT_INDEX_FILE",
+      "GIT_PREFIX",
+      "GIT_WORK_TREE",
+      "GIT_COMMON_DIR",
+      "GIT_CONFIG_PARAMETERS",
+      "GIT_CONFIG_COUNT",
+    ]) {
+      expect(hook).toMatch(new RegExp(`unset[^\\n]*\\b${variable}\\b`));
+    }
+  });
+
   it("el `precommit` de npm incluye los guardarraíles que el hook dejaba fuera", () => {
     // `verificar-pin` es el que se quedó fuera entonces; y el de acentos es el de
     // esta retro. Si se cae de la lista, el hook deja de correrlo en silencio.
