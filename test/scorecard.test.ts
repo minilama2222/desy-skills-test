@@ -508,6 +508,104 @@ describe("hallazgo de trigger: la entrega correcta sin invocar el skill (ticket 
   });
 });
 
+describe("control sin skill: cuentas aparte (ticket 12)", () => {
+  const deControl = (over: Partial<ResultadoEjecucion> = {}): ResultadoEjecucion =>
+    ejecucion({
+      control: true,
+      flujoAlcanzoSkill: false,
+      flujoObservado: [],
+      ultimoPasoDelFlujo: null,
+      ...over,
+    });
+
+  it("no contamina las cuentas ni el veredicto normales, y guarda el control aparte", () => {
+    const reporte = agregarScorecard(
+      [
+        ejecucion({ grade: "EXCELENTE" }),
+        deControl({ grade: "INACEPTABLE", entrega: "con-artefacto" }),
+        deControl({ grade: "EXCELENTE", entrega: "con-artefacto" }),
+        deControl({ grade: "EXCELENTE", entrega: "sin-artefacto", artefactos: {} }),
+      ],
+      pin,
+    );
+
+    expect(reporte.skills).toHaveLength(1);
+    const caso = reporte.skills[0]!.casos[0]!;
+    expect(caso.veredicto).toBe("PASA");
+    expect(caso.intentos).toBe(1);
+    expect(caso.entregas).toBe(1);
+    expect(caso.correctas).toBe(1);
+    expect(caso.hallazgosDeTrigger).toBe(0);
+    expect(reporte.control).toEqual({
+      "implement-component/boton-primario": {
+        correctas: 1,
+        entregas: 2,
+        intentos: 3,
+        conDato: 0,
+        alcanzaronSkill: 0,
+        hallazgosDeTrigger: 0,
+      },
+    });
+  });
+
+  it("un Scorecard solo de control deja skills vacío y el control separado", () => {
+    const reporte = agregarScorecard(
+      [deControl({ grade: "EXCELENTE", entrega: "con-artefacto" })],
+      pin,
+    );
+
+    expect(reporte.skills).toEqual([]);
+    expect(reporte.control?.["implement-component/boton-primario"]).toEqual({
+      correctas: 1,
+      entregas: 1,
+      intentos: 1,
+      conDato: 0,
+      alcanzaronSkill: 0,
+      hallazgosDeTrigger: 0,
+    });
+  });
+
+  it("sin Ejecuciones de control el campo control no aparece", () => {
+    expect(agregarScorecard([ejecucion()], pin)).not.toHaveProperty("control");
+  });
+
+  it("un control EXCELENTE sin invocar el skill no se convierte en hallazgo de trigger", () => {
+    expect(esHallazgoDeTrigger(deControl({ grade: "EXCELENTE" }))).toBe(false);
+    // Control positivo: sin la marca de control, esa misma forma sí es trigger.
+    expect(
+      esHallazgoDeTrigger(ejecucion({ flujoAlcanzoSkill: false, grade: "EXCELENTE" })),
+    ).toBe(true);
+  });
+
+  it("renderScorecard lista el control en su propia sección, sin tocar las tablas normales", () => {
+    const texto = renderScorecard(
+      agregarScorecard(
+        [ejecucion({ grade: "INACEPTABLE" }), deControl({ grade: "EXCELENTE" })],
+        pin,
+      ),
+    );
+
+    expect(texto).toContain("## implement-component");
+    expect(texto).toContain("## Control (sin skill)");
+    expect(texto).toContain("| implement-component/boton-primario | 1 | 1 | 1 | 0 | 0 | 0 |");
+    // La tabla normal no cuenta el control: 0 correctas en el Caso normal.
+    expect(texto).toContain("| boton-primario | SUSPENDE |");
+  });
+
+  it("sin control, el render no añade la sección de control", () => {
+    expect(renderScorecard(agregarScorecard([ejecucion()], pin))).not.toContain(
+      "Control (sin skill)",
+    );
+  });
+
+  it("un Scorecard solo de control se renderiza con su sección, sin decir Sin Ejecuciones", () => {
+    const texto = renderScorecard(agregarScorecard([deControl()], pin));
+
+    expect(texto).toContain("## Control (sin skill)");
+    expect(texto).not.toContain("Sin Ejecuciones.");
+  });
+});
+
 describe("renderScorecard: los INDETERMINADO se leen en la cabecera", () => {
   it("nombra los Casos que no midieron el skill, y no los cuenta como aprobados", () => {
     // En CI este Scorecard sale con exit 0: si la cabecera no lo dice, un lector

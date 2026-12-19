@@ -58,6 +58,17 @@ describe("guardarEjecucion / leerEjecuciones", () => {
     });
   });
 
+  it("persiste la marca explícita de control sin inferirla (ticket 12)", () => {
+    conDirTemporal((dir) => {
+      guardarEjecucion(dir, ejecucion());
+      guardarEjecucion(dir, ejecucion({ control: true }));
+
+      const leidas = leerEjecuciones(dir);
+      expect(leidas[0]).not.toHaveProperty("control");
+      expect(leidas[1]?.control).toBe(true);
+    });
+  });
+
   it("varias Ejecuciones del mismo Caso se conservan como N distintas", () => {
     conDirTemporal((dir) => {
       guardarEjecucion(dir, ejecucion({ grade: "INACEPTABLE" }));

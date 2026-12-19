@@ -11,7 +11,9 @@ import {
   MODELO_1017,
   MODELO_1214,
   corrida,
+  corridaDeControl,
   cuentas,
+  cuentasControl,
   escribirVersionDeFixture,
   skillScorecard,
   version,
@@ -269,6 +271,86 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
       expect(r.stdout).toContain(HASH_A);
     });
   }, 60_000);
+
+  it("muestra control y lift por Caso con su muestra, y «—» sin control (ticket 13)", () => {
+    conDirTemporal((dir) => {
+      escribirVersionDeFixture(
+        dir,
+        version(
+          HASH_A,
+          [skillScorecard("implement-component", ["con-control", "sin-control"])],
+          {
+            modelo: MODELO_1214,
+            corridas: [
+              corrida(
+                MODELO_1214,
+                "implement-component/con-control",
+                "PASA",
+                cuentas({ correctas: 6, entregas: 6, intentos: 6 }),
+              ),
+              corridaDeControl(
+                MODELO_1214,
+                "implement-component/con-control",
+                cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+              ),
+              corrida(
+                MODELO_1214,
+                "implement-component/sin-control",
+                "PASA",
+                cuentas({ correctas: 10, entregas: 10, intentos: 10 }),
+              ),
+              corridaDeControl(
+                MODELO_1017,
+                "implement-component/con-control",
+                cuentasControl({ correctas: 3, entregas: 3, intentos: 3 }),
+              ),
+            ],
+          },
+        ),
+      );
+      escribirVersionDeFixture(
+        dir,
+        version(
+          HASH_B,
+          [skillScorecard("implement-component", ["con-control"])],
+          {
+            modelo: MODELO_1214,
+            corridas: [
+              corrida(
+                MODELO_1214,
+                "implement-component/con-control",
+                "PASA",
+                cuentas({ correctas: 3, entregas: 3, intentos: 3 }),
+              ),
+              corridaDeControl(
+                MODELO_1214,
+                "implement-component/con-control",
+                cuentasControl({ correctas: 3, entregas: 3, intentos: 3 }),
+              ),
+            ],
+          },
+        ),
+      );
+
+      const r = correr(["--reports", dir]);
+      expectDentroDelPresupuesto(r);
+
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout).toContain("Control y lift (tasa con skill − tasa de control):");
+      // El control de otro modelo (1017) y de otra versión (HASH_B) no se mezcla.
+      expect(r.stdout).toContain(
+        "| con-control | 6/6 | 100,0% | 1/3 | 33,3% | +66,7% |",
+      );
+      expect(r.stdout).toContain("| sin-control | 10/10 | 100,0% | — | — | — |");
+      expect(r.stdout).toContain(
+        "| con-control | 3/3 | 100,0% | 3/3 | 100,0% | +0,0% |",
+      );
+      // La fila de la tasa normal no cambia por tener control.
+      expect(r.stdout).toContain(
+        "| con-control | 6/6 | 100,0% | 61,0–100,0% | 6 | 100,0% | sí | sin nivel | 4 |",
+      );
+    });
+  }, 60_000);
 });
 
 describe("npm run tasa --json: forma cruda y estable", () => {
@@ -444,6 +526,126 @@ describe("npm run tasa --json: forma cruda y estable", () => {
         sinModeloDeclarado: [],
         otrosModelos: [],
       });
+    });
+  }, 60_000);
+
+  it("incluye control y lift de forma estable: objeto con muestra y tasa, o null (ticket 13)", () => {
+    conDirTemporal((dir) => {
+      escribirVersionDeFixture(
+        dir,
+        version(
+          HASH_A,
+          [skillScorecard("implement-component", ["con-control", "sin-control", "control-vacio"])],
+          {
+            modelo: MODELO_1214,
+            corridas: [
+              corrida(
+                MODELO_1214,
+                "implement-component/con-control",
+                "PASA",
+                cuentas({ correctas: 6, entregas: 6, intentos: 6 }),
+              ),
+              corridaDeControl(
+                MODELO_1214,
+                "implement-component/con-control",
+                cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+              ),
+              corrida(
+                MODELO_1214,
+                "implement-component/sin-control",
+                "PASA",
+                cuentas({ correctas: 10, entregas: 10, intentos: 10 }),
+              ),
+              corrida(
+                MODELO_1214,
+                "implement-component/control-vacio",
+                "PASA",
+                cuentas({ correctas: 3, entregas: 3, intentos: 3 }),
+              ),
+              corridaDeControl(
+                MODELO_1214,
+                "implement-component/control-vacio",
+                cuentasControl({ correctas: 0, entregas: 0, intentos: 2 }),
+              ),
+              corridaDeControl(
+                MODELO_1017,
+                "implement-component/con-control",
+                cuentasControl({ correctas: 3, entregas: 3, intentos: 3 }),
+              ),
+            ],
+          },
+        ),
+      );
+
+      const r = correr(["--reports", dir, "--json"]);
+      expectDentroDelPresupuesto(r);
+      expect(r.status, r.stderr).toBe(0);
+      type CasoJson = {
+        caso: string;
+        correctas: number | null;
+        entregas: number | null;
+        nivel: string;
+        control: {
+          correctas: number;
+          entregas: number;
+          intentos: number;
+          tasaAcierto: number | null;
+        } | null;
+        lift: number | null;
+      };
+      const json = JSON.parse(r.stdout) as {
+        versiones: { skills: { casos: CasoJson[] }[] }[];
+      };
+      const casos = Object.fromEntries(
+        json.versiones[0]!.skills[0]!.casos.map((caso) => [caso.caso, caso]),
+      );
+
+      const con = casos["con-control"]!;
+      expect(con.correctas).toBe(6);
+      expect(con.entregas).toBe(6);
+      expect(con.nivel).toBe("sin nivel");
+      expect(con.control).toEqual({
+        correctas: 1,
+        entregas: 3,
+        intentos: 4,
+        tasaAcierto: 1 / 3,
+      });
+      expect(con.lift).toBeCloseTo(2 / 3, 5);
+
+      const sin = casos["sin-control"]!;
+      expect(sin.control).toBeNull();
+      expect(sin.lift).toBeNull();
+
+      const vacio = casos["control-vacio"]!;
+      expect(vacio.control).toEqual({
+        correctas: 0,
+        entregas: 0,
+        intentos: 2,
+        tasaAcierto: null,
+      });
+      expect(vacio.lift).toBeNull();
+
+      for (const caso of Object.values(casos)) {
+        expect(caso).toHaveProperty("control");
+        expect(caso).toHaveProperty("lift");
+      }
+
+      const de1017 = correr(["--reports", dir, "--json", "--modelo", MODELO_1017]);
+      expectDentroDelPresupuesto(de1017);
+      expect(de1017.status, de1017.stderr).toBe(0);
+      const json1017 = JSON.parse(de1017.stdout) as {
+        versiones: { skills: { casos: CasoJson[] }[] }[];
+      };
+      const con1017 = json1017.versiones[0]!.skills[0]!.casos.find(
+        (caso) => caso.caso === "con-control",
+      )!;
+      expect(con1017.control).toEqual({
+        correctas: 3,
+        entregas: 3,
+        intentos: 3,
+        tasaAcierto: 1,
+      });
+      expect(con1017.lift).toBeNull();
     });
   }, 60_000);
 });

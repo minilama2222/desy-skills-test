@@ -22,6 +22,12 @@ export interface ScorecardDeVersion {
   starter?: Scorecard["starter"];
   /** El modelo con el que se midió (ticket 03); opcional en ficheros antiguos. */
   modelo?: Scorecard["modelo"];
+  /**
+   * Las cuentas de **control sin skill** (ticket 12), por `skill/caso`. Opcional:
+   * un fichero sin Ejecuciones de control (o anterior) no lo trae, y nunca se
+   * mezcla con `skills` ni con los veredictos normales.
+   */
+  control?: Scorecard["control"];
   skills: Scorecard["skills"];
   /**
    * Las corridas que han medido esta versión, la última al final (ticket 23).
@@ -63,6 +69,11 @@ export interface CorridaDeVersion {
    * sin cuentas se lee `—` y queda fuera de la tasa, no se rellena con ceros.
    */
   cuentas?: Record<string, CuentasDeCaso>;
+  /**
+   * `skill/caso` → cuentas de **control sin skill** (ticket 12). Opcional y
+   * aparte de `veredictos` y `cuentas`: control no contamina la tasa normal.
+   */
+  control?: Record<string, CuentasDeCaso>;
 }
 
 /** Cuántas corridas se conservan por versión: la historia útil sin crecer sin fin. */
@@ -126,15 +137,30 @@ export function agregarCorrida(
   const previas: CorridaDeVersion[] =
     anterior === undefined
       ? []
-      : (anterior.corridas ?? [{ fecha: anterior.pin.fecha, veredictos: veredictosDe(anterior) }]);
+      : (anterior.corridas ?? [
+          {
+            fecha: anterior.pin.fecha,
+            veredictos: veredictosDe(anterior),
+            ...(anterior.control === undefined ? {} : { control: anterior.control }),
+          },
+        ]);
   const corridaNueva: CorridaDeVersion = {
     fecha,
     ...(nueva.modelo === undefined ? {} : { modelo: nueva.modelo }),
     veredictos: veredictosDe(nueva),
     cuentas: cuentasDeSkills(nueva.skills),
+    ...(nueva.control === undefined ? {} : { control: nueva.control }),
   };
   const corridas = [...previas, corridaNueva].slice(-tope);
-  return { ...nueva, corridas };
+  // Una corrida de control sola (sin skills normales) no puede borrar lo que la
+  // versión ya medía: conserva sus skills y su Pin. Si no había versión, se
+  // queda con skills vacío, que es la verdad de lo que esta corrida midió.
+  const soloControl = nueva.skills.length === 0 && nueva.control !== undefined;
+  const base =
+    soloControl && anterior !== undefined
+      ? { ...nueva, skills: anterior.skills, pin: anterior.pin }
+      : nueva;
+  return { ...base, corridas };
 }
 
 /**
@@ -158,6 +184,7 @@ export function scorecardDeVersion(scorecard: Scorecard): ScorecardDeVersion {
     pin: { ref: scorecard.pin.ref, commit: scorecard.pin.commit, fecha: scorecard.pin.fecha },
     ...(scorecard.starter === undefined ? {} : { starter: scorecard.starter }),
     ...(scorecard.modelo === undefined ? {} : { modelo: scorecard.modelo }),
+    ...(scorecard.control === undefined ? {} : { control: scorecard.control }),
     skills: scorecard.skills,
   };
 }
@@ -184,6 +211,14 @@ export function validarVersion(raw: unknown): ScorecardDeVersion {
   }
   if (version.corridas !== undefined && !Array.isArray(version.corridas)) {
     throw new Error('scorecard de versión inválido: "corridas" tiene que ser una lista');
+  }
+  if (
+    version.control !== undefined &&
+    (typeof version.control !== "object" ||
+      version.control === null ||
+      Array.isArray(version.control))
+  ) {
+    throw new Error('scorecard de versión inválido: "control" tiene que ser un objeto');
   }
   return version as ScorecardDeVersion;
 }

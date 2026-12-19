@@ -17,7 +17,9 @@ npm test          # corre los tests unitarios del harness (vitest)
 npm run typecheck # tsc --noEmit
 npm run suite     # corre TODOS los Casos por el SUT y emite JSON + Scorecard (comando de CI)
 npm run suite -- --skill implement-component --case boton-primario --n 1  # un subconjunto
+npm run suite -- --skill implement-component --case boton-primario --n 1 --control  # control sin skill (report-only)
 npm run run -- --skill implement-component --case boton-primario  # ejecuta un Caso por el SUT y emite Evidencia + Grade
+npm run run -- --skill implement-component --case boton-primario --control  # ejecuta el control sin skill de un Caso
 npm run grade     # puntúa un Check sobre Evidencia vacía (herramienta de autoría)
 npm run load -- <ruta>  # carga un Caso desde su carpeta y muestra su JSON
 npm run verificar-casos  # guardarraíl: todos los Casos de casos/ deben ser cargables
@@ -28,7 +30,7 @@ npm run verificar-mockup  # valida los mockup.png commiteados (sin navegador; --
 npm run capturar-gold -- --skill <skill> --case <caso>  # genera/valida la Captura de Gold
 npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-decisión
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
-npm run tasa      # tasa de acierto, Wilson 95% y nivel por Caso desde los scorecards de versión (report-only)
+npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
 npm run trigger   # set de trigger de los 12 skills (debe/no debe disparar) por el SUT; JSON + markdown en reports/trigger
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
 npm run replay-grader  # ¿el grader vuelve a dar el mismo Grade sobre la Evidencia guardada? (en el precommit)
@@ -238,6 +240,30 @@ Cada `npm run suite` escribe en su propio árbol y vacía el anterior, así que 
 veredicto no mezcla Ejecuciones de corridas distintas. Las corridas sueltas de
 `npm run run` siguen en `reports/ejecuciones/` y su reporte es `npm run report`.
 
+### Control sin skill
+
+`--control` corre el Caso con el sandbox **sin copiar skills** (`copySkills` no
+se llama), con el mismo prompt, los mismos Checks, Evidencia, artefactos y
+`exitCode`. La Ejecución se persiste con `control: true` explícito (nunca se
+infiere por el nombre del Caso), su `flujoAlcanzoSkill` queda en `false` aunque
+el transcript mencione una invocación, y su `arbolHash` sale del árbol fuente que
+se habría medido (`vendor/` o `--skills-local`) para asociarla a la misma
+versión.
+
+Las Ejecuciones de control **no entran** en las cuentas ni en los veredictos
+normales de la suite, ni en `tasa` normal, ni en los hallazgos de trigger. El
+Scorecard las lista aparte en `control` (por `skill/caso`) y en la sección
+«Control (sin skill)»; el fichero de versión guarda `control` en la versión y en
+la corrida, sin mezclarlo con `skills`/`veredictos`/`cuentas`. Una corrida de
+control sobre una versión ya medida conserva los `skills` y el `pin` de la
+versión anterior. `npm run suite -- --control` es **report-only**: sale con `0`
+aunque el Grade de control sea INACEPTABLE.
+
+```bash
+npm run suite -- --skill implement-component --case boton-primario --n 1 --control
+npm run run -- --skill implement-component --case boton-primario --control
+```
+
 ## Comparar dos versiones
 
 `reports/` está ignorado por git **salvo** `reports/versiones/` y `reports/legado/`.
@@ -362,12 +388,25 @@ existe y que cada Caso existe —contra el árbol real—, y que el hecho se lee
 `npm run tasa` lee los scorecards de versión (`reports/versiones/*.json`) y da,
 por Caso, la **tasa de acierto** (`correctas / entregas`), su intervalo de Wilson
 al 95%, los intentos, la **tasa de entrega** (`entregas / intentos`), si tiene
-dato, el nivel y las **entregas que faltan** para cumplir las dos condiciones del
+dato, el nivel, las **entregas que faltan** para cumplir las dos condiciones del
 listón (≥10 entregas y cota inferior ≥0,5; planificación: suponen que todas las
-próximas son correctas). Por Skill da la **cobertura** (`Casos con dato / Casos`)
-y la lista de Casos por debajo del listón; no una media ni un AND. Acepta
-`--version <hash>`, `--reports <dir>`, `--modelo <id>` y `--json`, y es
-**report-only**: sale con `0` salvo error de uso, y el gate no lo lee.
+próximas son correctas) y el **control sin skill** con su **lift**. Por Skill da
+la **cobertura** (`Casos con dato / Casos`) y la lista de Casos por debajo del
+listón; no una media ni un AND. Acepta `--version <hash>`, `--reports <dir>`,
+`--modelo <id>` y `--json`, y es **report-only**: sale con `0` salvo error de uso,
+y el gate no lo lee.
+
+El control sale de las corridas con `--control` (ver
+[Control sin skill](#control-sin-skill)) y se agrupa **aparte** por el mismo
+`arbolHash` y `modelo` que la tasa normal: el de otro modelo o de otra versión no
+se mezcla, y no se suma a `correctas`/`entregas`, ni altera el nivel, la
+cobertura o los Casos por debajo del listón. Por Caso se lee la muestra y la tasa
+de cada lado y el **lift** (diferencia entre la tasa con skill y la de control).
+Sin control para un Caso —o con control sin entregas— el control y el lift se
+leen `—`, nunca `0` ni `100%`. En `--json`, cada Caso lleva siempre `control`
+(`{ correctas, entregas, intentos, tasaAcierto }` o `null`) y `lift` (la
+diferencia de proporciones `tasaAcierto − control.tasaAcierto`, o `null`); el
+texto la presenta como porcentaje con signo.
 
 Dos niveles: el **chequeo rápido** es **PASA sostenido** —dos corridas
 consecutivas PASA, lo que lee `pasaSostenido` y presenta `npm run tasa`; el gate
