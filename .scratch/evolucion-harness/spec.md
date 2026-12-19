@@ -211,6 +211,10 @@ H3: lee un artefacto y opina, pero no gradúa ni decide.
   decide.
 - **Fijado**: el modelo y la anchura de captura se escriben en la cabecera de la
   nota; cambiarlos invalida comparar notas.
+- **Extensión posterior (19/12/2026)**: mobile y desktop (varias anchuras por
+  Caso) queda fuera de este ticket. Necesita primero un Gold multi-viewport y
+  adaptar `capturar-gold`/`verificar-captura-gold`; entonces el juez comparará
+  cada captura con su Gold por viewport.
 
 ## Testing Decisions
 

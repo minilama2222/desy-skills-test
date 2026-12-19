@@ -25,3 +25,9 @@ anchura del Gold, la compare con el Gold-imagen y escriba una nota de opinión.
 - Complementa a los Checks de fidelidad estructural; no los sustituye.
 - Si el Gold y la página no comparten anchura, la nota no vale: la anchura va en
   la cabecera.
+- **Extensión posterior (19/12/2026):** comparar mobile y desktop (varias
+  anchuras por Caso) queda fuera de este ticket. Requiere antes un Gold
+  multi-viewport (un `gold.*.png` y su manifiesto por anchura, con
+  `capturar-gold`/`verificar-captura-gold` adaptados) y decidir qué imagen se
+  adjunta al SUT; cuando exista, el juez visual podrá comparar cada captura con
+  su Gold por viewport y escribir la anchura en la cabecera.
