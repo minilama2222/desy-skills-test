@@ -4,6 +4,7 @@ import type { CasoScorecard, Scorecard, SkillScorecard } from "../../src/scoreca
 import type {
   CorridaDeVersion,
   CuentasDeCaso,
+  CuentasDeControl,
   ScorecardDeVersion,
 } from "../../src/versiones.js";
 
@@ -41,17 +42,13 @@ export const cuentas = (over: Partial<CuentasDeCaso> = {}): CuentasDeCaso => ({
   ...over,
 });
 
-/** Las cuentas de una Ejecución de control: sólo importan correctas, entregas e intentos. */
-export const cuentasControl = (over: Partial<CuentasDeCaso> = {}): CuentasDeCaso =>
-  cuentas({
-    correctas: 0,
-    entregas: 0,
-    intentos: 0,
-    conDato: 0,
-    alcanzaronSkill: 0,
-    hallazgosDeTrigger: 0,
-    ...over,
-  });
+/** Las cuentas de una Ejecución de control: sólo correctas, entregas e intentos. */
+export const cuentasControl = (over: Partial<CuentasDeControl> = {}): CuentasDeControl => ({
+  correctas: 0,
+  entregas: 0,
+  intentos: 0,
+  ...over,
+});
 
 export const casoScorecard = (
   caso: string,
@@ -114,7 +111,7 @@ export const corrida = (
 export const corridaDeControl = (
   modelo: string | undefined,
   clave: string,
-  control: CuentasDeCaso,
+  control: CuentasDeControl,
 ): CorridaDeVersion => ({
   fecha: "2026-11-20T05:34:00.000Z",
   ...(modelo === undefined ? {} : { modelo }),
@@ -125,7 +122,7 @@ export const corridaDeControl = (
 export interface OpcionesDeVersion {
   pin?: Scorecard["pin"];
   modelo?: string;
-  control?: Record<string, CuentasDeCaso>;
+  control?: Record<string, CuentasDeControl>;
   corridas?: CorridaDeVersion[];
 }
 

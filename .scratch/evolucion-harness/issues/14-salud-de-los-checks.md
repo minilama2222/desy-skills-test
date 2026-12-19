@@ -30,8 +30,10 @@ fixtures.
 Implementado `npm run salud` (ticket 14): comando report-only que lee las
 Ejecuciones guardadas y agrega, por Skill/Caso/Check, evaluaciones, pasadas,
 falladas, origen (`framework`/`caso`) y señal (`siempre pasa`, `siempre falla`,
-`mezcla` o `muestra insuficiente`). `MUESTRA_MINIMA = 3` y queda visible en el
-texto; `--json` emite la forma estable.
+`mezcla` o `muestra insuficiente`). `MUESTRA_MINIMA = 3` es un **umbral de
+trabajo fijado antes de ver datos reales y todavía no validado** con una
+distribución de Evidencia (no se presenta como una cifra medida); queda visible
+en el texto.
 
 Decisiones:
 - Sólo cuentan las Ejecuciones `con-artefacto` y sin `infraestructura`; las
@@ -43,17 +45,19 @@ Decisiones:
   el directorio de Ejecuciones, salvo una raíz de reportes con
   `versiones/`/`legado/`/`scorecard` pero sin `ejecuciones/`, que se lee como
   sin Evidencia.
+- El informe puro (`InformeDeSalud`) es la forma que prueba `test/salud.test.ts`;
+  el CLI sólo presenta el texto legible, sin exponer una salida JSON cruda.
 
 Ficheros: `src/salud.ts`, `src/reportes.ts` (`directorioDeEjecuciones`),
 `src/cli.ts` (subcomando `salud` + `usage()`), `package.json` (script
 `salud`), `README.md` (`## Uso`), `test/salud.test.ts`,
-`test/salud-cli.test.ts`.
+`test/salud-cli.test.ts`, `test/fixtures/salud.ts`, `test/fixtures/cli.ts`.
 
 Tests: `test/salud.test.ts` y `test/salud-cli.test.ts` cubren siempre-pasa,
 siempre-falla, mezcla, muestra insuficiente, origen framework/caso, mismo id
 en Casos distintos, exclusión de `sin-artefacto`, infraestructura y control,
-render, `--json`, `--reports` sin valor y ausencia de Evidencia. `npm test` y
+render, `--reports` sin valor y ausencia de Evidencia. `npm test` y
 `npm run typecheck` en verde.
 
 Cómo correrlo: `npm run salud`, `npm run salud -- --reports reports/suite`,
-`npm run salud -- --reports reports/ejecuciones --json`.
+`npm run salud -- --reports reports/ejecuciones`.

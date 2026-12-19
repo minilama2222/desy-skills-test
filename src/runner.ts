@@ -1415,6 +1415,22 @@ export function createSandbox(opciones: string | SandboxOptions = {}): Sandbox {
 }
 
 /**
+ * El sandbox del SUT. Se crea con el `HOME` y la config que resuelve el propio
+ * `createSandbox`; lo único que se añade es el árbol de trabajo: el starter
+ * cacheado, para que cada Ejecución no scaffoldee sin permiso (ADR-0005), o el
+ * `input/fixture/` del Caso cuando su premisa no es el starter (ticket 36).
+ *
+ * Compartido por `cli.ts` (run/suite) y `trigger.ts` (sets de trigger), para que
+ * los dos caminos reales construyan el mismo sandbox.
+ */
+export function sandboxDelCaso(caso?: Pick<Caso, "fixtureDir">): Sandbox {
+  if (caso?.fixtureDir !== undefined) {
+    return createSandbox({ fixtureDir: caso.fixtureDir });
+  }
+  return createSandbox(existsSync(SCAFFOLD_CACHE_DIR) ? { scaffoldDir: SCAFFOLD_CACHE_DIR } : {});
+}
+
+/**
  * Borra el sandbox, tolerando el bloqueo transitorio de Windows.
  *
  * En Windows, los procesos que el SUT dejó vivos (esbuild/node de su `npm run

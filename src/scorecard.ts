@@ -4,7 +4,11 @@ import type { Grade } from "./grader.js";
 import type { Pin } from "./pin.js";
 import { LOCAL, esPinLocal } from "./pin.js";
 import type { PinDelStarter } from "./scaffold-pin.js";
-import { claveDeCaso, type CuentasDeCaso } from "./versiones.js";
+import {
+  claveDeCaso,
+  type CuentasDeCaso,
+  type CuentasDeControl,
+} from "./versiones.js";
 import { intervaloDeWilson } from "./wilson.js";
 
 /**
@@ -170,11 +174,10 @@ export interface Scorecard {
    * Las cuentas de **control sin skill** (ticket 12), por `skill/caso`: las
    * Ejecuciones que corrieron con el sandbox sin skills. Sólo está presente
    * cuando hay Ejecuciones de control; nunca se mezcla con `skills` ni con los
-   * veredictos normales. Para el lift importan `correctas`, `entregas` e
-   * `intentos`; `conDato`, `alcanzaronSkill` y `hallazgosDeTrigger` quedan a
-   * cero porque control no mide el skill ni da dato sobre él.
+   * veredictos normales. Lleva sólo `correctas`, `entregas` e `intentos`: control
+   * no mide el skill, no da dato sobre él ni produce hallazgos de trigger.
    */
-  control?: Record<string, CuentasDeCaso>;
+  control?: Record<string, CuentasDeControl>;
   skills: SkillScorecard[];
 }
 
@@ -430,15 +433,15 @@ function agruparPor<T>(items: T[], clave: (item: T) => string): Map<string, T[]>
  * `skill/caso`. Se construyen sólo con las que llevan `control: true`; las
  * normales se ignoran aunque se pasen mezcladas.
  *
- * Para el lift importan `correctas` (con Artefacto y Grade EXCELENTE), `entregas`
- * (con Artefacto) e `intentos` (todas las de control). `conDato`,
- * `alcanzaronSkill` y `hallazgosDeTrigger` quedan a cero a propósito: control no
- * mide el skill, no alcanza ninguno y no produce hallazgos de trigger.
+ * Guarda las tres cuentas que el lift necesita: `correctas` (con Artefacto y
+ * Grade EXCELENTE), `entregas` (con Artefacto) e `intentos` (todas las de
+ * control). Control no mide el skill, no alcanza ninguno y no produce hallazgos
+ * de trigger, así que no lleva esos campos.
  */
 export function cuentasDeControl(
   ejecuciones: readonly ResultadoEjecucion[],
-): Record<string, CuentasDeCaso> {
-  const cuentas: Record<string, CuentasDeCaso> = {};
+): Record<string, CuentasDeControl> {
+  const cuentas: Record<string, CuentasDeControl> = {};
   for (const ejecucion of ejecuciones) {
     if (ejecucion.control !== true) continue;
     const clave = claveDeCaso(ejecucion.skill, ejecucion.caso);
@@ -446,9 +449,6 @@ export function cuentasDeControl(
       correctas: 0,
       entregas: 0,
       intentos: 0,
-      conDato: 0,
-      alcanzaronSkill: 0,
-      hallazgosDeTrigger: 0,
     };
     const entrega = ejecucion.entrega === "con-artefacto";
     cuentas[clave] = {
@@ -689,13 +689,12 @@ export function renderScorecard(reporte: Scorecard): string {
       "Ejecuciones con el sandbox sin skills: no miden el skill ni dan dato para su " +
         "veredicto; se listan aparte para comparar el lift.",
       "",
-      "| Caso | Correctas | Entregas | Intentos | Con dato | Alcanzaron skill | Hallazgos de trigger |",
-      "|---|---|---|---|---|---|---|",
+      "| Caso | Correctas | Entregas | Intentos |",
+      "|---|---|---|---|",
     );
     for (const [clave, cuentas] of entradas) {
       lineas.push(
-        `| ${clave} | ${cuentas.correctas} | ${cuentas.entregas} | ${cuentas.intentos} | ` +
-          `${cuentas.conDato} | ${cuentas.alcanzaronSkill} | ${cuentas.hallazgosDeTrigger} |`,
+        `| ${clave} | ${cuentas.correctas} | ${cuentas.entregas} | ${cuentas.intentos} |`,
       );
     }
   }

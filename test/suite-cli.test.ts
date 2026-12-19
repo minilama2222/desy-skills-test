@@ -460,9 +460,6 @@ describe("suite (comando de CI, ticket 13)", () => {
         correctas: 0,
         entregas: 1,
         intentos: 1,
-        conDato: 0,
-        alcanzaronSkill: 0,
-        hallazgosDeTrigger: 0,
       });
       expect(corrida.markdown).toContain("## Control (sin skill)");
       expect(corrida.markdown).not.toContain("Hallazgo de trigger");
@@ -471,7 +468,7 @@ describe("suite (comando de CI, ticket 13)", () => {
       expect(corrida.version?.control).toEqual(corrida.scorecard?.control);
       expect(corrida.version?.corridas?.[0]?.control).toEqual(corrida.scorecard?.control);
       expect(corrida.version?.corridas?.[0]?.veredictos).toEqual({});
-      expect(corrida.version?.corridas?.[0]?.cuentas ?? {}).toEqual({});
+      expect(corrida.version?.corridas?.[0]).not.toHaveProperty("cuentas");
     },
     180_000,
   );

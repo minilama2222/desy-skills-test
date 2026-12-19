@@ -541,9 +541,6 @@ describe("control sin skill: cuentas aparte (ticket 12)", () => {
         correctas: 1,
         entregas: 2,
         intentos: 3,
-        conDato: 0,
-        alcanzaronSkill: 0,
-        hallazgosDeTrigger: 0,
       },
     });
   });
@@ -559,9 +556,6 @@ describe("control sin skill: cuentas aparte (ticket 12)", () => {
       correctas: 1,
       entregas: 1,
       intentos: 1,
-      conDato: 0,
-      alcanzaronSkill: 0,
-      hallazgosDeTrigger: 0,
     });
   });
 
@@ -587,7 +581,9 @@ describe("control sin skill: cuentas aparte (ticket 12)", () => {
 
     expect(texto).toContain("## implement-component");
     expect(texto).toContain("## Control (sin skill)");
-    expect(texto).toContain("| implement-component/boton-primario | 1 | 1 | 1 | 0 | 0 | 0 |");
+    expect(texto).toContain("| Caso | Correctas | Entregas | Intentos |");
+    expect(texto).toContain("| implement-component/boton-primario | 1 | 1 | 1 |");
+    expect(texto).not.toContain("| implement-component/boton-primario | 1 | 1 | 1 | 0 |");
     // La tabla normal no cuenta el control: 0 correctas en el Caso normal.
     expect(texto).toContain("| boton-primario | SUSPENDE |");
   });

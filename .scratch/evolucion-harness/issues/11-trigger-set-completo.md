@@ -9,7 +9,7 @@ revisados y corridos una vez para dejar la línea base de trigger.
 
 - [x] Cada uno de los 12 skills tiene al menos un prompt de «debe disparar» y otro de «no debe disparar», escritos contra su `description`/frontmatter real
 - [x] `npm run trigger` corre el set completo sin errores de carga y reporta el resultado por skill
-- [x] La línea base queda registrada (fecha, Pin, `arbolHash`, modelo) y los fallos se leen como hallazgo de trigger, no como juicio de contenido
+- [x] La línea base queda registrada (fecha, Pin, `arbolHash`, modelo) y los fallos se leen como fallo de trigger (el prompt no disparó el skill), no como juicio de contenido
 - [x] Tests de carga y de forma del set completo (sin red)
 - [x] `npm test` y `npm run typecheck` en verde
 
@@ -82,8 +82,20 @@ revisados y corridos una vez para dejar la línea base de trigger.
     - `validate-accessibility`: 2/2 — `checklist-sin-servidor`:
       `validate-accessibility → preflight-check`; `afinar-fidelidad-visual`:
       `design-match`.
-  - El fallo de `angular-translator` es un **hallazgo de trigger** (la
-    `description`/frontmatter no disparó el skill con un prompt claro de
-    traducción Nunjucks → Angular), no un juicio de contenido; se anota para
-    una petición y no se arregla aquí. Los informes JSON + markdown quedan en
-    `/tmp/opencode/trigger-baseline-ticket11` (ignorados por git).
+  - El fallo de `angular-translator` es un **fallo de trigger** —un prompt que
+    no disparó el skill: la `description`/frontmatter no lo invocó con un prompt
+    claro de traducción Nunjucks → Angular—, no un juicio de contenido. **No es**
+    el **Hallazgo de trigger** del glosario: no hubo una Ejecución que entregara
+    un Artefacto EXCELENTE sin invocar el skill (aquí no se invocó nada ni se
+    produjo Artefacto). Se anota para una petición y no se arregla aquí. Los
+    informes JSON + markdown quedan en `/tmp/opencode/trigger-baseline-ticket11`
+    (ignorados por git).
+  - **Orden de invocaciones**: el orden del Flujo observado puede variar entre
+    corridas (las llamadas a skills pueden ser paralelas); la comprobación de
+    trigger sólo afirma si el skill objetivo aparece en el Flujo, no su orden.
+    Por eso el flujo de `implement-component` en esta línea base
+    (`implement-component → preflight-check → validate-accessibility` /
+    `choose-library → preflight-check`) no contradice el de la semilla del
+    ticket 10 (`preflight-check → implement-component →
+    validate-accessibility` / `choose-library`): ambos registros son fieles a
+    sus corridas y las cifras de la línea base no cambian.

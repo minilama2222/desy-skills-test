@@ -27,7 +27,7 @@ export interface ScorecardDeVersion {
    * un fichero sin Ejecuciones de control (o anterior) no lo trae, y nunca se
    * mezcla con `skills` ni con los veredictos normales.
    */
-  control?: Scorecard["control"];
+  control?: Record<string, CuentasDeControl>;
   skills: Scorecard["skills"];
   /**
    * Las corridas que han medido esta versión, la última al final (ticket 23).
@@ -56,6 +56,19 @@ export interface CuentasDeCaso {
   hallazgosDeTrigger: number;
 }
 
+/**
+ * Las cuentas de **control sin skill** (ticket 12): sólo las tres que el lift
+ * necesita. Control no mide el skill, no alcanza ninguno y no produce hallazgos
+ * de trigger, así que no lleva los campos de `CuentasDeCaso` que siempre serían
+ * cero. Los ficheros antiguos con esos campos extra se siguen leyendo: se
+ * ignoran al agregar.
+ */
+export interface CuentasDeControl {
+  correctas: number;
+  entregas: number;
+  intentos: number;
+}
+
 /** Lo que se guarda de una corrida: cuándo fue, con qué modelo y cómo salió cada Caso. */
 export interface CorridaDeVersion {
   /** ISO-8601. En un legado sin historial se usa la fecha del Pin, que es lo único que hay. */
@@ -73,7 +86,7 @@ export interface CorridaDeVersion {
    * `skill/caso` → cuentas de **control sin skill** (ticket 12). Opcional y
    * aparte de `veredictos` y `cuentas`: control no contamina la tasa normal.
    */
-  control?: Record<string, CuentasDeCaso>;
+  control?: Record<string, CuentasDeControl>;
 }
 
 /** Cuántas corridas se conservan por versión: la historia útil sin crecer sin fin. */
@@ -126,7 +139,8 @@ function cuentasDeSkills(skills: Scorecard["skills"]): Record<string, CuentasDeC
  * sin cuentas ni modelo, porque no se guardaron y no se rellenan con ceros.
  *
  * La corrida nueva copia las cuentas de `nueva.skills` y el `modelo` de la
- * versión (ticket 03), junto al veredicto que ya copiaba.
+ * versión (ticket 03), junto al veredicto que ya copiaba; una corrida sólo de
+ * control (`skills: []`) no guarda `cuentas`.
  */
 export function agregarCorrida(
   anterior: ScorecardDeVersion | undefined,
@@ -148,7 +162,9 @@ export function agregarCorrida(
     fecha,
     ...(nueva.modelo === undefined ? {} : { modelo: nueva.modelo }),
     veredictos: veredictosDe(nueva),
-    cuentas: cuentasDeSkills(nueva.skills),
+    // Una corrida sólo de control (`skills: []`) no tiene cuentas normales que
+    // guardar: emitir `{}` la haría contar como corrida con cuentas en `tasa`.
+    ...(nueva.skills.length === 0 ? {} : { cuentas: cuentasDeSkills(nueva.skills) }),
     ...(nueva.control === undefined ? {} : { control: nueva.control }),
   };
   const corridas = [...previas, corridaNueva].slice(-tope);

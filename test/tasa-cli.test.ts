@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import * as os from "node:os";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { REPO_ROOT } from "../src/repo.js";
 import {
   HASH_A,
   HASH_B,
@@ -18,61 +13,16 @@ import {
   skillScorecard,
   version,
 } from "./fixtures/versiones.js";
+import {
+  conDirTemporal,
+  correrCli,
+  expectDentroDelPresupuesto,
+} from "./fixtures/cli.js";
 
 /**
  * Ticket 04: `npm run tasa` como producto del CLI, sobre un `--reports`
  * temporal. No hay SUT ni red: sólo lee JSON de versión ya escritos.
  */
-
-const TSX = join(REPO_ROOT, "node_modules", "tsx", "dist", "cli.mjs");
-
-/**
- * Presupuesto de tiempo por invocación real de la CLI (CODING_STANDARDS: «A
- * test that drives a real process carries its own time budget»). Medido en esta
- * máquina: ~0,2 s en caliente y ~0,5 s en frío por `tsx` + lectura de JSON; el
- * techo de 5 s deja margen para contención sin volver a los 60 s de timeout.
- */
-const SEGUNDOS_POR_EJECUCION = 5;
-
-interface CorridaDeCli {
-  status: number;
-  stdout: string;
-  stderr: string;
-  /** Cuánto tardó el proceso real, en segundos (presupuesto del test). */
-  segundos: number;
-}
-
-function correr(
-  args: string[],
-  env: NodeJS.ProcessEnv = process.env,
-): CorridaDeCli {
-  const inicio = Date.now();
-  const r = spawnSync(process.execPath, [TSX, "src/cli.ts", "tasa", ...args], {
-    cwd: REPO_ROOT,
-    encoding: "utf8",
-    env,
-  });
-  const segundos = (Date.now() - inicio) / 1000;
-  return { status: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "", segundos };
-}
-
-function expectDentroDelPresupuesto(corrida: CorridaDeCli): void {
-  const carga = os.loadavg()[0]!.toFixed(1);
-  const nucleos = os.cpus().length;
-  expect(
-    corrida.segundos,
-    `la CLI de tasa tardó ${corrida.segundos.toFixed(2)}s (techo ${SEGUNDOS_POR_EJECUCION}s; carga ${carga} en ${nucleos} núcleo/s)`,
-  ).toBeLessThan(SEGUNDOS_POR_EJECUCION);
-}
-
-function conDirTemporal<T>(fn: (dir: string) => T): T {
-  const dir = mkdtempSync(join(tmpdir(), "tasa-cli-"));
-  try {
-    return fn(dir);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
 
 const CLAVE = "implement-component/boton-primario";
 
@@ -105,7 +55,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
         ),
       );
 
-      const r = correr(["--reports", dir]);
+      const r = correrCli("tasa", ["--reports", dir]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -154,7 +104,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
         }),
       );
 
-      const deA = correr(["--reports", dir, "--version", HASH_A]);
+      const deA = correrCli("tasa", ["--reports", dir, "--version", HASH_A]);
       expectDentroDelPresupuesto(deA);
       expect(deA.status, deA.stderr).toBe(0);
       expect(deA.stdout).toContain(HASH_A);
@@ -162,7 +112,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
       expect(deA.stdout).toContain("| boton-primario | 3/3 |");
       expect(deA.stderr).toContain("otro modelo con corridas");
 
-      const de1017 = correr(["--reports", dir, "--version", HASH_A, "--modelo", MODELO_1017]);
+      const de1017 = correrCli("tasa", ["--reports", dir, "--version", HASH_A, "--modelo", MODELO_1017]);
       expectDentroDelPresupuesto(de1017);
       expect(de1017.status, de1017.stderr).toBe(0);
       expect(de1017.stdout).toContain(`# Tasa — modelo ${MODELO_1017}`);
@@ -184,7 +134,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
         ),
       );
 
-      const r = correr(["--reports", dir]);
+      const r = correrCli("tasa", ["--reports", dir]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -205,7 +155,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
         version(HASH_A, [skillScorecard("implement-component", ["boton-primario"])]),
       );
 
-      const r = correr(["--reports", dir]);
+      const r = correrCli("tasa", ["--reports", dir]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -218,7 +168,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
 
   it("sin versiones no es un error: lo dice y sale con 0", () => {
     conDirTemporal((dir) => {
-      const r = correr(["--reports", dir]);
+      const r = correrCli("tasa", ["--reports", dir]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -241,7 +191,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
         ),
       );
 
-      const r = correr(["--reports", dir]);
+      const r = correrCli("tasa", ["--reports", dir]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -265,7 +215,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
       );
       // `env` es una copia: el proceso padre no se toca.
       const env = { ...process.env, DESY_VERSIONES_DIR: dir };
-      const r = correr([], env);
+      const r = correrCli("tasa", [], env);
       expectDentroDelPresupuesto(r);
       expect(r.status, r.stderr).toBe(0);
       expect(r.stdout).toContain(HASH_A);
@@ -332,7 +282,7 @@ describe("npm run tasa: texto legible sobre un --reports temporal", () => {
         ),
       );
 
-      const r = correr(["--reports", dir]);
+      const r = correrCli("tasa", ["--reports", dir]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -375,7 +325,7 @@ describe("npm run tasa --json: forma cruda y estable", () => {
         version(HASH_B, [skillScorecard("implement-component", ["boton-primario"])]),
       );
 
-      const r = correr(["--reports", dir, "--json"]);
+      const r = correrCli("tasa", ["--reports", dir, "--json"]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -478,7 +428,7 @@ describe("npm run tasa --json: forma cruda y estable", () => {
         ),
       );
 
-      const r = correr(["--reports", dir, "--json"]);
+      const r = correrCli("tasa", ["--reports", dir, "--json"]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -500,7 +450,7 @@ describe("npm run tasa --json: forma cruda y estable", () => {
 
   it("sin versiones también emite JSON válido y sale con 0", () => {
     conDirTemporal((dir) => {
-      const r = correr(["--reports", dir, "--json"]);
+      const r = correrCli("tasa", ["--reports", dir, "--json"]);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -516,7 +466,7 @@ describe("npm run tasa --json: forma cruda y estable", () => {
   it("--json sin valor no es error de uso", () => {
     conDirTemporal((dir) => {
       const env = { ...process.env, DESY_VERSIONES_DIR: dir };
-      const r = correr(["--json"], env);
+      const r = correrCli("tasa", ["--json"], env);
       expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
@@ -577,7 +527,7 @@ describe("npm run tasa --json: forma cruda y estable", () => {
         ),
       );
 
-      const r = correr(["--reports", dir, "--json"]);
+      const r = correrCli("tasa", ["--reports", dir, "--json"]);
       expectDentroDelPresupuesto(r);
       expect(r.status, r.stderr).toBe(0);
       type CasoJson = {
@@ -630,7 +580,7 @@ describe("npm run tasa --json: forma cruda y estable", () => {
         expect(caso).toHaveProperty("lift");
       }
 
-      const de1017 = correr(["--reports", dir, "--json", "--modelo", MODELO_1017]);
+      const de1017 = correrCli("tasa", ["--reports", dir, "--json", "--modelo", MODELO_1017]);
       expectDentroDelPresupuesto(de1017);
       expect(de1017.status, de1017.stderr).toBe(0);
       const json1017 = JSON.parse(de1017.stdout) as {
@@ -653,7 +603,7 @@ describe("npm run tasa --json: forma cruda y estable", () => {
 describe("npm run tasa: errores de uso", () => {
   it("--version sin valor sale con código ≠ 0", () => {
     conDirTemporal((dir) => {
-      const r = correr(["--reports", dir, "--version"]);
+      const r = correrCli("tasa", ["--reports", dir, "--version"]);
       expectDentroDelPresupuesto(r);
       expect(r.status).not.toBe(0);
       expect(r.stderr).toContain("--version");
@@ -662,12 +612,12 @@ describe("npm run tasa: errores de uso", () => {
 
   it("--reports y --modelo sin valor salen con código ≠ 0", () => {
     conDirTemporal((dir) => {
-      const sinReports = correr(["--reports"]);
+      const sinReports = correrCli("tasa", ["--reports"]);
       expectDentroDelPresupuesto(sinReports);
       expect(sinReports.status).not.toBe(0);
       expect(sinReports.stderr).toContain("--reports");
 
-      const sinModelo = correr(["--reports", dir, "--modelo"]);
+      const sinModelo = correrCli("tasa", ["--reports", dir, "--modelo"]);
       expectDentroDelPresupuesto(sinModelo);
       expect(sinModelo.status).not.toBe(0);
       expect(sinModelo.stderr).toContain("--modelo");

@@ -8,6 +8,7 @@ import {
   claveDeCaso,
   type CorridaDeVersion,
   type CuentasDeCaso,
+  type CuentasDeControl,
   type ScorecardDeVersion,
 } from "./versiones.js";
 import { intervaloDeWilson, type IntervaloDeWilson } from "./wilson.js";
@@ -87,7 +88,7 @@ export interface CasoAgrupado {
    * Suma del **control sin skill** de las corridas del grupo (ticket 13), aparte
    * de `cuentas`; ausente si ninguna corrida trae control.
    */
-  control?: CuentasDeCaso;
+  control?: CuentasDeControl;
   /** Veredictos de las corridas del grupo, en el orden del historial. */
   veredictos: VeredictoCaso[];
 }
@@ -181,6 +182,14 @@ function sumarCuentas(a: CuentasDeCaso, b: CuentasDeCaso): CuentasDeCaso {
   };
 }
 
+function sumarControl(a: CuentasDeControl, b: CuentasDeControl): CuentasDeControl {
+  return {
+    correctas: a.correctas + b.correctas,
+    entregas: a.entregas + b.entregas,
+    intentos: a.intentos + b.intentos,
+  };
+}
+
 function separarClave(clave: string): { skill: string; caso: string } {
   const i = clave.indexOf("/");
   if (i === -1) return { skill: clave, caso: "" };
@@ -191,7 +200,7 @@ interface AcumuladorCaso {
   skill: string;
   caso: string;
   cuentas?: CuentasDeCaso;
-  control?: CuentasDeCaso;
+  control?: CuentasDeControl;
   veredictos: VeredictoCaso[];
 }
 
@@ -258,17 +267,44 @@ function agregarCasosDeSkills(grupo: AcumuladorGrupo, version: ScorecardDeVersio
 
 function agregarControl(
   grupo: AcumuladorGrupo,
-  control: Record<string, CuentasDeCaso>,
+  control: Record<string, CuentasDeControl>,
 ): void {
   for (const [clave, cuenta] of Object.entries(control)) {
-    const caso = agregarCaso(grupo, clave);
+    // El control sólo se cuelga de un Caso normal ya existente: no inventa un
+    // Skill, un Caso ni cobertura donde la versión no midió con skill (ticket 13).
+    const caso = grupo.casos.get(clave);
+    if (caso === undefined) continue;
+    // Los ficheros antiguos pueden traer en `control` los campos normales a
+    // cero; se acotan a las tres cuentas de control.
+    const acotada: CuentasDeControl = {
+      correctas: cuenta.correctas,
+      entregas: cuenta.entregas,
+      intentos: cuenta.intentos,
+    };
     caso.control =
-      caso.control === undefined ? { ...cuenta } : sumarCuentas(caso.control, cuenta);
+      caso.control === undefined ? acotada : sumarControl(caso.control, acotada);
   }
 }
 
+/**
+ * Una corrida sólo de control no mide la tasa normal: ni tiene cuentas ni
+ * veredictos normales. Se reconoce también en ficheros antiguos que guardaban
+ * `cuentas: {}` en vez de omitirlo.
+ */
+function esCorridaSoloControl(corrida: CorridaDeVersion): boolean {
+  const tieneControl =
+    corrida.control !== undefined && Object.keys(corrida.control).length > 0;
+  const sinCuentasNormales =
+    corrida.cuentas === undefined || Object.keys(corrida.cuentas).length === 0;
+  const sinVeredictos = Object.keys(corrida.veredictos ?? {}).length === 0;
+  return tieneControl && sinCuentasNormales && sinVeredictos;
+}
+
 function agregarCorrida(grupo: AcumuladorGrupo, corrida: CorridaDeVersion): void {
-  if (corrida.cuentas === undefined) {
+  if (esCorridaSoloControl(corrida)) {
+    // Fuera de `corridasConCuentas` y de `corridasSinCuentas`: sólo alimenta el
+    // control, no es una corrida de la tasa normal.
+  } else if (corrida.cuentas === undefined) {
     grupo.corridasSinCuentas += 1;
   } else {
     grupo.corridasConCuentas += 1;
@@ -357,7 +393,7 @@ export function agruparPorVersionYModelo(
     });
 }
 
-function evaluarControl(control: CuentasDeCaso | undefined): ControlEnTasa | null {
+function evaluarControl(control: CuentasDeControl | undefined): ControlEnTasa | null {
   if (control === undefined) return null;
   return {
     correctas: control.correctas,

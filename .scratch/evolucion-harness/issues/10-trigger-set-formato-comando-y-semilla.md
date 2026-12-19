@@ -62,3 +62,7 @@ completo; fuera del gate y sin red en los tests.
   - `recomendar-libreria` (`debe: false`): invocó no → **acierto**; Flujo
     observado: `choose-library`.
   - Resultado: **2/2 aciertos**, exit `0`.
+  - **Orden de invocaciones**: el orden del Flujo observado puede variar entre
+    corridas (las llamadas a skills pueden ser paralelas); la comprobación de
+    trigger sólo afirma si el skill objetivo aparece, no su orden. Este registro
+    y la línea base del ticket 11 no se contradicen aunque muestren otro orden.
