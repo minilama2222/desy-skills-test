@@ -16,6 +16,7 @@ import { join, relative } from "node:path";
 import { REPO_ROOT } from "../src/repo.js";
 import { readPin } from "../src/pin.js";
 import { leerEjecuciones, VERSIONES_DIR } from "../src/reportes.js";
+import { MODELO_FIJO } from "../src/runner.js";
 import type { ResultadoEjecucion } from "../src/ejecutar.js";
 import type { Scorecard } from "../src/scorecard.js";
 import type { ScorecardDeVersion } from "../src/versiones.js";
@@ -331,6 +332,21 @@ describe("suite (comando de CI, ticket 13)", () => {
         ref: pin.ref,
         commit: pin.commit,
         fecha: pin.fecha,
+      });
+      // El modelo y las cuentas viajan del Scorecard al fichero de versión y a su
+      // historial (ticket 03), para poder reconstruir la tasa entre suites.
+      expect(corrida.scorecard?.modelo).toBe(MODELO_FIJO);
+      expect(corrida.version?.modelo).toBe(MODELO_FIJO);
+      expect(corrida.version?.corridas?.[0]?.modelo).toBe(MODELO_FIJO);
+      expect(
+        corrida.version?.corridas?.[0]?.cuentas?.["implement-component/boton-primario"],
+      ).toEqual({
+        correctas: 1,
+        entregas: 1,
+        intentos: 1,
+        conDato: 1,
+        alcanzaronSkill: 1,
+        hallazgosDeTrigger: 0,
       });
     },
     180_000,

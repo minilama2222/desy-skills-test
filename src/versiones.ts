@@ -20,6 +20,8 @@ export interface ScorecardDeVersion {
    * fichero anterior no lo trae y sigue siendo válido.
    */
   starter?: Scorecard["starter"];
+  /** El modelo con el que se midió (ticket 03); opcional en ficheros antiguos. */
+  modelo?: Scorecard["modelo"];
   skills: Scorecard["skills"];
   /**
    * Las corridas que han medido esta versión, la última al final (ticket 23).
@@ -34,12 +36,33 @@ export interface ScorecardDeVersion {
   corridas?: CorridaDeVersion[];
 }
 
-/** Lo que se guarda de una corrida: cuándo fue y cómo salió cada Caso. */
+/**
+ * Las cuentas de un Caso en una corrida (ticket 03, ADR-0024): las que el
+ * scorecard ya calcula, para poder reconstruir la tasa entre suites sin volver
+ * a correr nada.
+ */
+export interface CuentasDeCaso {
+  correctas: number;
+  entregas: number;
+  intentos: number;
+  conDato: number;
+  alcanzaronSkill: number;
+  hallazgosDeTrigger: number;
+}
+
+/** Lo que se guarda de una corrida: cuándo fue, con qué modelo y cómo salió cada Caso. */
 export interface CorridaDeVersion {
   /** ISO-8601. En un legado sin historial se usa la fecha del Pin, que es lo único que hay. */
   fecha: string;
+  /** El modelo con el que se midió (ticket 03). Opcional en ficheros antiguos. */
+  modelo?: string;
   /** `skill/caso` → veredicto. */
   veredictos: Record<string, string>;
+  /**
+   * `skill/caso` → cuentas del Caso (ticket 03). Opcional: un fichero antiguo
+   * sin cuentas se lee `—` y queda fuera de la tasa, no se rellena con ceros.
+   */
+  cuentas?: Record<string, CuentasDeCaso>;
 }
 
 /** Cuántas corridas se conservan por versión: la historia útil sin crecer sin fin. */
@@ -56,13 +79,35 @@ function veredictosDe(version: ScorecardDeVersion): Record<string, string> {
   return veredictos;
 }
 
+/** Las cuentas de los Casos de una versión, indexadas por `skill/caso`. */
+function cuentasDeSkills(skills: Scorecard["skills"]): Record<string, CuentasDeCaso> {
+  const cuentas: Record<string, CuentasDeCaso> = {};
+  for (const skill of skills) {
+    for (const caso of skill.casos) {
+      cuentas[`${skill.skill}/${caso.caso}`] = {
+        correctas: caso.correctas,
+        entregas: caso.entregas,
+        intentos: caso.intentos,
+        conDato: caso.conDato,
+        alcanzaronSkill: caso.alcanzaronSkill,
+        hallazgosDeTrigger: caso.hallazgosDeTrigger,
+      };
+    }
+  }
+  return cuentas;
+}
+
 /**
  * Añade una corrida al historial de una versión (ticket 23), sin destruir las
  * anteriores y sin pasar del tope.
  *
  * Si la versión anterior es un **legado** sin historial, se abre con ella misma:
  * su medida existió y perderla ahora sería repetir el fallo que este ticket
- * arregla. La fecha de esa entrada es la del Pin, la única que el fichero guarda.
+ * arregla. La fecha de esa entrada es la del Pin, la única que el fichero guarda;
+ * sin cuentas ni modelo, porque no se guardaron y no se rellenan con ceros.
+ *
+ * La corrida nueva copia las cuentas de `nueva.skills` y el `modelo` de la
+ * versión (ticket 03), junto al veredicto que ya copiaba.
  */
 export function agregarCorrida(
   anterior: ScorecardDeVersion | undefined,
@@ -74,8 +119,36 @@ export function agregarCorrida(
     anterior === undefined
       ? []
       : (anterior.corridas ?? [{ fecha: anterior.pin.fecha, veredictos: veredictosDe(anterior) }]);
-  const corridas = [...previas, { fecha, veredictos: veredictosDe(nueva) }].slice(-tope);
+  const corridaNueva: CorridaDeVersion = {
+    fecha,
+    ...(nueva.modelo === undefined ? {} : { modelo: nueva.modelo }),
+    veredictos: veredictosDe(nueva),
+    cuentas: cuentasDeSkills(nueva.skills),
+  };
+  const corridas = [...previas, corridaNueva].slice(-tope);
   return { ...nueva, corridas };
+}
+
+/**
+ * Las cuentas de un Caso en una corrida, o `undefined` si el fichero es
+ * anterior a que el historial las guardara. No se rellenan con ceros: un cero
+ * de verdad y un «no lo guardé» no son lo mismo (ADR-0024).
+ */
+export function cuentasDeCorrida(
+  corrida: CorridaDeVersion,
+  clave: string,
+): CuentasDeCaso | undefined {
+  return corrida.cuentas?.[clave];
+}
+
+/**
+ * Cómo se lee una cuenta ausente en el historial: `—`, nunca un cero. La tasa
+ * (ticket 04) se apoya en esto para no presentar un fichero antiguo como si
+ * hubiera medido cero.
+ */
+export function textoDeCuentas(cuentas: CuentasDeCaso | undefined): string {
+  if (cuentas === undefined) return "—";
+  return `${cuentas.correctas}/${cuentas.entregas}`;
 }
 
 /**
@@ -98,6 +171,7 @@ export function scorecardDeVersion(scorecard: Scorecard): ScorecardDeVersion {
     arbolHash: scorecard.arbolHash,
     pin: { ref: scorecard.pin.ref, commit: scorecard.pin.commit, fecha: scorecard.pin.fecha },
     ...(scorecard.starter === undefined ? {} : { starter: scorecard.starter }),
+    ...(scorecard.modelo === undefined ? {} : { modelo: scorecard.modelo }),
     skills: scorecard.skills,
   };
 }

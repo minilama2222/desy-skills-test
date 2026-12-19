@@ -30,6 +30,7 @@ import {
 import { REPO_ROOT } from "./repo.js";
 import {
   createSandbox,
+  MODELO_FIJO,
   realCommand,
   SCAFFOLD_CACHE_DIR,
   skillsDirDeConfig,
@@ -548,6 +549,7 @@ async function runSuite(args: string[]): Promise<number> {
     hashComun(ejecuciones),
     contradiccionesPorCaso(ejecuciones),
     readScaffoldPin(),
+    MODELO_FIJO,
   );
   const markdown = renderScorecard(scorecard) + "\n";
   escribirScorecard(JSON.stringify(scorecard, null, 2) + "\n", markdown, rutas);

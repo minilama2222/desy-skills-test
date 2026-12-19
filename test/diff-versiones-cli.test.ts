@@ -328,5 +328,7 @@ describe("npm run report: el Pin sale de cada Ejecución (ticket 09)", () => {  
     expect(scorecard.pin.commit).toBe(PIN_A.commit);
     expect(scorecard.pin.fecha).toBe(PIN_A.fecha);
     expect(r.stderr).not.toContain("mixto");
+    // `report` agrega Ejecuciones que no declaran modelo: no se inventa uno.
+    expect(scorecard).not.toHaveProperty("modelo");
   }, 60_000);
 });

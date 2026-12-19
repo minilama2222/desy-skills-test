@@ -267,6 +267,26 @@ describe("agregarScorecard: forma del reporte JSON (fuente de verdad)", () => {
     expect(reporte.skills[0]!.casos[0]!.caso).toBe("boton-primario");
   });
 
+  it("declara el modelo con el que se midió cuando la corrida lo pasa (ticket 03)", () => {
+    const modelo = "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214";
+    const reporte = agregarScorecard(
+      [ejecucion()],
+      pin,
+      undefined,
+      undefined,
+      undefined,
+      modelo,
+    );
+
+    expect(reporte.modelo).toBe(modelo);
+  });
+
+  it("sin modelo no inventa ninguno: el campo no aparece (ticket 03)", () => {
+    const reporte = agregarScorecard([ejecucion()], pin);
+
+    expect(reporte).not.toHaveProperty("modelo");
+  });
+
   it("un Skill recoge el veredicto de todos sus Casos", () => {
     const reporte = agregarScorecard(
       [

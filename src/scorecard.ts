@@ -158,6 +158,12 @@ export interface Scorecard {
    * dos starters distintos bajo el mismo `arbolHash`.
    */
   starter?: PinDelStarter;
+  /**
+   * El modelo con el que se midió (ticket 03). Opcional porque una corrida
+   * antigua no lo guardó y `npm run report` agrega Ejecuciones que no lo
+   * declaran: sin el dato se lee `—`, no un modelo inventado.
+   */
+  modelo?: string;
   skills: SkillScorecard[];
 }
 
@@ -402,6 +408,7 @@ export function agregarScorecard(
   arbolHash?: string,
   contradicciones?: ReadonlyMap<string, ReadonlyMap<string, ContradiccionDeSkill>>,
   starter?: PinDelStarter,
+  modelo?: string,
 ): Scorecard {
   const porSkill = agruparPor(ejecuciones, (e) => e.skill);
 
@@ -426,6 +433,7 @@ export function agregarScorecard(
     pin: { ref: pin.ref, commit: pin.commit, fecha: pin.fecha, repo: pin.repo },
     ...(arbolHash === undefined ? {} : { arbolHash }),
     ...(starter === undefined ? {} : { starter }),
+    ...(modelo === undefined ? {} : { modelo }),
     skills,
   };
 }
