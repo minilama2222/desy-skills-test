@@ -1,0 +1,15 @@
+{
+  "skill": "choose-page-template",
+  "prompts": [
+    {
+      "id": "elegir-plantilla-404",
+      "prompt": "Necesito maquetar la página 404 de un portal público institucional con navegación y pie institucionales, sin sesión de usuario. ¿Qué plantilla de página DESY uso: familia y fichero concreto? No implementes nada todavía.",
+      "debe": true
+    },
+    {
+      "id": "elegir-libreria",
+      "prompt": "Todavía no he decidido la librería. ¿Qué me conviene para una webapp con autenticación y CRUD: desy-html, desy-angular o desy-ionic? Dame una recomendación de librería.",
+      "debe": false
+    }
+  ]
+}

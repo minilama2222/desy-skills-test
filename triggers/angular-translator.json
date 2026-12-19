@@ -1,0 +1,15 @@
+{
+  "skill": "angular-translator",
+  "prompts": [
+    {
+      "id": "traducir-boton-angular",
+      "prompt": "Traduce este componente de desy-html a desy-angular (Angular 19). El Nunjucks usa el macro componentButton con el texto «Enviar» y la clase c-button--primary. Devuelve la clase TypeScript y el template Angular.",
+      "debe": true
+    },
+    {
+      "id": "implementar-boton-html",
+      "prompt": "Implementa un botón primario con el texto «Enviar» usando el macro componentButton de desy-html en un proyecto ya inicializado. No lo traduzcas a Angular.",
+      "debe": false
+    }
+  ]
+}

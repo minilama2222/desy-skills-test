@@ -1,0 +1,15 @@
+{
+  "skill": "choose-library",
+  "prompts": [
+    {
+      "id": "elegir-stack-portal",
+      "prompt": "Voy a empezar un portal turístico público con contenido informativo, SEO crítico y sin autenticación. ¿Qué librería DESY me conviene: desy-html, desy-angular o desy-ionic? Quiero una recomendación de stack, no implementar nada.",
+      "debe": true
+    },
+    {
+      "id": "boton-proyecto-existente",
+      "prompt": "En un proyecto desy-html ya inicializado, implementa un botón primario con el macro componentButton. La librería ya está decidida.",
+      "debe": false
+    }
+  ]
+}
