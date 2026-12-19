@@ -63,6 +63,7 @@ import {
 } from "./versiones.js";
 import { construirInformeDeTasa, renderTasa } from "./tasa.js";
 import { renderSalud, saludDeEjecuciones } from "./salud.js";
+import { runJuez } from "./juez.js";
 import {
   cargarSetsDeTrigger,
   correrSetsDeTrigger,
@@ -112,6 +113,12 @@ function usage(): never {
       "      Es report-only: sale con 0 salvo error de uso.",
       "      --reports <dir>: raíz de reportes (o su directorio de ejecuciones);",
       "      por defecto reports.",
+      "  juez --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>]",
+      "      Lee la última Ejecución (o la n indicada), sus Checks fallidos, la rúbrica",
+      "      y la sección del skill citada, y escribe una nota de opinión en",
+      "      reports/juez/<skill>/<caso>.md con el modelo fijado Qwen/Qwen3-235B-A22B-Instruct-2507.",
+      "      No devuelve Grade ni veredicto ni nota numérica, no escribe el Scorecard y",
+      "      no bloquea: sale con 0 salvo error de uso.",
       "  trigger [--skill <skill>] [--reports <dir>] [--triggers <dir>] [--skills-local <ruta>]",
       "      Corre los sets de trigger (triggers/<skill>.json) por el SUT y mira si el",
       "      Flujo observado invoca el skill esperado. Escribe JSON + markdown por skill",
@@ -999,6 +1006,13 @@ async function main(): Promise<number> {
       return runTasa(rest);
     case "salud":
       return runSalud(rest);
+    case "juez":
+      return runJuez(rest, {
+        cliente: crearClienteDeepInfra(),
+        casosDir: CASOS_DIR,
+        reportsDir: REPORTS_DIR,
+        repoRoot: REPO_ROOT,
+      });
     case "trigger":
       return runTrigger(rest);
     default:

@@ -847,19 +847,27 @@ describe("crearClienteDeepInfra (ticket 09)", () => {
   });
 
   it("sin clave falla diciendo cómo conseguirla y no llama a fetch", async () => {
-    let llamadas = 0;
-    const fetchDoble: typeof fetch = async () => {
-      llamadas++;
-      return new Response("{}", { status: 200 });
-    };
-    const cliente = crearClienteDeepInfra({
-      clave: "",
-      fetchImpl: fetchDoble,
-    });
+    const claveOriginal = process.env.DEEPINFRA_API_KEY;
+    const authOriginal = process.env.OPENCODE_AUTH_JSON;
+    delete process.env.DEEPINFRA_API_KEY;
+    process.env.OPENCODE_AUTH_JSON = "/ruta/que/no/existe/auth.json";
+    try {
+      let llamadas = 0;
+      const fetchDoble: typeof fetch = async () => {
+        llamadas++;
+        return new Response("{}", { status: 200 });
+      };
+      const cliente = crearClienteDeepInfra({ fetchImpl: fetchDoble });
 
-    await expect(
-      cliente({ modelo: MODELO_JUEZ_VISUAL, sistema: "s", usuario: "u" }),
-    ).rejects.toThrow(/DEEPINFRA_API_KEY.*auth login/i);
-    expect(llamadas).toBe(0);
+      await expect(
+        cliente({ modelo: MODELO_JUEZ_VISUAL, sistema: "s", usuario: "u" }),
+      ).rejects.toThrow(/DEEPINFRA_API_KEY.*auth login/i);
+      expect(llamadas).toBe(0);
+    } finally {
+      if (claveOriginal === undefined) delete process.env.DEEPINFRA_API_KEY;
+      else process.env.DEEPINFRA_API_KEY = claveOriginal;
+      if (authOriginal === undefined) delete process.env.OPENCODE_AUTH_JSON;
+      else process.env.OPENCODE_AUTH_JSON = authOriginal;
+    }
   });
 });
