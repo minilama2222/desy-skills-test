@@ -28,6 +28,7 @@ npm run verificar-paths-v2  # guardarraíl: opencode V2 resuelve su config en la
 npm run verificar-acentos  # guardarraíl: la prosa del repo no lleva palabras españolas sin tilde
 npm run verificar-mockup  # valida los mockup.png commiteados (sin navegador; --recapturar sí abre)
 npm run capturar-gold -- --skill <skill> --case <caso>  # genera/valida la Captura de Gold
+npm run verificar-juez-visual  # verifica el adaptador real de captura del juez visual con agent-browser (fuera de la suite)
 npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-decisión
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
 npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
@@ -558,7 +559,8 @@ npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nom
 ```
 
 - Lee la última Ejecución de `<reports>/ejecuciones/<skill>/<caso>/` (por índice
-  numérico) o la que diga `--ejecucion <n>`; por defecto `--reports reports`.
+  numérico) o la que diga `--ejecucion <n>`; por defecto usa la raíz de reportes
+  del repo (`reports`), como `juez`, y `--reports <dir>` la sobrescribe.
 - La nota lleva cabecera con el modelo, la anchura de captura, las rutas de la
   captura, el Gold-imagen y la Ejecución, y un aviso de que no sustituye a los
   Checks de fidelidad estructural ni entra en el gate. Tiene tres secciones: «Lo
@@ -572,8 +574,15 @@ npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nom
   los Checks de fidelidad estructural; no los sustituye. El humano sigue
   decidiendo.
 - Necesita la clave de DeepInfra (`DEEPINFRA_API_KEY` o la cuenta conectada con
-  `opencode auth login`) y `agent-browser` para la captura. La captura se hace
-  contra el HTML del Artefacto, sin exigir sus hojas de estilo locales.
+  `opencode auth login`), `agent-browser` y el scaffold cacheado
+  (`scripts/preparar-scaffold.*`) para la captura. Antes de capturar prepara una
+  página renderizable: copia el starter (sin `node_modules`, `dist` ni `.git`),
+  enlaza su `node_modules`, escribe el HTML del Artefacto en
+  `src/juez-visual-pagina.html` y lo compila con el build del starter, de modo que
+  la captura usa el CSS y las fuentes cargadas. El HTML original del Artefacto se
+  conserva en `reports/juez/<skill>/<caso>-visual/artefacto.html` para
+  trazabilidad. `npm run verificar-juez-visual` prueba el adaptador real de
+  captura fuera de la suite.
 - En H3 sólo se compara la anchura única del manifiesto del Gold; mobile y
   desktop (varias anchuras por Caso) queda fuera hasta que exista un Gold
   multi-viewport.

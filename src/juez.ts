@@ -1,20 +1,21 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import type { AnclaDeSkill, Caso } from "./caso.js";
-import { CASOS_DIR, cargarCaso } from "./caso-loader.js";
+import { CASOS_DIR, cargarCaso, localizarCasoEn } from "./caso-loader.js";
 import type { ResultadoEjecucion } from "./ejecutar.js";
 import type { DetalleCheck } from "./grader.js";
 import type { ClienteDeChat } from "./juez-cliente.js";
+import { extraerObjetoJson, leerOpcionesJuez } from "./juez-comun.js";
 import { LOCAL } from "./pin.js";
-import { REPORTS_DIR } from "./reportes.js";
+import { leerEjecucionDeCaso, REPORTS_DIR, rutaRelativa } from "./reportes.js";
 import { REPO_ROOT } from "./repo.js";
 import { VENDOR_SKILLS_DIR } from "./runner.js";
 import { lectorDeSecciones } from "./seccion-skill.js";
 
 /**
- * Juez ayudante de texto (ticket 08, H3). Lee una Ejecución —su Artefacto, los
- * Checks fallidos, la rúbrica y las secciones del skill que anclan los Checks— y
- * escribe una nota de **opinión** en `reports/juez/<skill>/<caso>.md`.
+ * Juez ayudante (ticket 08, H3). Lee una Ejecución —su Artefacto, los Checks
+ * fallidos, la rúbrica y las secciones del skill que anclan los Checks— y escribe
+ * una nota de **opinión** en `reports/juez/<skill>/<caso>.md`.
  *
  * No es una tercera capa del harness: no puntúa, no emite Grade ni veredicto, no
  * escribe el Scorecard, no entra en `suite` ni en `precommit` y no bloquea nada.
@@ -40,120 +41,6 @@ export interface JuezDeps {
   fecha?: string;
   /** Canal para anunciar la nota; por defecto, stderr. */
   stderr?: (linea: string) => void;
-}
-
-interface OpcionesJuez {
-  skill: string;
-  caso: string;
-  ejecucion?: number;
-  reports?: string;
-}
-
-function leerOpciones(args: string[]): OpcionesJuez {
-  const conocidas = new Set(["--skill", "--case", "--ejecucion", "--reports"]);
-  const valores = new Map<string, string>();
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i]!;
-    if (!conocidas.has(arg)) {
-      throw new Error(`Opción desconocida para el juez: "${arg}"`);
-    }
-    const valor = args[i + 1];
-    if (valor === undefined || valor.startsWith("--")) {
-      throw new Error(`${arg} necesita un valor`);
-    }
-    valores.set(arg, valor);
-    i++;
-  }
-  const skill = valores.get("--skill");
-  if (skill === undefined || skill.length === 0) {
-    throw new Error("Falta --skill <skill>");
-  }
-  const caso = valores.get("--case");
-  if (caso === undefined || caso.length === 0) {
-    throw new Error("Falta --case <caso>");
-  }
-  const ejecucionTexto = valores.get("--ejecucion");
-  let ejecucion: number | undefined;
-  if (ejecucionTexto !== undefined) {
-    const n = Number(ejecucionTexto);
-    if (!Number.isInteger(n) || n < 1) {
-      throw new Error(
-        `--ejecucion inválido: "${ejecucionTexto}" (se esperaba un entero ≥ 1)`,
-      );
-    }
-    ejecucion = n;
-  }
-  return {
-    skill,
-    caso,
-    ...(ejecucion === undefined ? {} : { ejecucion }),
-    ...(valores.get("--reports") === undefined
-      ? {}
-      : { reports: valores.get("--reports")! }),
-  };
-}
-
-/** Localiza la carpeta del Caso dentro de `<casosDir>/<skill>/<tipo>/<caso>`. */
-function localizarCasoEn(casosDir: string, skill: string, caso: string): string {
-  const skillDir = join(casosDir, skill);
-  if (!existsSync(skillDir)) {
-    throw new Error(`No existe el skill "${skill}" en el árbol de Casos (${skillDir})`);
-  }
-  for (const tipo of readdirSync(skillDir, { withFileTypes: true })) {
-    if (!tipo.isDirectory()) continue;
-    const candidato = join(skillDir, tipo.name, caso);
-    if (existsSync(candidato)) return candidato;
-  }
-  throw new Error(
-    `No se encontró el Caso "${caso}" para el skill "${skill}" bajo ${skillDir}`,
-  );
-}
-
-/** La última Ejecución (mayor índice numérico) o la pedida con `--ejecucion`. */
-function elegirEjecucion(
-  reportsDir: string,
-  skill: string,
-  caso: string,
-  pedida: number | undefined,
-): { path: string; ejecucion: ResultadoEjecucion } {
-  const dir = join(reportsDir, "ejecuciones", skill, caso);
-  if (!existsSync(dir)) {
-    throw new Error(`No hay Ejecuciones para ${skill}/${caso} en ${dir}`);
-  }
-  let indice: number;
-  if (pedida !== undefined) {
-    if (!existsSync(join(dir, `${pedida}.json`))) {
-      throw new Error(`No existe la Ejecución ${pedida} de ${skill}/${caso} en ${dir}`);
-    }
-    indice = pedida;
-  } else {
-    const indices = readdirSync(dir)
-      .filter((f) => f.endsWith(".json"))
-      .map((f) => Number(f.slice(0, -".json".length)))
-      .filter((n) => Number.isInteger(n) && n >= 1);
-    if (indices.length === 0) {
-      throw new Error(`No hay Ejecuciones para ${skill}/${caso} en ${dir}`);
-    }
-    indice = Math.max(...indices);
-  }
-  const path = join(dir, `${indice}.json`);
-  let datos: unknown;
-  try {
-    datos = JSON.parse(readFileSync(path, "utf8")) as unknown;
-  } catch (error) {
-    const motivo = error instanceof Error ? error.message : String(error);
-    throw new Error(`Ejecución inválida en ${path}: ${motivo}`);
-  }
-  if (
-    typeof datos !== "object" ||
-    datos === null ||
-    !Array.isArray((datos as ResultadoEjecucion).detalle) ||
-    typeof (datos as ResultadoEjecucion).artefactos !== "object" ||
-    (datos as ResultadoEjecucion).artefactos === null
-  ) {
-    throw new Error(`Ejecución inválida en ${path}: faltan "detalle" o "artefactos"`);
-  }
-  return { path, ejecucion: datos as ResultadoEjecucion };
 }
 
 /**
@@ -298,7 +185,7 @@ function construirPromptUsuario(entorno: {
 }
 
 const SISTEMA_DEL_JUEZ = [
-  "Eres un juez ayudante de texto para un harness que evalúa páginas y componentes HTML.",
+  "Eres un juez ayudante para un harness que evalúa páginas y componentes HTML.",
   "Tu tarea es OPINAR sobre el Artefacto de una Ejecución usando la rúbrica, los",
   "Checks fallidos y las secciones del skill citadas como contexto.",
   "",
@@ -334,36 +221,18 @@ function normalizarTitulo(texto: string): string {
 }
 
 function intentarJson(texto: string): RespuestaJuez | undefined {
-  const candidatos: string[] = [texto.trim()];
-  for (const match of texto.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
-    candidatos.push(match[1]!.trim());
-  }
-  const primero = texto.indexOf("{");
-  const ultimo = texto.lastIndexOf("}");
-  if (primero !== -1 && ultimo > primero) {
-    candidatos.push(texto.slice(primero, ultimo + 1));
-  }
-  for (const candidato of candidatos) {
-    if (candidato.length === 0) continue;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(candidato) as unknown;
-    } catch {
-      continue;
-    }
-    if (typeof parsed !== "object" || parsed === null) continue;
-    const obj = parsed as Record<string, unknown>;
-    if (
-      typeof obj.loQueVeo === "string" &&
-      typeof obj.loQueMeChirria === "string" &&
-      typeof obj.loQueNoPuedoSaber === "string"
-    ) {
-      return {
-        loQueVeo: obj.loQueVeo,
-        loQueMeChirria: obj.loQueMeChirria,
-        loQueNoPuedoSaber: obj.loQueNoPuedoSaber,
-      };
-    }
+  const obj = extraerObjetoJson(texto);
+  if (obj === undefined) return undefined;
+  if (
+    typeof obj.loQueVeo === "string" &&
+    typeof obj.loQueMeChirria === "string" &&
+    typeof obj.loQueNoPuedoSaber === "string"
+  ) {
+    return {
+      loQueVeo: obj.loQueVeo,
+      loQueMeChirria: obj.loQueMeChirria,
+      loQueNoPuedoSaber: obj.loQueNoPuedoSaber,
+    };
   }
   return undefined;
 }
@@ -425,12 +294,6 @@ function neutralizarEncabezados(texto: string): string {
     .map((linea) => (/^\s*#{1,6}\s/.test(linea) ? linea.replace(/^(\s*)#/, "$1\\#") : linea))
     .join("\n")
     .trim();
-}
-
-function rutaLegible(path: string, repoRoot: string): string {
-  const rel = relative(repoRoot, path);
-  if (rel.length === 0) return ".";
-  return (rel.startsWith("..") ? path : rel).split(sep).join("/");
 }
 
 function renderNota(entorno: {
@@ -496,7 +359,7 @@ function renderNota(entorno: {
  * salvo error (que lanza con un mensaje claro para stderr).
  */
 export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
-  const opciones = leerOpciones(args);
+  const opciones = leerOpcionesJuez(args);
   const casosDir = deps.casosDir ?? CASOS_DIR;
   const reportsDir = resolve(deps.reportsDir ?? REPORTS_DIR);
   const repoRoot = deps.repoRoot ?? REPO_ROOT;
@@ -506,7 +369,7 @@ export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
   const carpetaCaso = localizarCasoEn(casosDir, opciones.skill, opciones.caso);
   const caso = cargarCaso(carpetaCaso);
   const rubric = readFileSync(join(carpetaCaso, "rubric.md"), "utf8");
-  const { path: rutaEjecucion, ejecucion } = elegirEjecucion(
+  const { path: rutaEjecucion, ejecucion } = leerEjecucionDeCaso(
     reportsPedido,
     opciones.skill,
     opciones.caso,
@@ -524,7 +387,7 @@ export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
       (s) =>
         `\`${s.skill}\` → «${s.seccion}»: ${s.noLeida}`,
     );
-  const rutaEjecucionLegible = rutaLegible(rutaEjecucion, repoRoot);
+  const rutaEjecucionLegible = rutaRelativa(rutaEjecucion, repoRoot);
   const fechaNota = deps.fecha ?? new Date().toISOString().slice(0, 10);
 
   const textoModelo = await deps.cliente({
@@ -555,6 +418,6 @@ export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
   mkdirSync(dirname(notaPath), { recursive: true });
   writeFileSync(notaPath, nota, "utf8");
   const anunciar = deps.stderr ?? console.error;
-  anunciar(`Nota del juez: ${rutaLegible(notaPath, repoRoot)}`);
+  anunciar(`Nota del juez: ${rutaRelativa(notaPath, repoRoot)}`);
   return 0;
 }

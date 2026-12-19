@@ -27,6 +27,7 @@
     "capturar-mockup": "tsx scripts/capturar-mockup.ts",
     "verificar-mockup": "tsx scripts/verificar-mockup.ts",
     "verificar-captura-gold": "tsx scripts/verificar-captura-gold.ts",
+    "verificar-juez-visual": "tsx scripts/verificar-juez-visual.ts",
     "report": "tsx src/cli.ts report",
     "tasa": "tsx src/cli.ts tasa",
     "salud": "tsx src/cli.ts salud",
