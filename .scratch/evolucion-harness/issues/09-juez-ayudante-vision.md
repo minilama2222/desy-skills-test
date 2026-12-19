@@ -58,3 +58,21 @@ de última Ejecución y `--ejecucion`, Artefacto `.html`, secciones garantizadas
 ante formato inesperado, no toque del Scorecard/suite/ejecuciones, cliente
 DeepInfra con `fetch` doble y cableado del script/usage. `npm test` y
 `npm run typecheck` en verde.
+
+### 19/12/2026 — Revisión de código
+
+La revisión de H3 corrigió la captura visual: ya no se captura el HTML del
+Artefacto aislado (que enlazaba `css/styles.css` sin tenerlo al lado), sino una
+página compilada con `prepararPaginaParaCaptura` —copia el scaffold, escribe
+`src/juez-visual-pagina.html`, ejecuta el build con `CommandRunner` inyectable y
+devuelve el `dist/`—. `capturarPaginaConAgentBrowser` valida las hojas de estilo
+locales y espera a que las fuentes estén cargadas. Sólo se captura un Artefacto
+`.html` (sin fallback a `.njk`/`.css`). El adaptador real se verifica fuera de la
+suite con `npm run verificar-juez-visual` (`scripts/verificar-juez-visual.ts`).
+
+También se añadieron: test de éxito con código 0, aislamiento comprobado contra
+`reports/suite` y `reports/ejecuciones` del repo, `--reports` por defecto
+`REPORTS_DIR`, extracción de lo común a `src/juez-comun.ts`, `localizarCasoEn` en
+`src/caso-loader.ts`, `leerEjecucionDeCaso` en `src/reportes.ts`, y fuera el
+`describe` duplicado del cliente. `npm test` (1271 tests), `npm run typecheck` y
+`npm run precommit` en verde.

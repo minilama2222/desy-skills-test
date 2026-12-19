@@ -61,3 +61,12 @@ Tests: `test/juez-cliente.test.ts` (cliente con `fetch` doble), `test/juez.test.
 sección ilegible, formato roto, `--reports`, árboles prohibidos intactos, errores)
 y `test/juez-cli.test.ts` (script, subcomando y errores de uso). `npm test` y
 `npm run typecheck` en verde.
+
+### 19/12/2026 — Revisión de código
+
+La revisión de H3 movió lo compartido con el juez visual a `src/juez-comun.ts`,
+`localizarCasoEn` a `src/caso-loader.ts`, la lectura de la Ejecución a
+`src/reportes.ts` (`leerEjecucionDeCaso`) y la ruta legible a `rutaRelativa`; el
+término de glosario usado en código y tests es **Juez ayudante**. El test de CLI
+ya no depende del Caso real `implement-component/boton-primario`. `npm test`
+(1271 tests), `npm run typecheck` y `npm run precommit` en verde.
