@@ -8,27 +8,25 @@ implementación.
 
 **Blocked by:** 11, 13, 14
 
-**Status:** ready-for-human
-
-**Status depende de:** decisión y firma del mantenedor sobre el borrador del ADR-0025.
+**Status:** done
 
 - [x] Presentar la evidencia de los tres ejes (trigger, lift, salud de los Checks) y los intervalos de `tasa`
-- [ ] Decidir qué bloquea el gate y qué queda report-only, con el umbral escrito antes de mirar el número
-- [ ] Escribir el ADR con contexto, decisión, alternativas descartadas y consecuencias
-- [ ] Actualizar README y GLOSARIO si la política o el vocabulario cambian
-- [ ] Si la política cambia, abrir el ticket de implementación; si no, decir por qué el gate sigue igual
-- [ ] `npm run verificar-acentos` y `npm run verificar-readme` en verde
+- [x] Decidir qué bloquea el gate y qué queda report-only, con el umbral escrito antes de mirar el número
+- [x] Escribir el ADR con contexto, decisión, alternativas descartadas y consecuencias
+- [x] Actualizar README y GLOSARIO si la política o el vocabulario cambian
+- [x] Si la política cambia, abrir el ticket de implementación; si no, decir por qué el gate sigue igual
+- [x] `npm run verificar-acentos` y `npm run verificar-readme` en verde
 
 ## Notas
 
 - La decisión del grill (18/12/2026) dice que el gate no crece en H1; esta es la
   decisión que toca en H2.
-- El estado es `ready-for-human`: la decisión es del mantenedor; el agente
-  presenta evidencia y redacta el borrador.
+- La decisión era del mantenedor; el agente presentó la evidencia y redactó el
+  borrador, y el mantenedor lo firmó el 19/12/2026.
 
 ## Comments
 
-### 19/12/2026 — Evidencia y borrador presentados; falta decisión del mantenedor
+### 19/12/2026 — Evidencia presentada, decisión firmada y ADR-0025 cerrado
 
 - **Evidencia:** [`evidencia-h2.md`](../evidencia-h2.md) reúne los tres ejes y
   los intervalos de `tasa` sobre Pin `7d89a83`, árbol `43d7db…`, modelo 1214:
@@ -45,10 +43,12 @@ implementación.
   - Tasa: cobertura 100% (19/19); sólo `eleccion-de-componente` es refinado
     (14/15, Wilson 70,2–98,8%); los demás por debajo de 10 entregas;
     `validate-accessibility` 0/3 (0,0–56,2%).
-- **Borrador de ADR:** [`borrador-adr-0025-que-bloquea-el-gate.md`](../borrador-adr-0025-que-bloquea-el-gate.md)
-  propone mantener el gate sin cambios (ADR-0012/0014) y dejar trigger, lift,
-  salud y tasa como report-only; incluye alternativas y consecuencias. No está
-  firmado ni se ha movido a `docs/adr/` hasta que el mantenedor decida.
-- **Pendiente (humano):** decidir y firmar el umbral/ADR; si la política cambia,
-  abrir el ticket de implementación y actualizar README/GLOSARIO. No se ha
-  cambiado el gate ni se ha abierto ticket de implementación.
+- **Borrador de ADR:** hoy firmado como
+  [`docs/adr/0025-que-bloquea-el-gate.md`](../../docs/adr/0025-que-bloquea-el-gate.md):
+  mantiene el gate sin cambios (ADR-0012/0014) y deja trigger, lift, salud y
+  tasa como report-only; incluye alternativas y consecuencias.
+- **Decisión del mantenedor (19/12/2026):** el gate se queda como está. Se firma
+  el ADR-0025 en `docs/adr/0025-que-bloquea-el-gate.md`; no se abre ticket de
+  implementación porque la política no cambia. README y GLOSARIO solo se
+  actualizan para enlazar la decisión (y decir «H1 ni H2» en las menciones al
+  gate); el vocabulario no cambia.

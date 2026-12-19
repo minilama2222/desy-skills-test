@@ -296,7 +296,8 @@ acierte).
 El nivel barato del ADR-0024: dos corridas **consecutivas** PASA del mismo Caso,
 contadas por separado. Es la regla de `pasaSostenido` (`src/scorecard.ts`), que
 lee `npm run tasa` (`src/tasa.ts`) para presentar el nivel `chequeo rápido`; el
-gate no cambia en H1 y sigue bloqueando con la política de ADR-0012 y ADR-0014.
+gate no cambia en H1 ni en H2 y sigue bloqueando con la política de ADR-0012 y
+ADR-0014 (ADR-0025).
 Protege contra retrocesos, no demuestra calidad (una sola corrida PASA con una
 entrega de tres significa «acertó una vez»). El campo `refinado` que devuelve
 `pasaSostenido` conserva su nombre por compatibilidad.
@@ -308,7 +309,8 @@ Dos corridas **consecutivas** del mismo Caso, contadas por separado, y las dos
 PASA. Es la regla de `pasaSostenido` (`src/scorecard.ts`) y el nombre del
 **Chequeo rápido** del ADR-0024, no la definición de «refinado» (ésa es
 `estaRefinado`). `npm run tasa` lo lee y lo muestra como nivel `chequeo rápido`;
-el gate no cambia en H1 y sigue bloqueando con ADR-0012 y ADR-0014;
+el gate no cambia en H1 ni en H2 y sigue bloqueando con ADR-0012 y ADR-0014
+(ADR-0025);
 `npm run diff-versiones` sigue comparando dos versiones sin decir «refinado».
 Ver [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
 _Avoid_: llamar «refinado» a un Caso que sólo cumple PASA sostenido; contar los

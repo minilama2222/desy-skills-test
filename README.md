@@ -216,7 +216,10 @@ El **exit code** es la señal que bloquea el merge:
 Un Caso INDETERMINADO no bloquea porque no mide el skill, pero el Scorecard lo
 dice y la suite avisa por stderr: un verde de un Caso que el agente ni arrancó no
 es un verde del skill. Y una suite vacía (filtro que no casa) sale con `1`: un
-CI verde sin haber evaluado nada es peor que un rojo.
+CI verde sin haber evaluado nada es peor que un rojo. El
+[ADR-0025](./docs/adr/0025-que-bloquea-el-gate.md) mantiene esta política en H2
+(19/12/2026): trigger, lift, salud y tasa son report-only y no cambian el exit
+code.
 
 ### Medir un checkout local
 
@@ -411,7 +414,8 @@ texto la presenta como porcentaje con signo.
 
 Dos niveles: el **chequeo rápido** es **PASA sostenido** —dos corridas
 consecutivas PASA, lo que lee `pasaSostenido` y presenta `npm run tasa`; el gate
-no cambia en H1 (sigue bloqueando con ADR-0012 y ADR-0014)—; **refinado** exige
+no cambia en H1 ni en H2 (sigue bloqueando con ADR-0012 y ADR-0014; ver
+[ADR-0025](./docs/adr/0025-que-bloquea-el-gate.md))—; **refinado** exige
 cota inferior de Wilson ≥ 0,5 con ≥10 entregas acumuladas de la misma versión y
 modelo. `npm run tasa` presenta el nivel de cada Caso como `sin datos`, `sin
 nivel` (hay dato pero no alcanza ningún nivel), `chequeo rápido` o `refinado`; si

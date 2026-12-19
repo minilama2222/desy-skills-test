@@ -5,8 +5,9 @@ Versión medida: Pin `7d89a83` (2026-12-19), árbol
 `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`.
 
 Esta nota reúne la evidencia de los tres ejes de H2 y los intervalos de `tasa`
-para que el mantenedor decida qué bloquea el gate (ticket 15). No decide: la
-decisión y la firma son del mantenedor.
+para la decisión del ticket 15. La decisión del mantenedor (19/12/2026) está en
+[`docs/adr/0025-que-bloquea-el-gate.md`](../../docs/adr/0025-que-bloquea-el-gate.md):
+el gate se queda como está y estos ejes son report-only.
 
 ## 1. Trigger
 

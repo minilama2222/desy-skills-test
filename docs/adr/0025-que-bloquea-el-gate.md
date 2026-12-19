@@ -1,7 +1,9 @@
-# Borrador de ADR-0025 — qué bloquea el gate
+# Qué bloquea el gate: el gate no cambia en H2
 
-**Estado:** borrador, pendiente de decisión y firma del mantenedor (ticket 15).
-No es un ADR firmado; vive en `.scratch/` hasta que el mantenedor lo apruebe.
+Cerrado el 19/12/2026, a partir del ticket 15 de
+[`.scratch/evolucion-harness/spec.md`](../../.scratch/evolucion-harness/spec.md).
+La evidencia que lo sostiene está en
+[`evidencia-h2.md`](../../.scratch/evolucion-harness/evidencia-h2.md).
 
 ## Contexto
 
@@ -14,8 +16,8 @@ gate intacto en H1.
 
 H2 añadió tres ejes report-only, fuera del gate: set de trigger (ticket 10–11),
 control sin skill y lift en `tasa` (tickets 12–13) y salud de los checks
-(ticket 14). La evidencia del 19/12/2026 está en
-[`evidencia-h2.md`](./evidencia-h2.md):
+(ticket 14). La evidencia del 19/12/2026 sobre Pin `7d89a83`, árbol `43d7db…` y
+modelo 1214 dio:
 
 - **Trigger:** 23/24 aciertos en los 12 skills; falla
   `angular-translator/traducir-boton-angular` (fallo de trigger, no Hallazgo de
@@ -32,13 +34,13 @@ control sin skill y lift en `tasa` (tickets 12–13) y salud de los checks
   están por debajo de 10 entregas; `validate-accessibility` está en 0/3 (cota
   0–56,2%) y `preflight-check/proyecto-no-existe` en 1/3 (6,1–79,2%).
 
-## Decisión propuesta (pendiente de firma)
+## Decisión
 
 **El gate no cambia en H2:** `npm run suite` sigue bloqueando sólo por veredicto
-SUSPENDE (ADR-0012 y ADR-0014), y trigger, lift y salud de los checks quedan
-report-only. No se añade un umbral de tasa al exit code hasta tener control en
-todos los Casos y más muestra de salud; la única versión refinada y el lift de
-dos Casos no justifican cambiar la política de CI todavía.
+SUSPENDE (ADR-0012 y ADR-0014), y trigger, lift, salud de los checks y tasa
+quedan report-only. No se añade un umbral de tasa al exit code hasta tener
+control en todos los Casos y más muestra de salud; la única versión refinada y
+el lift de dos Casos no justifican cambiar la política de CI todavía.
 
 ## Alternativas descartadas
 
@@ -63,5 +65,11 @@ dos Casos no justifican cambiar la política de CI todavía.
 - La decisión de añadir un umbral de tasa se pospone hasta completar el control
   de los 19 Casos y acumular más evaluaciones de salud; si se decide, se abrirá
   el ticket de implementación correspondiente.
-- Se actualizará README y GLOSARIO sólo si la política o el vocabulario cambian;
-  en esta propuesta no cambian.
+- README y GLOSARIO se actualizan sólo para enlazar esta decisión; la política y
+  el vocabulario no cambian.
+
+## Firma
+
+Aprobado por el mantenedor el 19/12/2026: el gate se queda como está; sigue
+bloqueando sólo por veredicto SUSPENDE (ADR-0012 y ADR-0014) y trigger, lift,
+salud y tasa quedan report-only.
