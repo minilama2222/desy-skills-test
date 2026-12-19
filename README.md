@@ -351,6 +351,20 @@ hechos sí se protege: `test/tier-rapido.test.ts` comprueba que cada sección ci
 existe y que cada Caso existe —contra el árbol real—, y que el hecho se lee bien
 —con un fixture—.
 
+## La tasa
+
+`npm run tasa` lee los scorecards de versión y da, por Caso, la **tasa de
+acierto** (`correctas / entregas`), su intervalo de Wilson al 95% y las entregas
+que faltan para el listón. Por Skill da la **cobertura** y la lista de Casos por
+debajo; no una media. El detalle está en
+[`.scratch/evolucion-harness/spec.md`](./.scratch/evolucion-harness/spec.md) y en
+el [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
+
+Dos niveles: el **chequeo rápido** sigue siendo 3/3 en dos corridas (lo que ya
+mira el gate); **refinado** exige cota inferior de Wilson ≥ 0,5 con ≥10 entregas
+acumuladas de la misma versión y modelo. Al cambiar de modelo, la cuenta empieza
+de cero: 1017 y 1214 no se mezclan.
+
 ## Reporte
 
 Cada `npm run run` persiste la Ejecución en `reports/ejecuciones/<skill>/<caso>/<n>.json`
