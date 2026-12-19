@@ -47,9 +47,16 @@ import {
   seleccionarCasos,
   type Seleccion,
 } from "./suite.js";
-import { agregarCorrida, scorecardDeVersion, serializarVersion, validarVersion } from "./versiones.js";
+import {
+  agregarCorrida,
+  scorecardDeVersion,
+  serializarVersion,
+  validarVersion,
+  type ScorecardDeVersion,
+} from "./versiones.js";
+import { construirInformeDeTasa, renderTasa } from "./tasa.js";
 import { readScaffoldPin } from "./scaffold-pin.js";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 function usage(): never {
@@ -69,6 +76,12 @@ function usage(): never {
       "  load <ruta>  Carga un Caso desde su carpeta y muestra su JSON.",
       "  capturar-gold --skill <skill> --case <caso> [--url <url>]  Genera/valida la Captura de Gold (Gold-imagen) del Caso-página desde la URL viva.",
       "  report [--reports <dir>]  Agrega las Ejecuciones en JSON y renderiza el Scorecard.",
+      "  tasa [--version <hash>] [--reports <dir>] [--modelo <id>] [--json]",
+      "      Lee los scorecards de versión y da, por Caso, tasa de acierto, Wilson 95%,",
+      "      tasa de entrega, cobertura, nivel y entregas que faltan; por Skill, cobertura",
+      "      y Casos por debajo del listón. Es report-only: sale siempre con 0.",
+      "      --reports <dir>: directorio de versiones (o raíz de reportes con versiones/);",
+      "      por defecto reports/versiones.",
       "  bump-pin <ref>  Actualiza vendor/ + pin.json al ref dado (rama, tag o SHA).",
     ].join("\n"),
   );
@@ -86,6 +99,17 @@ function opcion(args: string[], nombre: string): string | undefined {
   const i = args.indexOf(nombre);
   if (i === -1) return undefined;
   return args[i + 1];
+}
+
+/** Una opción con valor; si se pasa sin valor (o con otra opción detrás), es error de uso. */
+function opcionConValor(args: string[], nombre: string): string | undefined {
+  const i = args.indexOf(nombre);
+  if (i === -1) return undefined;
+  const valor = args[i + 1];
+  if (valor === undefined || valor.startsWith("--")) {
+    throw new Error(`${nombre} necesita un valor`);
+  }
+  return valor;
 }
 
 /** Localiza la carpeta del Caso dentro de CASOS_DIR: <skill>/<tipo>/<id>. */
@@ -729,6 +753,61 @@ function runReport(args: string[]): void {
   console.log(markdown.trimEnd());
 }
 
+/**
+ * `npm run tasa` (ticket 04): lee los scorecards de versión y presenta la tasa
+ * con intervalo. Es report-only en H1: sale siempre con 0, también sin versiones
+ * o sin datos; sólo un error de uso (una opción sin valor) sale ≠ 0.
+ *
+ * `--reports <dir>` apunta al directorio de versiones (`<dir>/*.json`), como
+ * `VERSIONES_DIR`; si `<dir>` es la raíz de un árbol de reportes con
+ * `versiones/`, lee de ahí para que valga tanto `--reports reports/versiones`
+ * como `--reports reports`. Por defecto lee `VERSIONES_DIR`
+ * (`reports/versiones`, redirigible con `DESY_VERSIONES_DIR` en los tests).
+ */
+function runTasa(args: string[]): number {
+  const json = args.includes("--json");
+  const versionPedida = opcionConValor(args, "--version");
+  const reports = opcionConValor(args, "--reports");
+  const modelo = opcionConValor(args, "--modelo") ?? MODELO_FIJO;
+  const dir =
+    reports === undefined
+      ? VERSIONES_DIR
+      : (() => {
+          const raiz = resolve(reports);
+          const sub = join(raiz, "versiones");
+          return existsSync(sub) && statSync(sub).isDirectory() ? sub : raiz;
+        })();
+  const versiones = leerVersionesDe(dir).filter(
+    (v) => versionPedida === undefined || v.arbolHash === versionPedida,
+  );
+  const informe = construirInformeDeTasa(versiones, modelo);
+  if (informe.otrosModelos.length > 0) {
+    console.error(
+      `Aviso: hay otro modelo con corridas fuera de la tasa: ` +
+        `${informe.otrosModelos.join(", ")}. Usa --modelo <id> para verlas.`,
+    );
+  }
+  if (json) {
+    console.log(JSON.stringify(informe, null, 2));
+  } else {
+    console.log(
+      renderTasa(informe, {
+        directorio: rutaRelativa(dir),
+        ...(versionPedida === undefined ? {} : { versionPedida }),
+      }),
+    );
+  }
+  return 0;
+}
+
+function leerVersionesDe(dir: string): ScorecardDeVersion[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => validarVersion(JSON.parse(readFileSync(join(dir, f), "utf8")) as unknown));
+}
+
 function runCapturarGold(args: string[]): void {
   const skill = opcion(args, "--skill");
   const id = opcion(args, "--case");
@@ -782,6 +861,8 @@ async function main(): Promise<number> {
     case "report":
       runReport(rest);
       return 0;
+    case "tasa":
+      return runTasa(rest);
     default:
       usage();
   }

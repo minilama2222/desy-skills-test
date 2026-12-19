@@ -1,0 +1,433 @@
+import { describe, expect, it } from "vitest";
+import type { CasoScorecard, Scorecard, SkillScorecard } from "../src/scorecard.js";
+import type {
+  CorridaDeVersion,
+  CuentasDeCaso,
+  ScorecardDeVersion,
+} from "../src/versiones.js";
+import {
+  agruparPorVersionYModelo,
+  construirInformeDeTasa,
+  entregasQueFaltan,
+  intervaloDeWilson,
+  nivelDeCaso,
+} from "../src/tasa.js";
+
+/**
+ * Ticket 04: la tasa con intervalo. Las funciones de `src/tasa.ts` son puras:
+ * reciben datos ya leídos y no tocan disco ni procesos.
+ */
+
+const cotaInferiorEnPorcentaje = (correctas: number, entregas: number): number =>
+  Number((intervaloDeWilson(correctas, entregas).inferior * 100).toFixed(1));
+
+describe("intervaloDeWilson: la cota inferior al 95% (z = 1,96)", () => {
+  it("da los valores de la tabla del ADR-0024", () => {
+    expect(cotaInferiorEnPorcentaje(3, 3)).toBe(43.8);
+    expect(cotaInferiorEnPorcentaje(4, 4)).toBe(51.0);
+    expect(cotaInferiorEnPorcentaje(6, 6)).toBe(61.0);
+    expect(cotaInferiorEnPorcentaje(8, 10)).toBe(49.0);
+    expect(cotaInferiorEnPorcentaje(9, 10)).toBe(59.6);
+  });
+
+  it("0/0 no revienta: devuelve un intervalo vacío y finito", () => {
+    const intervalo = intervaloDeWilson(0, 0);
+
+    expect(Number.isFinite(intervalo.inferior)).toBe(true);
+    expect(Number.isFinite(intervalo.superior)).toBe(true);
+    expect(intervalo.inferior).toBe(0);
+    expect(intervalo.superior).toBe(1);
+  });
+});
+
+describe("entregasQueFaltan: planificación, no predicción", () => {
+  it("cuenta las próximas como correctas hasta que la cota inferior llega a 0,5", () => {
+    expect(entregasQueFaltan(3, 3)).toBe(1);
+    expect(entregasQueFaltan(4, 4)).toBe(0);
+    expect(entregasQueFaltan(8, 10)).toBe(1);
+    expect(entregasQueFaltan(9, 10)).toBe(0);
+    expect(entregasQueFaltan(6, 6)).toBe(0);
+  });
+
+  it("desde cero también se planifica: hacen falta 4 aciertos seguidos", () => {
+    expect(entregasQueFaltan(0, 0)).toBe(4);
+  });
+});
+
+describe("nivelDeCaso: los dos niveles del ADR-0024", () => {
+  it("sin entregas no hay nivel: «sin datos»", () => {
+    expect(nivelDeCaso(undefined, [])).toBe("sin datos");
+    expect(nivelDeCaso({ correctas: 0, entregas: 0 }, [])).toBe("sin datos");
+  });
+
+  it("10/10 y 9/10 son refinado aunque no haya dos verdes", () => {
+    expect(nivelDeCaso({ correctas: 10, entregas: 10 }, [])).toBe("refinado");
+    expect(nivelDeCaso({ correctas: 9, entregas: 10 }, [])).toBe("refinado");
+  });
+
+  it("8/10 no es refinado (cota 49,0%)", () => {
+    expect(nivelDeCaso({ correctas: 8, entregas: 10 }, [])).toBe("sin nivel");
+  });
+
+  it("con dos PASA consecutivas y sin llegar al listón es chequeo rápido", () => {
+    expect(nivelDeCaso({ correctas: 3, entregas: 3 }, ["PASA", "PASA"])).toBe(
+      "chequeo rápido",
+    );
+    expect(nivelDeCaso({ correctas: 6, entregas: 6 }, ["PASA", "PASA"])).toBe(
+      "chequeo rápido",
+    );
+    expect(nivelDeCaso({ correctas: 8, entregas: 10 }, ["PASA", "PASA"])).toBe(
+      "chequeo rápido",
+    );
+  });
+
+  it("una sola PASA o dos corridas que no pasan no dan chequeo rápido", () => {
+    expect(nivelDeCaso({ correctas: 3, entregas: 3 }, ["PASA"])).toBe("sin nivel");
+    expect(nivelDeCaso({ correctas: 0, entregas: 3 }, ["SUSPENDE", "SUSPENDE"])).toBe(
+      "sin nivel",
+    );
+  });
+});
+
+const HASH_A = "a".repeat(64);
+const HASH_B = "b".repeat(64);
+const MODELO_1017 = "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017";
+const MODELO_1214 = "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214";
+
+const PIN: Scorecard["pin"] = {
+  ref: "main",
+  commit: "b523ca7df8594532f5fd47376894c16bc8f1b5df",
+  fecha: "2026-10-20",
+};
+
+const cuentas = (over: Partial<CuentasDeCaso> = {}): CuentasDeCaso => ({
+  correctas: 3,
+  entregas: 3,
+  intentos: 3,
+  conDato: 3,
+  alcanzaronSkill: 3,
+  hallazgosDeTrigger: 0,
+  ...over,
+});
+
+const casoScorecard = (caso: string, over: Partial<CasoScorecard> = {}): CasoScorecard => ({
+  caso,
+  tipo: "caso-componente",
+  veredicto: "PASA",
+  entregas: 3,
+  intentos: 3,
+  alcanzaronSkill: 3,
+  conDato: 3,
+  correctas: 3,
+  entregoMal: 0,
+  sinArtefacto: 0,
+  sinMedir: 0,
+  hallazgosConArtefacto: 0,
+  fallos: [],
+  guards: { ok: 4, total: 4 },
+  gradeCalidad: "EXCELENTE",
+  encadenado: { ok: 3, total: 3 },
+  plan: { ok: 3, total: 3, desviaciones: 0, sinPlan: 0 },
+  hallazgosDeTrigger: 0,
+  triggerConEvidencia: 0,
+  contradiccionesDeclaradas: [],
+  ...over,
+});
+
+const skillScorecard = (
+  skill: string,
+  casos: CasoScorecard[],
+): SkillScorecard => ({
+  skill,
+  casos,
+  pasados: casos.filter((c) => c.veredicto === "PASA").length,
+  suspendidos: casos.filter((c) => c.veredicto === "SUSPENDE").length,
+  indeterminados: casos.filter((c) => c.veredicto === "INDETERMINADO").length,
+});
+
+const corrida = (
+  modelo: string | undefined,
+  clave: string,
+  veredicto: string,
+  cuenta: CuentasDeCaso | undefined,
+): CorridaDeVersion => ({
+  fecha: "2026-11-20T05:34:00.000Z",
+  ...(modelo === undefined ? {} : { modelo }),
+  veredictos: { [clave]: veredicto },
+  ...(cuenta === undefined ? {} : { cuentas: { [clave]: cuenta } }),
+});
+
+const version = (
+  arbolHash: string,
+  skills: SkillScorecard[],
+  opciones: { modelo?: string; corridas?: CorridaDeVersion[] } = {},
+): ScorecardDeVersion => ({
+  arbolHash,
+  pin: PIN,
+  ...(opciones.modelo === undefined ? {} : { modelo: opciones.modelo }),
+  skills,
+  ...(opciones.corridas === undefined ? {} : { corridas: opciones.corridas }),
+});
+
+const CLAVE = "implement-component/boton-primario";
+
+describe("agrupación por arbolHash y modelo", () => {
+  it("suma las cuentas de dos corridas del mismo árbol y modelo", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            CLAVE,
+            "PASA",
+            cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+          ),
+          corrida(
+            MODELO_1214,
+            CLAVE,
+            "SUSPENDE",
+            cuentas({ correctas: 2, entregas: 3, intentos: 4, conDato: 3, alcanzaronSkill: 3 }),
+          ),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0]!.arbolHash).toBe(HASH_A);
+    expect(grupos[0]!.modelo).toBe(MODELO_1214);
+    expect(grupos[0]!.corridasConCuentas).toBe(2);
+    expect(grupos[0]!.skills[0]!.casos[0]!.cuentas).toEqual(
+      cuentas({ correctas: 3, entregas: 5, intentos: 7, conDato: 5, alcanzaronSkill: 5 }),
+    );
+    expect(grupos[0]!.skills[0]!.casos[0]!.veredictos).toEqual(["PASA", "SUSPENDE"]);
+  });
+
+  it("al cambiar de modelo la cuenta empieza de cero: no mezcla 1017 con 1214", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1017, CLAVE, "SUSPENDE", cuentas({ correctas: 0, entregas: 3 })),
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 2, entregas: 3 })),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos.map((g) => g.modelo).sort()).toEqual([MODELO_1017, MODELO_1214]);
+    const de1214 = grupos.find((g) => g.modelo === MODELO_1214)!;
+    const de1017 = grupos.find((g) => g.modelo === MODELO_1017)!;
+    expect(de1214.skills[0]!.casos[0]!.cuentas?.correctas).toBe(2);
+    expect(de1017.skills[0]!.casos[0]!.cuentas?.correctas).toBe(0);
+    expect(de1214.skills[0]!.casos[0]!.veredictos).toEqual(["PASA"]);
+    expect(de1017.skills[0]!.casos[0]!.veredictos).toEqual(["SUSPENDE"]);
+  });
+
+  it("una corrida sin modelo queda en el grupo «sin modelo declarado»", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        corridas: [
+          corrida(undefined, CLAVE, "PASA", cuentas()),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0]!.modelo).toBeUndefined();
+    expect(grupos[0]!.skills[0]!.casos[0]!.cuentas).toEqual(cuentas());
+  });
+
+  it("un fichero antiguo sin cuentas no se rellena con ceros", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        corridas: [corrida(MODELO_1214, CLAVE, "PASA", undefined)],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos[0]!.corridasConCuentas).toBe(0);
+    expect(grupos[0]!.corridasSinCuentas).toBe(1);
+    expect(grupos[0]!.skills[0]!.casos[0]!.cuentas).toBeUndefined();
+  });
+
+  it("un fichero antiguo sin historial se lee igual: casos sin cuentas, no con ceros", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0]!.skills[0]!.casos[0]!.cuentas).toBeUndefined();
+    expect(grupos[0]!.skills[0]!.casos[0]!.veredictos).toEqual([]);
+  });
+});
+
+describe("construirInformeDeTasa: lo que se enseña por Caso y por Skill", () => {
+  it("calcula tasa, Wilson, tasa de entrega, cobertura, nivel y entregas que faltan", () => {
+    const v = version(
+      HASH_A,
+      [
+        skillScorecard("implement-component", [
+          casoScorecard("boton-primario"),
+          casoScorecard("boton-secundario"),
+          casoScorecard("sin-dato"),
+        ]),
+      ],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 3, entregas: 3, intentos: 4 })),
+          corrida(
+            MODELO_1214,
+            "implement-component/boton-secundario",
+            "PASA",
+            cuentas({ correctas: 10, entregas: 10, intentos: 10 }),
+          ),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const skill = informe.versiones[0]!.skills[0]!;
+    const primario = skill.casos.find((c) => c.caso === "boton-primario")!;
+    const secundario = skill.casos.find((c) => c.caso === "boton-secundario")!;
+    const sinDato = skill.casos.find((c) => c.caso === "sin-dato")!;
+
+    expect(primario.correctas).toBe(3);
+    expect(primario.entregas).toBe(3);
+    expect(primario.intentos).toBe(4);
+    expect(primario.tasaAcierto).toBe(1);
+    expect(primario.wilson?.inferior).toBeCloseTo(0.4385, 3);
+    expect(primario.tasaEntrega).toBe(0.75);
+    expect(primario.cobertura).toBe(true);
+    expect(primario.nivel).toBe("sin nivel");
+    expect(primario.entregasQueFaltan).toBe(1);
+
+    expect(secundario.nivel).toBe("refinado");
+    expect(secundario.entregasQueFaltan).toBe(0);
+
+    // Sin cuentas en las corridas del grupo: `—`, no ceros, y fuera de la tasa.
+    expect(sinDato.correctas).toBeNull();
+    expect(sinDato.entregas).toBeNull();
+    expect(sinDato.tasaAcierto).toBeNull();
+    expect(sinDato.wilson).toBeNull();
+    expect(sinDato.cobertura).toBe(false);
+    expect(sinDato.nivel).toBe("sin datos");
+    expect(sinDato.entregasQueFaltan).toBeNull();
+
+    expect(skill.totalCasos).toBe(3);
+    expect(skill.casosConDato).toBe(2);
+    expect(skill.cobertura).toBeCloseTo(2 / 3, 5);
+    // El refinado no está por debajo; el que tiene dato y no es refinado sí.
+    // El que no tiene dato no está «por debajo»: está sin medir.
+    expect(skill.porDebajoDelListon).toEqual(["boton-primario"]);
+  });
+
+  it("con dos PASA consecutivas el Caso con dato es chequeo rápido", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas()),
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas()),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const caso = informe.versiones[0]!.skills[0]!.casos[0]!;
+
+    expect(caso.correctas).toBe(6);
+    expect(caso.entregas).toBe(6);
+    expect(caso.nivel).toBe("chequeo rápido");
+  });
+
+  it("separa las corridas sin modelo declarado y no las mete en la tasa", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        corridas: [corrida(undefined, CLAVE, "PASA", cuentas())],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+
+    expect(informe.modelo).toBe(MODELO_1214);
+    expect(informe.versiones).toEqual([]);
+    expect(informe.sinModeloDeclarado).toHaveLength(1);
+    const aparte = informe.sinModeloDeclarado[0]!;
+    expect(aparte.modelo).toBeNull();
+    // Se muestra aparte, pero fuera de la tasa: no inventa 3/3 ni 100%.
+    expect(aparte.skills[0]!.casos[0]!.correctas).toBeNull();
+    expect(aparte.skills[0]!.casos[0]!.tasaAcierto).toBeNull();
+    expect(aparte.skills[0]!.casos[0]!.nivel).toBe("sin datos");
+    expect(aparte.skills[0]!.cobertura).toBe(0);
+  });
+
+  it("al cambiar --modelo se lee la cuenta de ese otro modelo, desde cero", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1017, CLAVE, "SUSPENDE", cuentas({ correctas: 0, entregas: 3 })),
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 3, entregas: 3 })),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1017);
+
+    expect(informe.versiones).toHaveLength(1);
+    expect(informe.versiones[0]!.modelo).toBe(MODELO_1017);
+    expect(informe.versiones[0]!.skills[0]!.casos[0]!.correctas).toBe(0);
+    expect(informe.versiones[0]!.skills[0]!.casos[0]!.entregas).toBe(3);
+    expect(informe.otrosModelos).toEqual([MODELO_1214]);
+  });
+
+  it("dos versiones con hashes distintos se listan por separado", () => {
+    const vA = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 1, entregas: 3 }))],
+      },
+    );
+    const vB = version(
+      HASH_B,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 3, entregas: 3 }))],
+      },
+    );
+
+    const informe = construirInformeDeTasa([vB, vA], MODELO_1214);
+
+    expect(informe.versiones.map((v) => v.arbolHash)).toEqual([HASH_A, HASH_B]);
+    expect(informe.versiones[0]!.skills[0]!.casos[0]!.correctas).toBe(1);
+    expect(informe.versiones[1]!.skills[0]!.casos[0]!.correctas).toBe(3);
+  });
+});

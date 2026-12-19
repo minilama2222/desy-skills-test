@@ -1,0 +1,563 @@
+import { pasaSostenido, type Scorecard, type VeredictoCaso } from "./scorecard.js";
+import type {
+  CorridaDeVersion,
+  CuentasDeCaso,
+  ScorecardDeVersion,
+} from "./versiones.js";
+
+/**
+ * La tasa de acierto con su intervalo (ticket 04, ADR-0024).
+ *
+ * Este módulo es **puro**: no lee disco, no corre procesos y no conoce la CLI.
+ * Recibe versiones ya leídas y devuelve el informe; el adaptador de la CLI es
+ * quien resuelve rutas y escribe por consola.
+ */
+
+/** El z de la normal estándar para un intervalo de confianza del 95%. */
+export const Z_95 = 1.96;
+
+/** Un intervalo en proporciones 0..1 (no en porcentaje). */
+export interface IntervaloDeWilson {
+  inferior: number;
+  superior: number;
+}
+
+/**
+ * Intervalo de Wilson al 95% para `correctas` aciertos de `entregas` intentos
+ * medidos (la tasa es `correctas / entregas`). Devuelve proporciones 0..1.
+ *
+ * Con `entregas <= 0` no hay observación: el intervalo vacío es `[0, 1]`, no
+ * `NaN` ni una división por cero.
+ */
+export function intervaloDeWilson(
+  correctas: number,
+  entregas: number,
+): IntervaloDeWilson {
+  if (entregas <= 0) return { inferior: 0, superior: 1 };
+  const z2 = Z_95 * Z_95;
+  const p = Math.min(1, Math.max(0, correctas / entregas));
+  const denominador = 1 + z2 / entregas;
+  const centro = (p + z2 / (2 * entregas)) / denominador;
+  const margen =
+    (Z_95 * Math.sqrt((p * (1 - p)) / entregas + z2 / (4 * entregas * entregas))) /
+    denominador;
+  const inferior = Math.max(0, centro - margen);
+  const superior = Math.min(1, centro + margen);
+  return { inferior, superior };
+}
+
+/**
+ * Las **entregas que faltan** para que la cota inferior de Wilson al 95% llegue
+ * a 0,5, suponiendo que todas las próximas son correctas. Es un número de
+ * planificación, no una predicción (lo dice el texto del comando).
+ *
+ * Con 0/0 devuelve 4: desde cero, 4 aciertos seguidos dan 4/4 (cota 51,0%).
+ */
+export function entregasQueFaltan(correctas: number, entregas: number): number {
+  if (!Number.isFinite(correctas) || !Number.isFinite(entregas)) {
+    throw new Error("entregasQueFaltan necesita dos números finitos");
+  }
+  if (correctas < 0 || entregas < 0 || correctas > entregas) {
+    throw new Error(
+      `entregasQueFaltan inválido: correctas=${correctas}, entregas=${entregas}`,
+    );
+  }
+  let faltan = 0;
+  while (intervaloDeWilson(correctas + faltan, entregas + faltan).inferior < 0.5) {
+    faltan += 1;
+  }
+  return faltan;
+}
+
+/**
+ * El nivel de un Caso según el ADR-0024: `sin datos` (sin cuentas o sin
+ * entregas), `refinado` (≥10 entregas y cota inferior de Wilson ≥0,5),
+ * `chequeo rápido` (dos corridas consecutivas PASA) o `sin nivel` (hay dato,
+ * pero no cumple ninguno de los dos niveles).
+ */
+export type NivelDeCaso = "sin datos" | "sin nivel" | "chequeo rápido" | "refinado";
+
+/**
+ * La regla de nivel de un Caso. Lee `CuentasDeCaso.entregas` —la misma
+ * definición de entrega que usan el scorecard y el presupuesto— y delega el
+ * chequeo rápido en `pasaSostenido` para que las dos reglas no diverjan.
+ */
+export function nivelDeCaso(
+  cuentas: Pick<CuentasDeCaso, "correctas" | "entregas"> | undefined,
+  veredictos: readonly VeredictoCaso[] = [],
+): NivelDeCaso {
+  if (cuentas === undefined || cuentas.entregas <= 0) return "sin datos";
+  if (
+    cuentas.entregas >= 10 &&
+    intervaloDeWilson(cuentas.correctas, cuentas.entregas).inferior >= 0.5
+  ) {
+    return "refinado";
+  }
+  if (pasaSostenido(veredictos).refinado) return "chequeo rápido";
+  return "sin nivel";
+}
+
+/** Un Caso ya agrupado por `arbolHash` y `modelo`, antes de calcular tasas. */
+export interface CasoAgrupado {
+  skill: string;
+  caso: string;
+  /** Suma de las corridas del grupo que traen cuentas; ausente si ninguna las trae. */
+  cuentas?: CuentasDeCaso;
+  /** Veredictos de las corridas del grupo, en el orden del historial. */
+  veredictos: VeredictoCaso[];
+}
+
+export interface SkillAgrupada {
+  skill: string;
+  casos: CasoAgrupado[];
+}
+
+/** Todo lo que un mismo `arbolHash` y un mismo `modelo` acumulan. */
+export interface GrupoDeVersion {
+  arbolHash: string;
+  /** `undefined` es el grupo «sin modelo declarado». */
+  modelo?: string;
+  pin: Scorecard["pin"];
+  skills: SkillAgrupada[];
+  corridasConCuentas: number;
+  corridasSinCuentas: number;
+}
+
+/** Un Caso con sus tasas calculadas; `null` significa «—», nunca un cero inventado. */
+export interface CasoEnTasa {
+  caso: string;
+  correctas: number | null;
+  entregas: number | null;
+  intentos: number | null;
+  conDato: number | null;
+  tasaAcierto: number | null;
+  wilson: IntervaloDeWilson | null;
+  tasaEntrega: number | null;
+  cobertura: boolean;
+  nivel: NivelDeCaso;
+  entregasQueFaltan: number | null;
+}
+
+/** Un Skill en la tasa: cobertura y casos por debajo, sin media ni AND. */
+export interface SkillEnTasa {
+  skill: string;
+  totalCasos: number;
+  casosConDato: number;
+  cobertura: number | null;
+  porDebajoDelListon: string[];
+  casos: CasoEnTasa[];
+}
+
+export interface VersionEnTasa {
+  arbolHash: string;
+  pin: Scorecard["pin"];
+  modelo: string | null;
+  corridasConCuentas: number;
+  corridasSinCuentas: number;
+  skills: SkillEnTasa[];
+}
+
+export interface InformeDeTasa {
+  modelo: string;
+  versiones: VersionEnTasa[];
+  sinModeloDeclarado: VersionEnTasa[];
+  otrosModelos: string[];
+}
+
+function esVeredicto(valor: string): valor is VeredictoCaso {
+  return valor === "PASA" || valor === "SUSPENDE" || valor === "INDETERMINADO";
+}
+
+function sumarCuentas(a: CuentasDeCaso, b: CuentasDeCaso): CuentasDeCaso {
+  return {
+    correctas: a.correctas + b.correctas,
+    entregas: a.entregas + b.entregas,
+    intentos: a.intentos + b.intentos,
+    conDato: a.conDato + b.conDato,
+    alcanzaronSkill: a.alcanzaronSkill + b.alcanzaronSkill,
+    hallazgosDeTrigger: a.hallazgosDeTrigger + b.hallazgosDeTrigger,
+  };
+}
+
+function separarClave(clave: string): { skill: string; caso: string } {
+  const i = clave.indexOf("/");
+  if (i === -1) return { skill: clave, caso: "" };
+  return { skill: clave.slice(0, i), caso: clave.slice(i + 1) };
+}
+
+interface AcumuladorCaso {
+  skill: string;
+  caso: string;
+  cuentas?: CuentasDeCaso;
+  veredictos: VeredictoCaso[];
+}
+
+interface AcumuladorGrupo {
+  arbolHash: string;
+  modelo?: string;
+  pin: Scorecard["pin"];
+  casos: Map<string, AcumuladorCaso>;
+  corridasConCuentas: number;
+  corridasSinCuentas: number;
+}
+
+function agregarCaso(
+  grupo: AcumuladorGrupo,
+  clave: string,
+  datos: { skill?: string; caso?: string } = {},
+): AcumuladorCaso {
+  const existente = grupo.casos.get(clave);
+  if (existente !== undefined) return existente;
+  const separada = separarClave(clave);
+  const nuevo: AcumuladorCaso = {
+    skill: datos.skill ?? separada.skill,
+    caso: datos.caso ?? separada.caso,
+    veredictos: [],
+  };
+  grupo.casos.set(clave, nuevo);
+  return nuevo;
+}
+
+function grupoDe(
+  grupos: Map<string, AcumuladorGrupo>,
+  version: ScorecardDeVersion,
+  modelo: string | undefined,
+): AcumuladorGrupo {
+  const clave = `${version.arbolHash}\u0000${modelo ?? ""}`;
+  const existente = grupos.get(clave);
+  if (existente !== undefined) {
+    // Si dos ficheros declaran el mismo hash, el Pin más reciente es el que lo sitúa.
+    if (version.pin.fecha > existente.pin.fecha) existente.pin = version.pin;
+    return existente;
+  }
+  const nuevo: AcumuladorGrupo = {
+    arbolHash: version.arbolHash,
+    ...(modelo === undefined ? {} : { modelo }),
+    pin: version.pin,
+    casos: new Map(),
+    corridasConCuentas: 0,
+    corridasSinCuentas: 0,
+  };
+  grupos.set(clave, nuevo);
+  return nuevo;
+}
+
+function agregarCasosDeSkills(grupo: AcumuladorGrupo, version: ScorecardDeVersion): void {
+  for (const skill of version.skills) {
+    for (const caso of skill.casos) {
+      agregarCaso(grupo, `${skill.skill}/${caso.caso}`, {
+        skill: skill.skill,
+        caso: caso.caso,
+      });
+    }
+  }
+}
+
+function agregarCorrida(grupo: AcumuladorGrupo, corrida: CorridaDeVersion): void {
+  if (corrida.cuentas === undefined) {
+    grupo.corridasSinCuentas += 1;
+  } else {
+    grupo.corridasConCuentas += 1;
+    for (const [clave, cuenta] of Object.entries(corrida.cuentas)) {
+      const caso = agregarCaso(grupo, clave);
+      caso.cuentas =
+        caso.cuentas === undefined ? { ...cuenta } : sumarCuentas(caso.cuentas, cuenta);
+    }
+  }
+  for (const [clave, veredicto] of Object.entries(corrida.veredictos ?? {})) {
+    if (!esVeredicto(veredicto)) continue;
+    agregarCaso(grupo, clave).veredictos.push(veredicto);
+  }
+}
+
+/**
+ * Agrupa las versiones por `arbolHash` y `modelo`: **sólo** las corridas que
+ * declaran el mismo modelo se suman entre sí. Una corrida sin `modelo` va al
+ * grupo `modelo: undefined` («sin modelo declarado»), y una sin `cuentas` no
+ * rellena ceros: su Caso queda con `cuentas` ausente.
+ *
+ * El modelo se lee de cada corrida (no se hereda del fichero): abrir el
+ * historial de un legado no le inventa modelo a la corrida vieja (ticket 03).
+ * Un fichero sin historial no tiene corridas que sumar, pero sus Casos se
+ * listan para poder leerlos como `—`.
+ */
+export function agruparPorVersionYModelo(
+  versiones: readonly ScorecardDeVersion[],
+): GrupoDeVersion[] {
+  const grupos = new Map<string, AcumuladorGrupo>();
+  for (const version of versiones) {
+    const corridas = version.corridas ?? [];
+    if (corridas.length === 0) {
+      const grupo = grupoDe(grupos, version, version.modelo);
+      agregarCasosDeSkills(grupo, version);
+      continue;
+    }
+    const porModelo = new Map<string | undefined, CorridaDeVersion[]>();
+    for (const corrida of corridas) {
+      const lista = porModelo.get(corrida.modelo);
+      if (lista === undefined) porModelo.set(corrida.modelo, [corrida]);
+      else lista.push(corrida);
+    }
+    for (const [modelo, delModelo] of porModelo) {
+      const grupo = grupoDe(grupos, version, modelo);
+      agregarCasosDeSkills(grupo, version);
+      for (const corrida of delModelo) agregarCorrida(grupo, corrida);
+    }
+  }
+
+  return [...grupos.values()]
+    .sort(
+      (a, b) =>
+        a.arbolHash.localeCompare(b.arbolHash) ||
+        (a.modelo ?? "").localeCompare(b.modelo ?? ""),
+    )
+    .map((grupo) => {
+      const porSkill = new Map<string, CasoAgrupado[]>();
+      const claves = [...grupo.casos.keys()].sort();
+      for (const clave of claves) {
+        const caso = grupo.casos.get(clave)!;
+        const lista = porSkill.get(caso.skill);
+        const convertido: CasoAgrupado = {
+          skill: caso.skill,
+          caso: caso.caso,
+          ...(caso.cuentas === undefined ? {} : { cuentas: caso.cuentas }),
+          veredictos: caso.veredictos,
+        };
+        if (lista === undefined) porSkill.set(caso.skill, [convertido]);
+        else lista.push(convertido);
+      }
+      const skills: SkillAgrupada[] = [...porSkill.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([skill, casos]) => ({ skill, casos }));
+      return {
+        arbolHash: grupo.arbolHash,
+        ...(grupo.modelo === undefined ? {} : { modelo: grupo.modelo }),
+        pin: grupo.pin,
+        skills,
+        corridasConCuentas: grupo.corridasConCuentas,
+        corridasSinCuentas: grupo.corridasSinCuentas,
+      };
+    });
+}
+
+function evaluarCaso(caso: CasoAgrupado, usarCuentas: boolean): CasoEnTasa {
+  const cuentas = usarCuentas ? caso.cuentas : undefined;
+  if (cuentas === undefined) {
+    return {
+      caso: caso.caso,
+      correctas: null,
+      entregas: null,
+      intentos: null,
+      conDato: null,
+      tasaAcierto: null,
+      wilson: null,
+      tasaEntrega: null,
+      cobertura: false,
+      nivel: "sin datos",
+      entregasQueFaltan: null,
+    };
+  }
+  const conTasa = cuentas.entregas > 0;
+  return {
+    caso: caso.caso,
+    correctas: cuentas.correctas,
+    entregas: cuentas.entregas,
+    intentos: cuentas.intentos,
+    conDato: cuentas.conDato,
+    tasaAcierto: conTasa ? cuentas.correctas / cuentas.entregas : null,
+    wilson: conTasa ? intervaloDeWilson(cuentas.correctas, cuentas.entregas) : null,
+    tasaEntrega: cuentas.intentos > 0 ? cuentas.entregas / cuentas.intentos : null,
+    cobertura: conTasa,
+    nivel: nivelDeCaso(cuentas, caso.veredictos),
+    entregasQueFaltan: entregasQueFaltan(cuentas.correctas, cuentas.entregas),
+  };
+}
+
+function evaluarGrupo(grupo: GrupoDeVersion, usarCuentas: boolean): VersionEnTasa {
+  const skills: SkillEnTasa[] = grupo.skills.map((skill) => {
+    const casos = skill.casos.map((caso) => evaluarCaso(caso, usarCuentas));
+    const casosConDato = casos.filter((caso) => caso.cobertura).length;
+    const totalCasos = casos.length;
+    return {
+      skill: skill.skill,
+      totalCasos,
+      casosConDato,
+      cobertura: totalCasos === 0 ? null : casosConDato / totalCasos,
+      porDebajoDelListon: casos
+        .filter((caso) => caso.cobertura && caso.nivel !== "refinado")
+        .map((caso) => caso.caso),
+      casos,
+    };
+  });
+  return {
+    arbolHash: grupo.arbolHash,
+    pin: grupo.pin,
+    modelo: grupo.modelo ?? null,
+    corridasConCuentas: grupo.corridasConCuentas,
+    corridasSinCuentas: grupo.corridasSinCuentas,
+    skills,
+  };
+}
+
+/**
+ * El informe de tasa para un modelo de referencia (por defecto `MODELO_FIJO`):
+ * las versiones con corridas de ese modelo entran en la tasa; las corridas sin
+ * modelo se enseñan aparte, fuera de la tasa; los demás modelos sólo se nombran
+ * para que se pueda pedir `--modelo <id>` sin mezclar poblaciones.
+ */
+export function construirInformeDeTasa(
+  versiones: readonly ScorecardDeVersion[],
+  modeloReferencia: string,
+): InformeDeTasa {
+  const grupos = agruparPorVersionYModelo(versiones);
+  const versionesDelModelo = grupos
+    .filter((grupo) => grupo.modelo === modeloReferencia)
+    .map((grupo) => evaluarGrupo(grupo, true));
+  const sinModelo = grupos
+    .filter((grupo) => grupo.modelo === undefined)
+    .map((grupo) => evaluarGrupo(grupo, false));
+  const otros = [
+    ...new Set(
+      grupos
+        .map((grupo) => grupo.modelo)
+        .filter((modelo): modelo is string => modelo !== undefined && modelo !== modeloReferencia),
+    ),
+  ].sort();
+  return {
+    modelo: modeloReferencia,
+    versiones: versionesDelModelo,
+    sinModeloDeclarado: sinModelo,
+    otrosModelos: otros,
+  };
+}
+
+/** Porcentaje legible con coma decimal; `null` es `—`. */
+export function formatearPorcentaje(proporcion: number | null): string {
+  if (proporcion === null) return "—";
+  return `${(proporcion * 100).toFixed(1).replace(".", ",")}%`;
+}
+
+function celdaDeWilson(wilson: IntervaloDeWilson | null): string {
+  if (wilson === null) return "—";
+  const inferior = formatearPorcentaje(wilson.inferior).replace(/%$/, "");
+  return `${inferior}–${formatearPorcentaje(wilson.superior)}`;
+}
+
+function renderVersion(version: VersionEnTasa, encabezado: string): string[] {
+  const lineas: string[] = [];
+  lineas.push(
+    "",
+    `${encabezado} ${version.arbolHash}`,
+    `Pin ${version.pin.commit} (${version.pin.fecha}) · ` +
+      `${version.corridasConCuentas} corrida/s con cuentas` +
+      (version.corridasSinCuentas === 0
+        ? ""
+        : ` · ${version.corridasSinCuentas} sin cuentas (fuera de la tasa)`),
+  );
+  if (version.corridasConCuentas === 0) {
+    lineas.push("Sin corridas con cuentas: fuera de la tasa (se lee `—`, no con ceros).");
+  }
+
+  for (const skill of version.skills) {
+    lineas.push(
+      "",
+      `### ${skill.skill}`,
+      `Cobertura: ${skill.casosConDato}/${skill.totalCasos} Caso/s con dato ` +
+        `(${formatearPorcentaje(skill.cobertura)})`,
+      `Casos por debajo del listón: ` +
+        (skill.porDebajoDelListon.length === 0
+          ? "ninguno"
+          : skill.porDebajoDelListon.join(", ")),
+      "",
+      "| Caso | Correctas/Entregas | Tasa | Wilson 95% | Intentos | Tasa de entrega | Cobertura | Nivel | Entregas que faltan |",
+      "|---|---|---|---|---|---|---|---|---|",
+    );
+    for (const caso of skill.casos) {
+      const cuentas =
+        caso.correctas === null || caso.entregas === null
+          ? "—"
+          : `${caso.correctas}/${caso.entregas}`;
+      lineas.push(
+        `| ${caso.caso} | ${cuentas} | ${formatearPorcentaje(caso.tasaAcierto)} | ` +
+          `${celdaDeWilson(caso.wilson)} | ` +
+          `${caso.intentos === null ? "—" : caso.intentos} | ` +
+          `${formatearPorcentaje(caso.tasaEntrega)} | ` +
+          `${caso.cobertura ? "sí" : "no"} | ${caso.nivel} | ` +
+          `${caso.entregasQueFaltan === null ? "—" : caso.entregasQueFaltan} |`,
+      );
+    }
+  }
+  return lineas;
+}
+
+export interface OpcionesDeRenderTasa {
+  /** Ruta del directorio de versiones, sólo para el mensaje de «no hay versiones». */
+  directorio?: string;
+  /** Hash pedido con `--version`, para el mensaje cuando no hay coincidencia. */
+  versionPedida?: string;
+}
+
+/**
+ * La vista legible de la tasa. Presenta, no decide: por Skill da cobertura y
+ * casos por debajo del listón, nunca una media ni un AND. El texto deja dicho
+ * que las entregas que faltan son planificación, no una predicción.
+ */
+export function renderTasa(
+  informe: InformeDeTasa,
+  opciones: OpcionesDeRenderTasa = {},
+): string {
+  const lineas: string[] = [];
+  const vacio =
+    informe.versiones.length === 0 && informe.sinModeloDeclarado.length === 0;
+
+  if (vacio) {
+    if (opciones.versionPedida !== undefined) {
+      return (
+        `Sin versiones para el hash ${opciones.versionPedida}` +
+        (opciones.directorio === undefined ? "" : ` en ${opciones.directorio}`) +
+        ": no hay historia que medir."
+      );
+    }
+    return (
+      `No hay versiones` +
+      (opciones.directorio === undefined ? "" : ` en ${opciones.directorio}`) +
+      ": aún no hay historia que medir."
+    );
+  }
+
+  lineas.push(`# Tasa — modelo ${informe.modelo}`);
+  if (informe.otrosModelos.length > 0) {
+    lineas.push(
+      `Otros modelos con corridas (fuera de la tasa): ${informe.otrosModelos.join(", ")}. ` +
+        "Usa --modelo <id> para verlos.",
+    );
+  }
+  if (informe.versiones.length === 0) {
+    lineas.push(
+      "",
+      `Sin corridas del modelo ${informe.modelo}: la tasa no mezcla modelos.`,
+    );
+  }
+  for (const version of informe.versiones) {
+    lineas.push(...renderVersion(version, "## Versión"));
+  }
+
+  if (informe.sinModeloDeclarado.length > 0) {
+    lineas.push(
+      "",
+      "## Sin modelo declarado",
+      "",
+      "Corridas sin modelo declarado: se muestran aparte y no entran en la tasa.",
+    );
+    for (const version of informe.sinModeloDeclarado) {
+      lineas.push(...renderVersion(version, "### Versión"));
+    }
+  }
+
+  lineas.push(
+    "",
+    "Las «entregas que faltan» suponen que todas las próximas son correctas: es " +
+      "planificación, no una predicción.",
+  );
+  return lineas.join("\n");
+}
