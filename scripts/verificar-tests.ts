@@ -141,8 +141,19 @@ function todosLosTests(): FicheroDeTest[] {
  *   tests de versiones y de tasa (tickets 03–05 y 09); evita que hashes, modelos,
  *   Pin y helpers se dupliquen y deriven entre `versiones.test.ts`,
  *   `tasa.test.ts`, `tasa-cli.test.ts` y `diff-versiones-cli.test.ts`.
+ * - `test/fixtures/salud.ts`: la Ejecución y el Check base compartidos por
+ *   `salud.test.ts` y `salud-cli.test.ts` (ticket 14); evita que el fixture de
+ *   salud derive entre la prueba pura y la del CLI.
+ * - `test/fixtures/cli.ts`: arnés compartido de invocaciones reales de la CLI
+ *   (`correrCli`, presupuesto por invocación y directorio temporal) para
+ *   `tasa-cli`, `salud-cli`, `trigger-cli` e `informe-cli`; una sola definición
+ *   del techo y del mensaje de fallo con subcomando, segundos, carga y núcleos.
  */
-const FIXTURE_DECLARADA = new Set<string>(["test/fixtures/versiones.ts"]);
+const FIXTURE_DECLARADA = new Set<string>([
+  "test/fixtures/versiones.ts",
+  "test/fixtures/salud.ts",
+  "test/fixtures/cli.ts",
+]);
 
 function ficherosDeTestDir(): { path: string; esTest: boolean }[] {
   const ficheros: { path: string; esTest: boolean }[] = [];

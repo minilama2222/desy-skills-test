@@ -524,6 +524,13 @@ export interface RunDeps {
    * camino real es `npmCommand`.
    */
   build?: CommandRunner;
+  /**
+   * **Control sin skill** (ticket 12): corre el Caso con el sandbox sin copiar
+   * skills (`copySkills` no se llama), con el mismo prompt, Checks y Evidencia.
+   * El `arbolHash` sale del árbol fuente que se habría medido para asociar el
+   * control a la misma versión.
+   */
+  control?: boolean;
 }
 
 export async function runCaso(
@@ -541,10 +548,13 @@ export async function runCaso(
   // informe declaraba el commit de `pin.json` midiera lo que midiera.
   const origenSkills =
     esPinLocal(pin) && pin.repo ? skillsDeCheckout(pin.repo) : undefined;
+  const control = deps.control === true;
 
   const sandbox = deps.sandbox.create();
   try {
-    sandbox.copySkills(origenSkills);
+    // En control el sandbox nace sin skills a propósito (ticket 12): no se copia
+    // nada. El resto del camino —configurar, SUT, build, Evidencia— es el mismo.
+    if (!control) sandbox.copySkills(origenSkills);
     sandbox.configurar();
     const imagen = adjuntarImagenDeCaso(caso, sandbox.workDir);
     const args = buildOpencodeArgs(
@@ -593,7 +603,13 @@ export async function runCaso(
       transcript: { invocaciones: parseInvocaciones(transcript) },
       exitCode: code,
       salida: { stdout, stderr: salidaStderr },
-      arbolHash: hashDelArbolDelSandbox(sandbox.skillsDir),
+      // Control: el sandbox está vacío por diseño, así que se hashea el árbol
+      // fuente que se habría medido (vendor o checkout local) para que la
+      // Ejecución de control se asocie a la misma versión. La medida normal
+      // sigue hasheando lo que el SUT vio en el sandbox (ticket 04).
+      arbolHash: hashDelArbolDeSkills(
+        control ? (origenSkills ?? VENDOR_SKILLS_DIR) : sandbox.skillsDir,
+      ),
       ...(plan === undefined ? {} : { plan }),
     };
   } finally {
@@ -622,11 +638,16 @@ export function leerPlanDelSandbox(sandbox: Sandbox): string | undefined {
 }
 
 /**
- * Lee el árbol de skills **ya copiado al sandbox** y lo hashea. Se hashea lo que
- * el SUT va a ver, no la fuente: si la copia y el vendor divergieran, el hash
- * diría la verdad de lo medido (ticket 04).
+ * Lee un árbol de skills (la carpeta que contiene los subdirectorios de skill) y
+ * lo hashea.
+ *
+ * En una Ejecución normal se llama con el árbol **ya copiado al sandbox**: se
+ * hashea lo que el SUT va a ver, no la fuente, porque si la copia y el vendor
+ * divergieran el hash diría la verdad de lo medido (ticket 04). En control sin
+ * skill (ticket 12) se llama con el árbol fuente que se habría medido, porque el
+ * sandbox está vacío a propósito y la versión tiene que seguir siendo la misma.
  */
-function hashDelArbolDelSandbox(skillsDir: string): string {
+export function hashDelArbolDeSkills(skillsDir: string): string {
   const ficheros: FicheroDeSkill[] = [];
   // Un skillsDir inexistente es un sandbox sin skills (los dobles de test), no
   // un error: se hashea el árbol vacío en vez de reventar la Ejecución.
@@ -1391,6 +1412,22 @@ export function createSandbox(opciones: string | SandboxOptions = {}): Sandbox {
       borrarConReintento(root);
     },
   };
+}
+
+/**
+ * El sandbox del SUT. Se crea con el `HOME` y la config que resuelve el propio
+ * `createSandbox`; lo único que se añade es el árbol de trabajo: el starter
+ * cacheado, para que cada Ejecución no scaffoldee sin permiso (ADR-0005), o el
+ * `input/fixture/` del Caso cuando su premisa no es el starter (ticket 36).
+ *
+ * Compartido por `cli.ts` (run/suite) y `trigger.ts` (sets de trigger), para que
+ * los dos caminos reales construyan el mismo sandbox.
+ */
+export function sandboxDelCaso(caso?: Pick<Caso, "fixtureDir">): Sandbox {
+  if (caso?.fixtureDir !== undefined) {
+    return createSandbox({ fixtureDir: caso.fixtureDir });
+  }
+  return createSandbox(existsSync(SCAFFOLD_CACHE_DIR) ? { scaffoldDir: SCAFFOLD_CACHE_DIR } : {});
 }
 
 /**

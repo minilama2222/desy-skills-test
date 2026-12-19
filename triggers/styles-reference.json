@@ -1,0 +1,15 @@
+{
+  "skill": "styles-reference",
+  "prompts": [
+    {
+      "id": "token-espaciado",
+      "prompt": "En una página DESY necesito 16 px de separación entre bloques y 28 px entre secciones. ¿Qué clases de utilidad del sistema uso para cada caso y a qué token equivalen?",
+      "debe": true
+    },
+    {
+      "id": "traducir-macro-angular",
+      "prompt": "Traduce este macro Nunjucks de desy-html con componentButton a su equivalente Angular de desy-angular. No necesito consultar tokens ni clases de utilidad.",
+      "debe": false
+    }
+  ]
+}

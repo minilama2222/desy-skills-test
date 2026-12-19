@@ -4,7 +4,11 @@ import type { Grade } from "./grader.js";
 import type { Pin } from "./pin.js";
 import { LOCAL, esPinLocal } from "./pin.js";
 import type { PinDelStarter } from "./scaffold-pin.js";
-import type { CuentasDeCaso } from "./versiones.js";
+import {
+  claveDeCaso,
+  type CuentasDeCaso,
+  type CuentasDeControl,
+} from "./versiones.js";
 import { intervaloDeWilson } from "./wilson.js";
 
 /**
@@ -166,6 +170,14 @@ export interface Scorecard {
    * declaran: sin el dato se lee `—`, no un modelo inventado.
    */
   modelo?: string;
+  /**
+   * Las cuentas de **control sin skill** (ticket 12), por `skill/caso`: las
+   * Ejecuciones que corrieron con el sandbox sin skills. Sólo está presente
+   * cuando hay Ejecuciones de control; nunca se mezcla con `skills` ni con los
+   * veredictos normales. Lleva sólo `correctas`, `entregas` e `intentos`: control
+   * no mide el skill, no da dato sobre él ni produce hallazgos de trigger.
+   */
+  control?: Record<string, CuentasDeControl>;
   skills: SkillScorecard[];
 }
 
@@ -196,6 +208,9 @@ function conDatoDe(ejecuciones: ResultadoEjecucion[]): ResultadoEjecucion[] {
  * puedan divergir; el informe por Caso (`src/informe.ts`) lo re-exporta.
  */
 export function esHallazgoDeTrigger(ejecucion: ResultadoEjecucion): boolean {
+  // Control sin skill (ticket 12) no es un trigger que falló: el sandbox no
+  // tenía skills a propósito.
+  if (ejecucion.control === true) return false;
   // Un Caso-decisión siempre tiene artefacto (su respuesta): tenerlo no prueba
   // nada del trigger, así que su ausencia de skill no es el hallazgo del 07.
   if (ejecucion.tipo === "caso-decision") return false;
@@ -414,13 +429,51 @@ function agruparPor<T>(items: T[], clave: (item: T) => string): Map<string, T[]>
 }
 
 /**
+ * Las cuentas de las Ejecuciones de **control sin skill** (ticket 12), por
+ * `skill/caso`. Se construyen sólo con las que llevan `control: true`; las
+ * normales se ignoran aunque se pasen mezcladas.
+ *
+ * Guarda las tres cuentas que el lift necesita: `correctas` (con Artefacto y
+ * Grade EXCELENTE), `entregas` (con Artefacto) e `intentos` (todas las de
+ * control). Control no mide el skill, no alcanza ninguno y no produce hallazgos
+ * de trigger, así que no lleva esos campos.
+ */
+export function cuentasDeControl(
+  ejecuciones: readonly ResultadoEjecucion[],
+): Record<string, CuentasDeControl> {
+  const cuentas: Record<string, CuentasDeControl> = {};
+  for (const ejecucion of ejecuciones) {
+    if (ejecucion.control !== true) continue;
+    const clave = claveDeCaso(ejecucion.skill, ejecucion.caso);
+    const actual = cuentas[clave] ?? {
+      correctas: 0,
+      entregas: 0,
+      intentos: 0,
+    };
+    const entrega = ejecucion.entrega === "con-artefacto";
+    cuentas[clave] = {
+      ...actual,
+      correctas: actual.correctas + (entrega && ejecucion.grade === GRADE_CORRECTO ? 1 : 0),
+      entregas: actual.entregas + (entrega ? 1 : 0),
+      intentos: actual.intentos + 1,
+    };
+  }
+  return cuentas;
+}
+
+/**
  * Agrega las Ejecuciones de la suite en el JSON del Scorecard (fuente de verdad:
  * es lo que consume CI). Agrupa por Skill y por Caso, y aplica la política de N
  * del ADR-0007 (`veredictoDe`) sobre el denominador limpio.
  *
+ * Las Ejecuciones de **control sin skill** (`control: true`, ticket 12) se
+ * separan antes de agrupar: no entran en `skills`, ni en sus veredictos, ni en
+ * los hallazgos de trigger. Sus cuentas van aparte en `control`, sólo si las hay.
+ *
  * La forma es estable: las claves se emiten siempre, aunque el Caso no tenga
  * Ejecuciones de esa clase. Un reporte de CI no puede tener campos opcionales que
- * aparezcan o desaparezcan según los datos.
+ * aparezcan o desaparezcan según los datos (salvo `control`, que sólo existe
+ * cuando hay control).
  *
  * `contradicciones` dice qué Casos declaran una contradicción con su skill
  * (ticket 13), por clave `<skill>/<caso>`: son de la **rúbrica**, no de las
@@ -436,7 +489,9 @@ export function agregarScorecard(
   starter?: PinDelStarter,
   modelo?: string,
 ): Scorecard {
-  const porSkill = agruparPor(ejecuciones, (e) => e.skill);
+  const normales = ejecuciones.filter((e) => e.control !== true);
+  const controles = ejecuciones.filter((e) => e.control === true);
+  const porSkill = agruparPor(normales, (e) => e.skill);
 
   const skills: SkillScorecard[] = [...porSkill].map(([skill, delSkill]) => {
     const porCaso = agruparPor(delSkill, (e) => e.caso);
@@ -460,6 +515,7 @@ export function agregarScorecard(
     ...(arbolHash === undefined ? {} : { arbolHash }),
     ...(starter === undefined ? {} : { starter }),
     ...(modelo === undefined ? {} : { modelo }),
+    ...(controles.length === 0 ? {} : { control: cuentasDeControl(controles) }),
     skills,
   };
 }
@@ -490,7 +546,9 @@ export function renderScorecard(reporte: Scorecard): string {
     lineas.push(`Starter ${reporte.starter.ref} (${reporte.starter.commit})`);
   }
 
-  if (reporte.skills.length === 0) {
+  const control = reporte.control;
+  const hayControl = control !== undefined && Object.keys(control).length > 0;
+  if (reporte.skills.length === 0 && !hayControl) {
     lineas.push("", "Sin Ejecuciones.");
     return lineas.join("\n");
   }
@@ -619,6 +677,25 @@ export function renderScorecard(reporte: Scorecard): string {
       for (const fallo of caso.fallos) {
         lineas.push(`  - [${fallo.severity}] ${fallo.id}`);
       }
+    }
+  }
+
+  if (hayControl) {
+    const entradas = Object.entries(control).sort(([a], [b]) => a.localeCompare(b));
+    lineas.push(
+      "",
+      "## Control (sin skill)",
+      "",
+      "Ejecuciones con el sandbox sin skills: no miden el skill ni dan dato para su " +
+        "veredicto; se listan aparte para comparar el lift.",
+      "",
+      "| Caso | Correctas | Entregas | Intentos |",
+      "|---|---|---|---|",
+    );
+    for (const [clave, cuentas] of entradas) {
+      lineas.push(
+        `| ${clave} | ${cuentas.correctas} | ${cuentas.entregas} | ${cuentas.intentos} |`,
+      );
     }
   }
 

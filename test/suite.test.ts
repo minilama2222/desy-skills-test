@@ -145,6 +145,16 @@ describe("exitCodeDe: qué bloquea un merge", () => {
     expect(exitCodeDe(agregarScorecard([], pin))).not.toBe(0);
   });
 
+  it("0 si la suite es solo de control: es report-only y no bloquea (ticket 12)", () => {
+    const scorecard = scorecardDe([
+      ejecucion({ control: true, flujoAlcanzoSkill: false, grade: "INACEPTABLE" }),
+    ]);
+
+    expect(scorecard.skills).toEqual([]);
+    expect(scorecard.control).toBeDefined();
+    expect(exitCodeDe(scorecard)).toBe(0);
+  });
+
   it("el veredicto aplica N: un SUSPENDE y un PASA en el mismo Caso dan PASA", () => {
     const scorecard = scorecardDe([
       ejecucion({ grade: "INACEPTABLE" }),
@@ -194,6 +204,23 @@ describe("resumen: las cuentas que se anuncian por consola", () => {
       intentos: 3,
       // La tercera no entregó: intentos y entregas no son lo mismo (ticket 03).
       entregas: 2,
+    });
+  });
+
+  it("no cuenta las Ejecuciones de control en los intentos ni entregas normales (ticket 12)", () => {
+    const ejecuciones = [
+      ejecucion(),
+      ejecucion({ control: true, flujoAlcanzoSkill: false, grade: "INACEPTABLE" }),
+    ];
+
+    expect(resumen(agregarScorecard(ejecuciones, pin), ejecuciones)).toEqual({
+      skills: 1,
+      casos: 1,
+      pasados: 1,
+      suspendidos: 0,
+      indeterminados: 0,
+      intentos: 1,
+      entregas: 1,
     });
   });
 });

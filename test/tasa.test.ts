@@ -15,7 +15,9 @@ import {
   MODELO_1214,
   casoScorecard,
   corrida,
+  corridaDeControl,
   cuentas,
+  cuentasControl,
   skillScorecard,
   version,
 } from "./fixtures/versiones.js";
@@ -169,6 +171,39 @@ describe("agrupación por arbolHash y modelo", () => {
       cuentas({ correctas: 3, entregas: 5, intentos: 7, conDato: 5, alcanzaronSkill: 5 }),
     );
     expect(grupos[0]!.skills[0]!.casos[0]!.veredictos).toEqual(["PASA", "SUSPENDE"]);
+  });
+
+  it("el control sin skill no se suma a las cuentas normales (ticket 12)", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            CLAVE,
+            "PASA",
+            cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+          ),
+          {
+            ...corrida(MODELO_1214, CLAVE, "PASA", undefined),
+            veredictos: {},
+            control: {
+              [CLAVE]: cuentasControl({ correctas: 9, entregas: 10, intentos: 10 }),
+            },
+          },
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0]!.skills[0]!.casos[0]!.cuentas).toEqual(
+      cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+    );
+    expect(grupos[0]!.skills[0]!.casos[0]!.veredictos).toEqual(["PASA"]);
   });
 
   it("al cambiar de modelo la cuenta empieza de cero: no mezcla 1017 con 1214", () => {
@@ -441,5 +476,405 @@ describe("construirInformeDeTasa: lo que se enseña por Caso y por Skill", () =>
     expect(informe.versiones.map((v) => v.arbolHash)).toEqual([HASH_A, HASH_B]);
     expect(informe.versiones[0]!.skills[0]!.casos[0]!.correctas).toBe(1);
     expect(informe.versiones[1]!.skills[0]!.casos[0]!.correctas).toBe(3);
+  });
+});
+
+describe("control y lift: agrupación por arbolHash y modelo (ticket 13)", () => {
+  it("suma el control del mismo grupo y no lo mezcla con las cuentas normales", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            CLAVE,
+            "PASA",
+            cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            CLAVE,
+            cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            CLAVE,
+            cuentasControl({ correctas: 2, entregas: 3, intentos: 3 }),
+          ),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+    const caso = grupos[0]!.skills[0]!.casos[0]!;
+
+    expect(grupos).toHaveLength(1);
+    expect(caso.cuentas).toEqual(
+      cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+    );
+    expect(caso.veredictos).toEqual(["PASA"]);
+    expect(caso.control).toEqual(
+      cuentasControl({ correctas: 3, entregas: 6, intentos: 7 }),
+    );
+  });
+
+  it("el control de otro modelo o de otra versión no se mezcla", () => {
+    const de1214 = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 1, entregas: 3 })),
+          corridaDeControl(
+            MODELO_1214,
+            CLAVE,
+            cuentasControl({ correctas: 1, entregas: 3, intentos: 3 }),
+          ),
+          corridaDeControl(
+            MODELO_1017,
+            CLAVE,
+            cuentasControl({ correctas: 3, entregas: 3, intentos: 3 }),
+          ),
+        ],
+      },
+    );
+    const deOtraVersion = version(
+      HASH_B,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 1, entregas: 3 })),
+          corridaDeControl(
+            MODELO_1214,
+            CLAVE,
+            cuentasControl({ correctas: 2, entregas: 3, intentos: 3 }),
+          ),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([de1214, deOtraVersion]);
+    const buscar = (arbolHash: string, modelo: string) =>
+      grupos.find((g) => g.arbolHash === arbolHash && g.modelo === modelo)!
+        .skills[0]!.casos[0]!.control;
+
+    expect(buscar(HASH_A, MODELO_1214)).toEqual(
+      cuentasControl({ correctas: 1, entregas: 3, intentos: 3 }),
+    );
+    expect(buscar(HASH_A, MODELO_1017)).toEqual(
+      cuentasControl({ correctas: 3, entregas: 3, intentos: 3 }),
+    );
+    expect(buscar(HASH_B, MODELO_1214)).toEqual(
+      cuentasControl({ correctas: 2, entregas: 3, intentos: 3 }),
+    );
+  });
+
+  it("un fichero antiguo sin control no tiene datos de control", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 3, entregas: 3 })),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos[0]!.skills[0]!.casos[0]!.control).toBeUndefined();
+  });
+
+  it("una versión sólo de control no inventa Skill, Caso, cobertura ni corridas con cuentas (ticket 13)", () => {
+    const v = version(HASH_A, [], {
+      modelo: MODELO_1214,
+      corridas: [
+        corridaDeControl(
+          MODELO_1214,
+          CLAVE,
+          cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+        ),
+      ],
+    });
+
+    const grupos = agruparPorVersionYModelo([v]);
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0]!.skills).toEqual([]);
+    expect(grupos[0]!.corridasConCuentas).toBe(0);
+    expect(grupos[0]!.corridasSinCuentas).toBe(0);
+    expect(informe.versiones).toHaveLength(1);
+    expect(informe.versiones[0]!.skills).toEqual([]);
+    expect(informe.versiones[0]!.corridasConCuentas).toBe(0);
+    expect(informe.versiones[0]!.corridasSinCuentas).toBe(0);
+  });
+
+  it("un control de un Caso que no está en skills no crea un Caso normal", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            CLAVE,
+            "PASA",
+            cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            "implement-component/caso-solo-control",
+            cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+          ),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const skill = informe.versiones[0]!.skills[0]!;
+
+    expect(skill.casos.map((caso) => caso.caso)).toEqual(["boton-primario"]);
+    expect(skill.totalCasos).toBe(1);
+    expect(skill.cobertura).toBe(1);
+    expect(informe.versiones[0]!.corridasConCuentas).toBe(1);
+  });
+
+  it("un control antiguo con campos extra se lee sin contaminar la tasa normal (ticket 12)", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas({ correctas: 3, entregas: 3 })),
+          {
+            ...corridaDeControl(
+              MODELO_1214,
+              CLAVE,
+              cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+            ),
+            control: {
+              [CLAVE]: {
+                correctas: 1,
+                entregas: 3,
+                intentos: 4,
+                conDato: 0,
+                alcanzaronSkill: 0,
+                hallazgosDeTrigger: 0,
+              } as unknown as ReturnType<typeof cuentasControl>,
+            },
+          },
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+    const caso = grupos[0]!.skills[0]!.casos[0]!;
+
+    expect(caso.control).toEqual(cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }));
+    expect(caso.cuentas).toEqual(cuentas({ correctas: 3, entregas: 3 }));
+    expect(grupos[0]!.corridasConCuentas).toBe(1);
+  });
+});
+
+describe("control y lift: el Caso en la tasa (ticket 13)", () => {
+  it("con control expone control y lift sin alterar cuentas normales, nivel ni cobertura", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", ["con-control", "sin-control"])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            "implement-component/con-control",
+            "PASA",
+            cuentas({ correctas: 6, entregas: 6, intentos: 6 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            "implement-component/con-control",
+            cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+          ),
+          corrida(
+            MODELO_1214,
+            "implement-component/sin-control",
+            "PASA",
+            cuentas({ correctas: 10, entregas: 10, intentos: 10 }),
+          ),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const skill = informe.versiones[0]!.skills[0]!;
+    const con = skill.casos.find((c) => c.caso === "con-control")!;
+    const sin = skill.casos.find((c) => c.caso === "sin-control")!;
+
+    expect(con.correctas).toBe(6);
+    expect(con.entregas).toBe(6);
+    expect(con.intentos).toBe(6);
+    expect(con.tasaAcierto).toBe(1);
+    expect(con.nivel).toBe("sin nivel");
+    expect(con.entregasQueFaltan).toBe(4);
+    expect(con.control).toEqual({
+      correctas: 1,
+      entregas: 3,
+      intentos: 4,
+      tasaAcierto: 1 / 3,
+    });
+    expect(con.lift).toBeCloseTo(2 / 3, 5);
+
+    expect(sin.control).toBeNull();
+    expect(sin.lift).toBeNull();
+    expect(skill.totalCasos).toBe(2);
+    expect(skill.casosConDato).toBe(2);
+    expect(skill.cobertura).toBe(1);
+    expect(skill.porDebajoDelListon).toEqual(["con-control"]);
+  });
+
+  it("un control con 0 entregas no inventa tasa ni lift: null, nunca 0 ni 100%", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", ["control-vacio"])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            "implement-component/control-vacio",
+            "PASA",
+            cuentas({ correctas: 3, entregas: 3 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            "implement-component/control-vacio",
+            cuentasControl({ correctas: 0, entregas: 0, intentos: 2 }),
+          ),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const caso = informe.versiones[0]!.skills[0]!.casos[0]!;
+
+    expect(caso.control).toEqual({
+      correctas: 0,
+      entregas: 0,
+      intentos: 2,
+      tasaAcierto: null,
+    });
+    expect(caso.lift).toBeNull();
+  });
+
+  it("sin tasa con skill el lift es null aunque haya control", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", ["solo-control"])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corridaDeControl(
+            MODELO_1214,
+            "implement-component/solo-control",
+            cuentasControl({ correctas: 1, entregas: 3, intentos: 3 }),
+          ),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const caso = informe.versiones[0]!.skills[0]!.casos[0]!;
+
+    expect(caso.correctas).toBeNull();
+    expect(caso.tasaAcierto).toBeNull();
+    expect(caso.control).toEqual({
+      correctas: 1,
+      entregas: 3,
+      intentos: 3,
+      tasaAcierto: 1 / 3,
+    });
+    expect(caso.lift).toBeNull();
+  });
+});
+
+describe("renderTasa: control y lift (ticket 13)", () => {
+  it("muestra la tasa con skill, la del control y el lift con la muestra; sin control pinta «—»", () => {
+    const v = version(
+      HASH_A,
+      [
+        skillScorecard("implement-component", [
+          "con-control",
+          "sin-control",
+          "control-vacio",
+          "lift-negativo",
+        ]),
+      ],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            "implement-component/con-control",
+            "PASA",
+            cuentas({ correctas: 6, entregas: 6, intentos: 6 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            "implement-component/con-control",
+            cuentasControl({ correctas: 1, entregas: 3, intentos: 4 }),
+          ),
+          corrida(
+            MODELO_1214,
+            "implement-component/sin-control",
+            "PASA",
+            cuentas({ correctas: 10, entregas: 10, intentos: 10 }),
+          ),
+          corrida(
+            MODELO_1214,
+            "implement-component/control-vacio",
+            "PASA",
+            cuentas({ correctas: 3, entregas: 3, intentos: 3 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            "implement-component/control-vacio",
+            cuentasControl({ correctas: 0, entregas: 0, intentos: 2 }),
+          ),
+          corrida(
+            MODELO_1214,
+            "implement-component/lift-negativo",
+            "PASA",
+            cuentas({ correctas: 1, entregas: 3, intentos: 3 }),
+          ),
+          corridaDeControl(
+            MODELO_1214,
+            "implement-component/lift-negativo",
+            cuentasControl({ correctas: 3, entregas: 3, intentos: 3 }),
+          ),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const texto = renderTasa(informe, { directorio: "reports/versiones" });
+
+    expect(texto).toContain("Control y lift (tasa con skill − tasa de control):");
+    expect(texto).toContain(
+      "| Caso | Con skill | Tasa con skill | Control | Tasa control | Lift |",
+    );
+    expect(texto).toContain("| con-control | 6/6 | 100,0% | 1/3 | 33,3% | +66,7% |");
+    expect(texto).toContain("| sin-control | 10/10 | 100,0% | — | — | — |");
+    expect(texto).toContain("| control-vacio | 3/3 | 100,0% | 0/0 | — | — |");
+    expect(texto).toContain(
+      "| lift-negativo | 1/3 | 33,3% | 3/3 | 100,0% | -66,7% |",
+    );
   });
 });

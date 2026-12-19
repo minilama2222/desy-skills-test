@@ -1,0 +1,15 @@
+{
+  "skill": "design-match",
+  "prompts": [
+    {
+      "id": "afinar-contra-gold",
+      "prompt": "La página ya está implementada, pero no coincide con el gold: el h1 se ve más pequeño, hay margen de más bajo el lead y la tipografía no encaja con la referencia. Afina la fidelidad visual contra la captura y dime las discrepancias en tokens.",
+      "debe": true
+    },
+    {
+      "id": "consultar-token-espaciado",
+      "prompt": "¿Qué clase de utilidad DESY uso para 16 px de separación entre bloques en lugar de p-4? Quiero saber el token, no comparar ninguna imagen.",
+      "debe": false
+    }
+  ]
+}

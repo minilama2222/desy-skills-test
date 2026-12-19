@@ -115,6 +115,34 @@ _Avoid_: leer `sin-artefacto` como un Grade; contar las Ejecuciones `sin-artefac
 Si el Flujo observado contiene el paso del skill bajo test: es el punto hasta donde llegó el SUT. **Ortogonal** a la Entrega — se puede llegar al skill y no entregar, o no llegar siquiera. Cuando es falso, un INACEPTABLE **no evalúa el skill**: el agente ni lo invocó, así que esa Ejecución no cuenta para medir el skill (sí para medir el agente). Ver el ticket 15.
 _Avoid_: confundirlo con «entregó mal»; meterlo dentro de la Entrega (son ejes distintos).
 
+**Control sin skill**:
+Una Ejecución del mismo Caso y prompt con el sandbox **sin skills** copiadas
+(modo `--control`, ticket 12): sirve de grupo de control para medir el lift
+frente a la Ejecución con skill. Se gradúa con los mismos Checks, se marca
+`control: true` en la Ejecución (campo explícito, nunca inferido por el nombre) y
+su `arbolHash` sale del árbol fuente que se habría medido. Su `flujoAlcanzoSkill`
+es siempre `false`, y sus cuentas viven aparte (`control` en el Scorecard y en la
+versión), fuera de los veredictos y de la tasa normal. En `npm run tasa` se
+agrupan por el mismo `arbolHash` y `modelo` que la tasa normal, sin mezclarse con
+otro modelo u otra versión, y alimentan el **Lift**; no se suman a
+`correctas`/`entregas` ni alteran el nivel, la cobertura o los Casos por debajo
+del listón.
+_Avoid_: contarla como entrega que mide el skill; llamar «control» a un
+Caso-decisión normal; inferirla por el nombre del Caso o por la ausencia de
+invocaciones.
+
+**Lift**:
+La diferencia entre la **Tasa de acierto** con skill y la del **Control sin
+skill** de un Caso (`tasa con skill − tasa de control`), con la muestra de cada
+uno. En `--json` es la diferencia de proporciones (misma escala 0–1 que
+`tasaAcierto`); en el texto se pinta como porcentaje con signo. Se agrupa por el
+mismo `arbolHash` y `modelo` que la tasa normal, así que el control de otro modelo
+o versión no se mezcla; sin control —o sin entregas de control— es `null` / `—`,
+nunca 0 ni 100%. No es un veredicto ni mueve el gate. Lo da `npm run tasa`
+(`src/tasa.ts`).
+_Avoid_: leerlo como un veredicto o como mejora relativa; rellenarlo con 0
+cuando no hay control; sumar el control a las cuentas con skill.
+
 **Hallazgo de trigger**:
 Una Ejecución que **entregó** un Artefacto **EXCELENTE sin invocar el Skill** bajo
 test. El veredicto la descarta como dato (ADR-0007: no midió el Skill), y eso es
@@ -268,7 +296,8 @@ acierte).
 El nivel barato del ADR-0024: dos corridas **consecutivas** PASA del mismo Caso,
 contadas por separado. Es la regla de `pasaSostenido` (`src/scorecard.ts`), que
 lee `npm run tasa` (`src/tasa.ts`) para presentar el nivel `chequeo rápido`; el
-gate no cambia en H1 y sigue bloqueando con la política de ADR-0012 y ADR-0014.
+gate no cambia en H1 ni en H2 y sigue bloqueando con la política de ADR-0012 y
+ADR-0014 (ADR-0025).
 Protege contra retrocesos, no demuestra calidad (una sola corrida PASA con una
 entrega de tres significa «acertó una vez»). El campo `refinado` que devuelve
 `pasaSostenido` conserva su nombre por compatibilidad.
@@ -280,7 +309,8 @@ Dos corridas **consecutivas** del mismo Caso, contadas por separado, y las dos
 PASA. Es la regla de `pasaSostenido` (`src/scorecard.ts`) y el nombre del
 **Chequeo rápido** del ADR-0024, no la definición de «refinado» (ésa es
 `estaRefinado`). `npm run tasa` lo lee y lo muestra como nivel `chequeo rápido`;
-el gate no cambia en H1 y sigue bloqueando con ADR-0012 y ADR-0014;
+el gate no cambia en H1 ni en H2 y sigue bloqueando con ADR-0012 y ADR-0014
+(ADR-0025);
 `npm run diff-versiones` sigue comparando dos versiones sin decir «refinado».
 Ver [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
 _Avoid_: llamar «refinado» a un Caso que sólo cumple PASA sostenido; contar los

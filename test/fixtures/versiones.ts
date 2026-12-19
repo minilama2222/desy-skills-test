@@ -4,6 +4,7 @@ import type { CasoScorecard, Scorecard, SkillScorecard } from "../../src/scoreca
 import type {
   CorridaDeVersion,
   CuentasDeCaso,
+  CuentasDeControl,
   ScorecardDeVersion,
 } from "../../src/versiones.js";
 
@@ -38,6 +39,14 @@ export const cuentas = (over: Partial<CuentasDeCaso> = {}): CuentasDeCaso => ({
   conDato: 3,
   alcanzaronSkill: 3,
   hallazgosDeTrigger: 0,
+  ...over,
+});
+
+/** Las cuentas de una Ejecución de control: sólo correctas, entregas e intentos. */
+export const cuentasControl = (over: Partial<CuentasDeControl> = {}): CuentasDeControl => ({
+  correctas: 0,
+  entregas: 0,
+  intentos: 0,
   ...over,
 });
 
@@ -98,9 +107,22 @@ export const corrida = (
   ...(cuenta === undefined ? {} : { cuentas: { [clave]: cuenta } }),
 });
 
+/** Una corrida de control sin skill: sin veredictos normales, sólo `control`. */
+export const corridaDeControl = (
+  modelo: string | undefined,
+  clave: string,
+  control: CuentasDeControl,
+): CorridaDeVersion => ({
+  fecha: "2026-11-20T05:34:00.000Z",
+  ...(modelo === undefined ? {} : { modelo }),
+  veredictos: {},
+  control: { [clave]: control },
+});
+
 export interface OpcionesDeVersion {
   pin?: Scorecard["pin"];
   modelo?: string;
+  control?: Record<string, CuentasDeControl>;
   corridas?: CorridaDeVersion[];
 }
 
@@ -112,6 +134,7 @@ export const version = (
   arbolHash,
   pin: opciones.pin ?? PIN,
   ...(opciones.modelo === undefined ? {} : { modelo: opciones.modelo }),
+  ...(opciones.control === undefined ? {} : { control: opciones.control }),
   skills,
   ...(opciones.corridas === undefined ? {} : { corridas: opciones.corridas }),
 });
