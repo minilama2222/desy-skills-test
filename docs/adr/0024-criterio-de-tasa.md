@@ -73,3 +73,8 @@ puede afirmar ni que el skill acierte la mitad.
   rápido»; «refinado» y «PASA sostenido» se reescriben para no confundirse.
 - El ADR-0014 sigue vigente en lo que no contradice: N=3, «basta una» entre las
   entregas y el INDETERMINADO como tercer estado.
+
+## Firma
+
+Aprobado por el mantenedor el 19/12/2026. El umbral de H1 queda como está: cota
+inferior de Wilson al 95% ≥ 0,5 con ≥10 entregas acumuladas.

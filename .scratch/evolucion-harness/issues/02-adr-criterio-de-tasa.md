@@ -15,10 +15,12 @@ intacto en H1 y la consecuencia del 8/10.
 - [ ] Declara que el gate no cambia en H1
 - [ ] Incluye la tabla 3/3, 4/4, 6/6, 8/10 y 9/10, y dice que 8/10 no declara refinado
 - [ ] Enlaza el ticket 41 y los ADR-0007, 0014 y 0016
-- [ ] El mantenedor revisa y firma el umbral antes de mergear
+- [x] El mantenedor revisa y firma el umbral antes de mergear (19/12/2026)
 
 ## Notas
 
+- Firmado por el mantenedor el 19/12/2026: el umbral de H1 queda como está
+  (Wilson 95% ≥ 0,5 con ≥10 entregas acumuladas).
 - El ADR no implementa nada: fija la vara. Los tickets 03–05 la construyen.
 - Si el mantenedor cambia el umbral al firmar, se cambia el ADR y el ticket 05;
   no se deja la contradicción.
