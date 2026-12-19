@@ -719,31 +719,90 @@ function normalizarVeredicto(linea: string): string {
  * cualquiera. Con `veredicto` (la tabla de discrepancias de `design-match`), se
  * exige **ese** veredicto concreto en la línea, tolerando el formato (el emoji
  * del skill vale por su palabra).
+ *
+ * El `hecho` se lee por sus **palabras con contenido**, no como frase literal
+ * (ticket 53): las etiquetas HTML (`<h1>`, `<fieldset>`) y los conectores
+ * («con su», «sin») son forma. Así «Un `legend` por `fieldset` … ❌ Falla» y
+ * «el `fieldset` no tiene `legend`» declaran el mismo hecho. El marcador sigue
+ * siendo obligatorio en esa línea: nombrar el hecho diciendo que está OK no
+ * pasa.
  */
 function lineaDeclaraFallo(
   texto: string,
   hecho: string,
   veredicto: string | undefined,
 ): boolean {
-  const aguja = normalizarTexto(hecho);
-  if (aguja.length === 0) return false;
+  const agujas = palabrasConContenido(hecho);
+  if (agujas.length === 0) return false;
   const esperado =
     veredicto === undefined ? undefined : normalizarTexto(veredicto);
   return texto.split("\n").some((linea) => {
-    // La decoración markdown no es el hecho (ticket 33): «Un solo `h1`» y
-    // «Un solo h1» declaran lo mismo. Se limpia antes de comparar; el hecho
-    // sigue siendo el mismo.
+    // La decoración markdown y las etiquetas HTML no son el hecho (tickets 33
+    // y 53): «Un solo `h1`» y «Un solo <h1>» declaran lo mismo. Se limpia
+    // antes de comparar; el hecho sigue siendo el mismo.
     const sinFormato = sinDecoracionMarkdown(linea);
     const normalizada = normalizarTexto(sinFormato);
-    if (!normalizada.includes(aguja)) return false;
+    if (!agujas.every((aguja) => normalizada.includes(aguja))) return false;
     if (esperado !== undefined) return normalizarVeredicto(sinFormato).includes(esperado);
     return MARCADORES_FALLO.some((re) => re.test(linea));
   });
 }
 
-/** Tildes de código y asteriscos: formato de la prosa, no contenido. */
+/**
+ * Palabras sin contenido del español que unen el hecho en un informe (`un`,
+ * `con`, `su`, `sin`, `de`, `cada`…). No es una lista de sinónimos: el hecho se
+ * compara por sus palabras con contenido, en cualquier orden.
+ */
+const PALABRAS_SIN_CONTENIDO = new Set([
+  "un",
+  "una",
+  "unos",
+  "unas",
+  "el",
+  "la",
+  "los",
+  "las",
+  "de",
+  "del",
+  "al",
+  "a",
+  "en",
+  "con",
+  "sin",
+  "por",
+  "para",
+  "su",
+  "sus",
+  "y",
+  "o",
+  "u",
+  "que",
+  "se",
+  "lo",
+  "le",
+  "les",
+  "cada",
+  "es",
+  "son",
+]);
+
+/**
+ * Las palabras con contenido de un hecho, normalizadas y sin conectores. Si el
+ * hecho sólo tiene palabras vacías, se conserva la frase entera como una sola
+ * aguja para no aceptar cualquier línea.
+ */
+function palabrasConContenido(hecho: string): string[] {
+  const normalizado = normalizarTexto(sinDecoracionMarkdown(hecho));
+  if (normalizado.length === 0) return [];
+  const palabras = normalizado
+    .split(" ")
+    .filter((palabra) => palabra.length > 0 && !PALABRAS_SIN_CONTENIDO.has(palabra));
+  return palabras.length > 0 ? palabras : [normalizado];
+}
+
+/** Tildes de código, asteriscos y ángulos de etiquetas HTML: forma, no contenido. */
 function sinDecoracionMarkdown(texto: string): string {
-  return texto.replace(/[`*]/g, "");
+  return texto.replace(/[`*<>]/g, "");
 }
 
 /**

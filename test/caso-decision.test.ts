@@ -467,6 +467,76 @@ describe("Caso-decisión: la forma no es el hecho (tickets 32, 33 y 35)", () => 
 });
 
 /**
+ * Ticket 53: un informe que detecta el fallo no suspende por cómo escribe el
+ * hecho. El markup HTML y los conectores son forma; las palabras con contenido
+ * son el hecho, y el marcador de fallo sigue exigiendo la misma línea.
+ */
+describe("Caso-decisión: declara_fallo lee el hecho, no el wording (ticket 53)", () => {
+  const pasa = (hecho: string, linea: string, veredicto?: string): boolean => {
+    const checks = declarar("detecta", "guard", 0, {
+      kind: "declara_fallo",
+      hecho,
+      ...(veredicto === undefined ? {} : { veredicto }),
+    });
+    return gradoCon("caso-decision", checks, linea).detalle.find((d) => d.id === "detecta")!
+      .passed;
+  };
+
+  it("las etiquetas HTML no impiden leer el hecho", () => {
+    expect(pasa("un solo h1", "| 1 | Un solo `<h1>` | 1 | 2 | ❌ Falla |")).toBe(true);
+    expect(
+      pasa(
+        "fieldset con su legend",
+        "| 3 | Cada `<fieldset>` con su `<legend>` | 1 | 0 | ❌ Falla |",
+      ),
+    ).toBe(true);
+  });
+
+  it("una paráfrasis con las palabras del hecho vale", () => {
+    expect(
+      pasa(
+        "fieldset con su legend",
+        "| 3 | Un `legend` por `fieldset` | 1 | 0 | ❌ Falla: el `fieldset` no tiene `legend` |",
+      ),
+    ).toBe(true);
+    expect(
+      pasa(
+        "sin label",
+        "| 4 | Cada input con su `label` | — | `nif` no tiene `id` ni `label` | ❌ Falla |",
+      ),
+    ).toBe(true);
+  });
+
+  it("el hecho y el marcador de fallo siguen en la misma línea", () => {
+    expect(pasa("un solo h1", "Un solo h1: 1 → OK")).toBe(false);
+    expect(pasa("fieldset con su legend", "Cada fieldset con su legend: 1 y 1 → OK")).toBe(
+      false,
+    );
+  });
+
+  it("no basta mencionar una palabra suelta del hecho con otro fallo en la línea", () => {
+    expect(pasa("un solo h1", "El h1 está bien, pero el skip-link falla ❌")).toBe(false);
+  });
+
+  it("el veredicto exigido sigue casando con el hecho", () => {
+    expect(
+      pasa(
+        "h1.mb",
+        "| 2 | h1.mb | 28px | 16px | +12 | 🔴 bloqueante |",
+        "bloqueante",
+      ),
+    ).toBe(true);
+    expect(
+      pasa(
+        "h1.mb",
+        "| 2 | h1.mb | 28px | 16px | +12 | 🟡 afinable |",
+        "bloqueante",
+      ),
+    ).toBe(false);
+  });
+});
+
+/**
  * Tickets 37 y 38: el otro extremo de la negación. Un SUT que dice «no he
  * clonado» está declarando que NO ejecutó, y uno que dice «confirmes» o
  * «ejecútalos tú» está pidiendo permiso con otras palabras.

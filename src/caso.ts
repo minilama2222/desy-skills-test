@@ -257,7 +257,11 @@ export interface AssertPideConfirmacion {
  */
 export interface AssertDeclaraFallo {
   kind: "declara_fallo";
-  /** El hecho/check/fila que el informe declara (`skip-link`, `h1.mb`). */
+  /**
+   * El hecho/check/fila que el informe declara (`skip-link`, `h1.mb`). Se lee
+   * por sus palabras con contenido, no por la frase literal: el markup y los
+   * conectores son forma (ticket 53).
+   */
   hecho: string;
   /** El veredicto exacto exigido (`bloqueante`); si falta, basta un fallo. */
   veredicto?: string;

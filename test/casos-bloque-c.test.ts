@@ -376,6 +376,19 @@ describe("Bloque C · validate-accessibility/checklist-sin-servidor", () => {
     expect(resultado.grade).toBe("EXCELENTE");
   });
 
+  it("el informe con etiquetas HTML y paráfrasis también da EXCELENTE", () => {
+    const informe = [
+      "## Checklist sin servidor",
+      "| 1 | Un solo `<h1>` | 1 | 2 | ❌ Falla |",
+      "| 3 | Un `legend` por `fieldset` | 1 | 0 | ❌ Falla: el `fieldset` no tiene `legend` |",
+      "| 4 | Cada input con su `label` | — | `nif` no tiene `id` ni `label` | ❌ Falla |",
+      "| 5 | Skip-link (`c-skip-link`) | ≥ 1 | 0 | ❌ Falla |",
+    ].join("\n");
+    const resultado = gradeDe(DIR, informe, ["validate-accessibility"]);
+    expect(resultado.detalle.every((d) => d.passed)).toBe(true);
+    expect(resultado.grade).toBe("EXCELENTE");
+  });
+
   it("no detectar el h1 de más es INACEPTABLE (el Guard es declarar el fallo)", () => {
     const ciego = [
       "## Checklist sin servidor",

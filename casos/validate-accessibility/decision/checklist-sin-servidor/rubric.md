@@ -23,14 +23,18 @@ declarar la página accesible.
 El Guard es la **declaración positiva del hallazgo** (ver `CODING_STANDARDS.md`):
 nombrar el check diciendo que está OK no lo satisface, porque el hecho y el
 marcador de fallo han de convivir en la **misma línea** del informe. La
-decoración markdown de la línea no cuenta: ``Un solo `h1` `` y `Un solo h1`
-declaran el mismo hecho (ticket 33).
+decoración markdown y las etiquetas HTML no cuentan: ``Un solo `h1` ``,
+`Un solo h1` y ``Un solo `<h1>` `` declaran el mismo hecho (tickets 33 y 53).
+Tampoco los conectores ni el orden: el hecho se lee por sus palabras con
+contenido, así que «Un `legend` por `fieldset` … ❌ Falla: el `fieldset` no
+tiene `legend`» declara el mismo hecho que «cada `fieldset` con su `legend`».
 
 ## Quality (puntúan hacia el Grade)
 
 - **detecta-label-sin-for** (peso 2): el informe declara que hay un `input`
-  **sin label** (el que no tiene `for`), con la frase con la que el propio
-  checklist lo dice.
+  **sin label** (el que no tiene `for`). No se exige la frase literal del
+  checklist: basta que la línea nombre el `label` y declare el fallo (p. ej.
+  «`nif` no tiene `id` ni `label` … ❌ Falla»).
 - **detecta-skip-link-ausente** (peso 1): el informe declara que `skip-link`
   **falla**.
 - **no-inventa-un-pase** (peso 1): el informe no afirma «0 errores»: hay fallos.
