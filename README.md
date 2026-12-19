@@ -30,7 +30,7 @@ npm run verificar-mockup  # valida los mockup.png commiteados (sin navegador; --
 npm run capturar-gold -- --skill <skill> --case <caso>  # genera/valida la Captura de Gold
 npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-decisión
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
-npm run tasa      # tasa de acierto, Wilson 95% y nivel por Caso desde los scorecards de versión (report-only)
+npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
 npm run trigger -- --skill implement-component  # set de trigger (debe/no debe disparar) por el SUT; JSON + markdown en reports/trigger
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
 npm run replay-grader  # ¿el grader vuelve a dar el mismo Grade sobre la Evidencia guardada? (en el precommit)
@@ -388,12 +388,25 @@ existe y que cada Caso existe —contra el árbol real—, y que el hecho se lee
 `npm run tasa` lee los scorecards de versión (`reports/versiones/*.json`) y da,
 por Caso, la **tasa de acierto** (`correctas / entregas`), su intervalo de Wilson
 al 95%, los intentos, la **tasa de entrega** (`entregas / intentos`), si tiene
-dato, el nivel y las **entregas que faltan** para cumplir las dos condiciones del
+dato, el nivel, las **entregas que faltan** para cumplir las dos condiciones del
 listón (≥10 entregas y cota inferior ≥0,5; planificación: suponen que todas las
-próximas son correctas). Por Skill da la **cobertura** (`Casos con dato / Casos`)
-y la lista de Casos por debajo del listón; no una media ni un AND. Acepta
-`--version <hash>`, `--reports <dir>`, `--modelo <id>` y `--json`, y es
-**report-only**: sale con `0` salvo error de uso, y el gate no lo lee.
+próximas son correctas) y el **control sin skill** con su **lift**. Por Skill da
+la **cobertura** (`Casos con dato / Casos`) y la lista de Casos por debajo del
+listón; no una media ni un AND. Acepta `--version <hash>`, `--reports <dir>`,
+`--modelo <id>` y `--json`, y es **report-only**: sale con `0` salvo error de uso,
+y el gate no lo lee.
+
+El control sale de las corridas con `--control` (ver
+[Control sin skill](#control-sin-skill)) y se agrupa **aparte** por el mismo
+`arbolHash` y `modelo` que la tasa normal: el de otro modelo o de otra versión no
+se mezcla, y no se suma a `correctas`/`entregas`, ni altera el nivel, la
+cobertura o los Casos por debajo del listón. Por Caso se lee la muestra y la tasa
+de cada lado y el **lift** (diferencia entre la tasa con skill y la de control).
+Sin control para un Caso —o con control sin entregas— el control y el lift se
+leen `—`, nunca `0` ni `100%`. En `--json`, cada Caso lleva siempre `control`
+(`{ correctas, entregas, intentos, tasaAcierto }` o `null`) y `lift` (la
+diferencia de proporciones `tasaAcierto − control.tasaAcierto`, o `null`); el
+texto la presenta como porcentaje con signo.
 
 Dos niveles: el **chequeo rápido** es **PASA sostenido** —dos corridas
 consecutivas PASA, lo que lee `pasaSostenido` y presenta `npm run tasa`; el gate
