@@ -171,6 +171,46 @@ describe("agrupación por arbolHash y modelo", () => {
     expect(grupos[0]!.skills[0]!.casos[0]!.veredictos).toEqual(["PASA", "SUSPENDE"]);
   });
 
+  it("el control sin skill no se suma a las cuentas normales (ticket 12)", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(
+            MODELO_1214,
+            CLAVE,
+            "PASA",
+            cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+          ),
+          {
+            ...corrida(MODELO_1214, CLAVE, "PASA", undefined),
+            veredictos: {},
+            control: {
+              [CLAVE]: cuentas({
+                correctas: 9,
+                entregas: 10,
+                intentos: 10,
+                conDato: 0,
+                alcanzaronSkill: 0,
+                hallazgosDeTrigger: 0,
+              }),
+            },
+          },
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0]!.skills[0]!.casos[0]!.cuentas).toEqual(
+      cuentas({ correctas: 1, entregas: 2, intentos: 3, conDato: 2, alcanzaronSkill: 2 }),
+    );
+    expect(grupos[0]!.skills[0]!.casos[0]!.veredictos).toEqual(["PASA"]);
+  });
+
   it("al cambiar de modelo la cuenta empieza de cero: no mezcla 1017 con 1214", () => {
     const v = version(
       HASH_A,

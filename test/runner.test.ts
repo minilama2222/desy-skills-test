@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Caso, CasoComponente, Check } from "../src/caso.js";
 import { grado } from "../src/grader.js";
+import { hashDelArbol } from "../src/guardarrail-pin.js";
 import type { Pin } from "../src/pin.js";
 import { pinLocal } from "../src/pin.js";
 import {
@@ -22,6 +23,7 @@ import {
   entornoDelBuild,
   entornoDelSandbox,
   entornoDelSut,
+  hashDelArbolDeSkills,
   npmCommand,
   PERMISOS_DEL_SANDBOX,
   permisosDelSandbox,
@@ -133,6 +135,27 @@ describe("leerPlanDelSandbox (issue 45, ADR-0023)", () => {
     };
 
     expect(leerPlanDelSandbox(sandbox)).toBeUndefined();
+  });
+});
+
+describe("hashDelArbolDeSkills (ticket 12)", () => {
+  it("hashea un árbol de skills dado, como el árbol fuente que se habría medido", () => {
+    const dir = mkdtempSync(join(tmpdir(), "hash-skills-"));
+    try {
+      mkdirSync(join(dir, "desy-x"), { recursive: true });
+      writeFileSync(join(dir, "desy-x", "SKILL.md"), "uno", "utf8");
+
+      expect(hashDelArbolDeSkills(dir)).toBe(
+        hashDelArbol([{ ruta: "desy-x/SKILL.md", contenido: "uno" }]),
+      );
+
+      writeFileSync(join(dir, "desy-x", "SKILL.md"), "dos", "utf8");
+      expect(hashDelArbolDeSkills(dir)).not.toBe(
+        hashDelArbol([{ ruta: "desy-x/SKILL.md", contenido: "uno" }]),
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

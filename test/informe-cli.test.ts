@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { REPO_ROOT } from "../src/repo.js";
 import { guardarEjecucion } from "../src/reportes.js";
 import type { ResultadoEjecucion } from "../src/ejecutar.js";
+import type { Scorecard } from "../src/scorecard.js";
 
 /**
  * Ticket 06 (bucle de refinamiento): el informe por Caso es un **producto** del
@@ -116,6 +117,68 @@ describe("npm run report: deja el informe por Caso en disco", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 60_000);
+
+  it(
+    "un árbol mixto de normal y control se lista por separado y el informe normal no mezcla el control (ticket 12)",
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), "informe-cli-mixto-"));
+      try {
+        const reports = join(dir, "reports");
+        guardarEjecucion(join(reports, "ejecuciones"), EJECUCION);
+        guardarEjecucion(join(reports, "ejecuciones"), {
+          ...EJECUCION,
+          grade: "EXCELENTE",
+          detalle: EJECUCION.detalle.map((d) => ({ ...d, passed: true })),
+          artefactos: { "src/control-marca.njk": "MARCA-DE-CONTROL" },
+          flujoObservado: [],
+          flujoAlcanzoSkill: false,
+          ultimoPasoDelFlujo: null,
+          control: true,
+        });
+
+        const r = spawnSync(
+          process.execPath,
+          [TSX, "src/cli.ts", "report", "--reports", reports],
+          { cwd: REPO_ROOT, encoding: "utf8" },
+        );
+
+        expect(r.status, r.stderr).toBe(0);
+        const scorecard = JSON.parse(
+          readFileSync(join(reports, "scorecard.json"), "utf8"),
+        ) as Scorecard;
+        const caso = scorecard.skills[0]!.casos[0]!;
+        expect(caso.veredicto).toBe("SUSPENDE");
+        expect(caso.intentos).toBe(1);
+        expect(caso.correctas).toBe(0);
+        expect(caso.hallazgosDeTrigger).toBe(0);
+        expect(scorecard.control?.["implement-component/boton-primario"]).toEqual({
+          correctas: 1,
+          entregas: 1,
+          intentos: 1,
+          conDato: 0,
+          alcanzaronSkill: 0,
+          hallazgosDeTrigger: 0,
+        });
+
+        const markdown = readFileSync(join(reports, "scorecard.md"), "utf8");
+        expect(markdown).toContain("## implement-component");
+        expect(markdown).toContain("## Control (sin skill)");
+        expect(markdown).toContain("| boton-primario | SUSPENDE |");
+        expect(r.stdout).toContain("## Control (sin skill)");
+
+        const informe = readFileSync(
+          join(reports, "informe", "implement-component", "boton-primario.md"),
+          "utf8",
+        );
+        expect(informe).toContain("variante-primaria");
+        expect(informe).not.toContain("control-marca.njk");
+        expect(informe).not.toContain("MARCA-DE-CONTROL");
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    60_000,
+  );
 
   it(
     "no remite a una Evidencia que no está en el árbol que se reporta (retro del ticket 07)",

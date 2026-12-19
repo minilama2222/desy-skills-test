@@ -110,11 +110,12 @@ export function pasarCaso(veredicto: VeredictoCaso): boolean {
 /**
  * El exit code de la suite: distinto de cero si algún Caso no pasa (ver
  * `pasarCaso`). Una suite que corrió cero Casos tampoco pasa: es un error de
- * uso, no un verde.
+ * uso, no un verde. La excepción es una suite **sólo de control sin skill**
+ * (ticket 12): es report-only y no bloquea, así que sale con 0.
  */
 export function exitCodeDe(scorecard: Scorecard): number {
   const casos = scorecard.skills.flatMap((s) => s.casos);
-  if (casos.length === 0) return 1;
+  if (casos.length === 0) return scorecard.control !== undefined ? 0 : 1;
   return casos.every((c) => pasarCaso(c.veredicto)) ? 0 : 1;
 }
 
@@ -141,13 +142,16 @@ export interface ResumenSuite {
 
 export function resumen(scorecard: Scorecard, ejecuciones: ResultadoEjecucion[]): ResumenSuite {
   const casos = scorecard.skills.flatMap((s) => s.casos);
+  // Las Ejecuciones de control (ticket 12) no son intentos ni entregas del
+  // skill: sus cuentas viven aparte y no contaminan el resumen normal.
+  const normales = ejecuciones.filter((e) => e.control !== true);
   return {
     skills: scorecard.skills.length,
     casos: casos.length,
     pasados: casos.filter((c) => c.veredicto === "PASA").length,
     suspendidos: casos.filter((c) => c.veredicto === "SUSPENDE").length,
     indeterminados: casos.filter((c) => c.veredicto === "INDETERMINADO").length,
-    intentos: ejecuciones.length,
-    entregas: ejecuciones.filter((e) => e.entrega === "con-artefacto").length,
+    intentos: normales.length,
+    entregas: normales.filter((e) => e.entrega === "con-artefacto").length,
   };
 }
