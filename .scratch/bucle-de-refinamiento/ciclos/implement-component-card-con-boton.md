@@ -39,3 +39,13 @@ se volvió a medir el Caso por instrucción del humano; la Evidencia guardada de
 la Ejecución 1 se re-graduó (`BUENO` → `EXCELENTE`) y `replay-grader` queda en
 59/59 sin derivas. El scorecard de la suite sigue siendo el de la medida
 anterior (2/3): el check nuevo no se ha vuelto a correr.
+
+## Follow-up (2026-12-19)
+
+PR #65: aclara en la línea de `componentCard` que, en `desy-html`, el botón que
+navega es `componentButton` con `href` (un `<a class="c-button">`, no un
+`c-link`); en `desy-angular`/`desy-ionic` puede ser un `<button>` con router,
+sin `href`. Mergeado en `7d89a83`; pin `7d89a83`.
+
+Sin suite por decisión del humano: es un cambio de prosa, no de check. El
+scorecard sigue siendo el de `f30c1a5`.
