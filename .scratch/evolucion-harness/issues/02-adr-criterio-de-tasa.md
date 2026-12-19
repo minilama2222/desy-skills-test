@@ -6,15 +6,15 @@ intacto en H1 y la consecuencia del 8/10.
 
 **Blocked by:** —
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] El ADR existe y sigue la forma de los ADR del repo: contexto, decisión, alternativas descartadas, consecuencias
-- [ ] Declara `tasa de acierto = correctas / entregas` y `tasa de entrega = entregas / intentos`, sin mezclarlas
-- [ ] Declara los dos niveles: chequeo rápido (3/3 en dos corridas) y refinado (Wilson 95% ≥ 0,5 con ≥10 entregas)
-- [ ] Declara la acumulación por `arbolHash` y `modelo`, y el reinicio al cambiar cualquiera de los dos
-- [ ] Declara que el gate no cambia en H1
-- [ ] Incluye la tabla 3/3, 4/4, 6/6, 8/10 y 9/10, y dice que 8/10 no declara refinado
-- [ ] Enlaza el ticket 41 y los ADR-0007, 0014 y 0016
+- [x] El ADR existe y sigue la forma de los ADR del repo: contexto, decisión, alternativas descartadas, consecuencias
+- [x] Declara `tasa de acierto = correctas / entregas` y `tasa de entrega = entregas / intentos`, sin mezclarlas
+- [x] Declara los dos niveles: chequeo rápido (3/3 en dos corridas) y refinado (Wilson 95% ≥ 0,5 con ≥10 entregas)
+- [x] Declara la acumulación por `arbolHash` y `modelo`, y el reinicio al cambiar cualquiera de los dos
+- [x] Declara que el gate no cambia en H1
+- [x] Incluye la tabla 3/3, 4/4, 6/6, 8/10 y 9/10, y dice que 8/10 no declara refinado
+- [x] Enlaza el ticket 41 y los ADR-0007, 0014 y 0016
 - [x] El mantenedor revisa y firma el umbral antes de mergear (19/12/2026)
 
 ## Notas

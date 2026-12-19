@@ -26,8 +26,8 @@ puede afirmar ni que el skill acierte la mitad.
      entregas acumuladas. Es la afirmación que el ticket 41 pedía.
 3. **Las entregas se acumulan por versión y modelo.** Se suman las corridas del
    mismo `arbolHash` y el mismo `modelo`, hasta el tope de 10 que ya guarda
-   `versiones.ts`. Al cambiar de modelo o de `arbolHash`, la cuenta empieza de
-   cero: 1017 y 1214 no son la misma población.
+   `versiones.ts` (ADR-0016). Al cambiar de modelo o de `arbolHash`, la cuenta
+   empieza de cero: 1017 y 1214 no son la misma población.
 4. **`pasaSostenido` se queda; no se sustituye.** Pasa a ser la regla del
    chequeo rápido. La regla nueva vive en `estaRefinado`, que lee las cuentas
    acumuladas. Ninguna de las dos se inventa: las dos se calculan de datos que el
