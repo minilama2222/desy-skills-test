@@ -19,6 +19,7 @@ import {
   PIN,
   casoScorecard,
   cuentas,
+  cuentasControl,
   skillScorecard,
   version as versionDeFixture,
 } from "./fixtures/versiones.js";
@@ -476,13 +477,10 @@ describe("agregarCorrida: cuentas y modelo por corrida (ticket 03)", () => {
 
 describe("control sin skill en la versión (ticket 12)", () => {
   const CONTROL = {
-    "implement-component/boton-primario": cuentas({
+    "implement-component/boton-primario": cuentasControl({
       correctas: 1,
       entregas: 2,
       intentos: 3,
-      conDato: 0,
-      alcanzaronSkill: 0,
-      hallazgosDeTrigger: 0,
     }),
   };
 
@@ -542,7 +540,7 @@ describe("control sin skill en la versión (ticket 12)", () => {
     expect(conHistorial.control).toEqual(CONTROL);
     expect(conHistorial.corridas?.at(-1)?.control).toEqual(CONTROL);
     expect(conHistorial.corridas?.at(-1)?.veredictos).toEqual({});
-    expect(conHistorial.corridas?.at(-1)?.cuentas ?? {}).toEqual({});
+    expect(conHistorial.corridas?.at(-1)).not.toHaveProperty("cuentas");
     // La corrida anterior sigue intacta.
     expect(conHistorial.corridas?.[0]?.veredictos).toEqual({
       "implement-component/boton-primario": "SUSPENDE",
@@ -562,6 +560,7 @@ describe("control sin skill en la versión (ticket 12)", () => {
     expect(conHistorial.control).toEqual(CONTROL);
     expect(conHistorial.corridas).toHaveLength(1);
     expect(conHistorial.corridas?.[0]?.control).toEqual(CONTROL);
+    expect(conHistorial.corridas?.[0]).not.toHaveProperty("cuentas");
   });
 
   it("el control va y vuelve entero por JSON", () => {
@@ -586,18 +585,41 @@ describe("control sin skill en la versión (ticket 12)", () => {
     expect(leida).not.toHaveProperty("control");
   });
 
+  it("un control antiguo con los campos normales a cero se sigue validando", () => {
+    const antiguo = {
+      arbolHash: HASH_A,
+      pin: PIN,
+      skills: [skill()],
+      control: {
+        "implement-component/boton-primario": {
+          correctas: 1,
+          entregas: 2,
+          intentos: 3,
+          conDato: 0,
+          alcanzaronSkill: 0,
+          hallazgosDeTrigger: 0,
+        },
+      },
+    };
+
+    const leida = validarVersion(JSON.parse(serializarVersion(antiguo as ScorecardDeVersion)));
+
+    expect(leida.control?.["implement-component/boton-primario"]).toMatchObject({
+      correctas: 1,
+      entregas: 2,
+      intentos: 3,
+    });
+  });
+
   it("diffDeVersiones ignora el control y sigue comparando veredictos y skills", () => {
     const a: ScorecardDeVersion = { ...version(HASH_A, [skill()]), control: CONTROL };
     const b: ScorecardDeVersion = {
       ...version(HASH_B, [skill()]),
       control: {
-        "implement-component/boton-primario": cuentas({
+        "implement-component/boton-primario": cuentasControl({
           correctas: 0,
           entregas: 3,
           intentos: 3,
-          conDato: 0,
-          alcanzaronSkill: 0,
-          hallazgosDeTrigger: 0,
         }),
       },
     };

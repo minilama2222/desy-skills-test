@@ -10,7 +10,7 @@ control en las cuentas de la tasa normal.
 
 - [x] `npm run tasa` muestra, por Caso con control, la tasa con skill, la tasa del control y el lift (diferencia), con la muestra de cada uno
 - [x] Sin control para un Caso, el lift se lee `—`, no como 0 ni como el 100%
-- [x] El control no se suma a `correctas`/`entregas` de la tasa con skill ni altera el nivel
+- [x] El control no se suma a `correctas`/`entregas` de la tasa con skill ni altera el nivel, la cobertura ni los Casos por debajo del listón
 - [x] `--json` incluye los campos del lift de forma estable
 - [x] Tests con fixtures: con control, sin control, y control de otro modelo/versión que no se mezcla
 - [x] `npm test` y `npm run typecheck` en verde
@@ -29,9 +29,13 @@ control en las cuentas de la tasa normal.
 tasaAcierto }` o `null`) y `lift: number | null` (diferencia de proporciones
 `tasaAcierto − control.tasaAcierto`); el control de otro modelo o de otra versión
 no se mezcla y un control con 0 entregas da `tasaAcierto` y `lift` nulos. Las
-cuentas normales, el `nivel`, la cobertura y `porDebajoDelListon` no cambian. El
-texto añade por Skill la tabla «Control y lift» con la muestra y la tasa de cada
-lado; sin control se lee `—`. `--json` emite los campos estables.
+cuentas normales, el `nivel`, la cobertura y `porDebajoDelListon` no cambian: el
+control sólo se cuelga de un Caso normal existente (no inventa Skill, Caso ni
+cobertura) y una corrida sólo de control no cuenta como corrida con cuentas ni
+sin cuentas. El control usa `CuentasDeControl` (`correctas`, `entregas`,
+`intentos`), sin los campos de `CuentasDeCaso`. El texto añade por Skill la tabla
+«Control y lift» con la muestra y la tasa de cada lado; sin control se lee `—`.
+`--json` emite los campos estables.
 
 **Ficheros:** `src/tasa.ts`, `src/cli.ts`, `test/fixtures/versiones.ts`,
 `README.md`, `GLOSSARY.md`.

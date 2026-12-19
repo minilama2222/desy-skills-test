@@ -34,10 +34,9 @@ import {
 } from "./reportes.js";
 import { REPO_ROOT } from "./repo.js";
 import {
-  createSandbox,
   MODELO_FIJO,
   realCommand,
-  SCAFFOLD_CACHE_DIR,
+  sandboxDelCaso,
   skillsDirDeConfig,
   VENDOR_SKILLS_DIR,
   type RunDeps,
@@ -99,7 +98,7 @@ function usage(): never {
       "      del listón. Es report-only: sale con 0 salvo error de uso.",
       "      --reports <dir>: directorio de versiones (o raíz de reportes con versiones/);",
       "      por defecto reports/versiones.",
-      "  salud [--reports <dir>] [--json]",
+      "  salud [--reports <dir>]",
       "      Agrega las Ejecuciones guardadas por Skill/Caso/Check y marca los Checks",
       "      que siempre pasan o siempre fallan, con la muestra mínima visible.",
       "      Es report-only: sale con 0 salvo error de uso.",
@@ -349,19 +348,6 @@ function leerTope(args: string[], n: number): number | undefined {
     throw new Error(`--tope inválido: "${valor}" (se esperaba un entero ≥ ${n})`);
   }
   return tope;
-}
-
-/**
- * El sandbox del SUT. Se crea con el `HOME` y la config que resuelve el propio
- * `createSandbox`; lo único que se añade es el árbol de trabajo: el starter
- * cacheado, para que cada Ejecución no scaffoldee sin permiso (ADR-0005), o el
- * `input/fixture/` del Caso cuando su premisa no es el starter (ticket 36).
- */
-function sandboxDelCaso(caso: Caso): ReturnType<typeof createSandbox> {
-  if (caso.fixtureDir !== undefined) {
-    return createSandbox({ fixtureDir: caso.fixtureDir });
-  }
-  return createSandbox(existsSync(SCAFFOLD_CACHE_DIR) ? { scaffoldDir: SCAFFOLD_CACHE_DIR } : {});
 }
 
 /**
@@ -864,19 +850,14 @@ function runTasa(args: string[]): number {
  * raíz `reports` del repo.
  */
 function runSalud(args: string[]): number {
-  const json = args.includes("--json");
   const reports = opcion(args, "--reports", { valorObligatorio: true });
   const reportsDir = reports === undefined ? REPORTS_DIR : resolve(reports);
   const dir = directorioDeEjecuciones(reportsDir);
   const ejecuciones = dir === undefined ? [] : leerEjecuciones(dir);
   const informe = saludDeEjecuciones(ejecuciones);
-  if (json) {
-    console.log(JSON.stringify(informe, null, 2));
-  } else {
-    console.log(
-      renderSalud(informe, { directorio: rutaRelativa(dir ?? reportsDir) }),
-    );
-  }
+  console.log(
+    renderSalud(informe, { directorio: rutaRelativa(dir ?? reportsDir) }),
+  );
   return 0;
 }
 
@@ -900,12 +881,7 @@ async function runTrigger(args: string[]): Promise<number> {
   const reports = opcion(args, "--reports", { valorObligatorio: true });
   const triggers = opcion(args, "--triggers", { valorObligatorio: true });
   const local = opcion(args, "--skills-local", { valorObligatorio: true });
-  const dirSets =
-    triggers !== undefined
-      ? resolve(triggers)
-      : process.env.DESY_TRIGGERS_DIR !== undefined && process.env.DESY_TRIGGERS_DIR !== ""
-        ? resolve(process.env.DESY_TRIGGERS_DIR)
-        : join(REPO_ROOT, "triggers");
+  const dirSets = triggers !== undefined ? resolve(triggers) : join(REPO_ROOT, "triggers");
 
   const sets = cargarSetsDeTrigger(dirSets, skillPedido);
   const skillsDir = local === undefined ? VENDOR_SKILLS_DIR : skillsDeCheckout(resolve(local));

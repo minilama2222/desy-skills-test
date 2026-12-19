@@ -4,11 +4,10 @@ import type { Caso } from "./caso.js";
 import { alcanzoSkill, motivoDeInfraestructura } from "./ejecutar.js";
 import type { Pin } from "./pin.js";
 import {
-  createSandbox,
   MODELO_FIJO,
   realCommand,
   runCaso,
-  SCAFFOLD_CACHE_DIR,
+  sandboxDelCaso,
   type RunDeps,
 } from "./runner.js";
 import { etiquetaDelPin } from "./scorecard.js";
@@ -187,10 +186,7 @@ export interface OpcionesDeTrigger {
 
 function depsReales(): RunDeps {
   return {
-    sandbox: {
-      create: () =>
-        createSandbox(existsSync(SCAFFOLD_CACHE_DIR) ? { scaffoldDir: SCAFFOLD_CACHE_DIR } : {}),
-    },
+    sandbox: { create: () => sandboxDelCaso() },
     command: realCommand,
   };
 }

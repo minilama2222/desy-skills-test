@@ -38,21 +38,25 @@ el Grade sea INACEPTABLE.
 
 - `ResultadoEjecucion.control?: boolean`: presente sólo como `true` en las
   Ejecuciones de control; los JSON antiguos sin el campo son normales.
-- `Scorecard.control?: Record<string, CuentasDeCaso>` indexado por `skill/caso`,
-  sólo presente si hay Ejecuciones de control. `agregarScorecard` separa
-  normales y control antes de agrupar: `skills`, veredictos, cuentas y
+- `CuentasDeControl` (`correctas`, `entregas`, `intentos`) es la forma de las
+  cuentas de control (ticket 12): no lleva `conDato`, `alcanzaronSkill` ni
+  `hallazgosDeTrigger`, que siempre serían cero porque control no mide el skill
+  ni produce dato o trigger.
+- `Scorecard.control?: Record<string, CuentasDeControl>` indexado por
+  `skill/caso`, sólo presente si hay Ejecuciones de control. `agregarScorecard`
+  separa normales y control antes de agrupar: `skills`, veredictos, cuentas y
   hallazgos de trigger normales no se contaminan. `cuentasDeControl` construye
   las cuentas de control con `correctas` (con-artefacto + EXCELENTE), `entregas`
-  (con-artefacto) e `intentos` (todas las de control); `conDato`,
-  `alcanzaronSkill` y `hallazgosDeTrigger` quedan en `0` porque control no mide
-  el skill ni produce dato o trigger.
-- `ScorecardDeVersion.control?: Record<string, CuentasDeCaso>` y
-  `CorridaDeVersion.control?: Record<string, CuentasDeCaso>`: `scorecardDeVersion`
-  copia el campo y `agregarCorrida` lo copia a la corrida nueva sin meterlo en
-  `veredictos` ni en `cuentas` normales. Un Scorecard sólo de control
+  (con-artefacto) e `intentos` (todas las de control).
+- `ScorecardDeVersion.control?: Record<string, CuentasDeControl>` y
+  `CorridaDeVersion.control?: Record<string, CuentasDeControl>`:
+  `scorecardDeVersion` copia el campo y `agregarCorrida` lo copia a la corrida
+  nueva sin meterlo en `veredictos` ni en `cuentas` normales. Una corrida sólo
+  de control omite `cuentas` (`skills: []`). Un Scorecard sólo de control
   (`skills: []`, `control` presente) conserva `skills` y `pin` de la versión
   anterior si existe; si no existe, deja `skills: []`. `validarVersion` sigue
-  aceptando ficheros antiguos sin `control`, y `diff-versiones` lo ignora.
+  aceptando ficheros antiguos sin `control` y con objetos de `control` que
+  traigan los campos extra a cero; se ignoran al agregar.
 - `renderScorecard` añade una sección «Control (sin skill)» sólo si hay control;
   el render normal no cambia. `report` sobre un árbol mixto lista normal y
   control por separado y el informe por Caso excluye las Ejecuciones de control.

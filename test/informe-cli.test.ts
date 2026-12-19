@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { REPO_ROOT } from "../src/repo.js";
 import { guardarEjecucion } from "../src/reportes.js";
 import type { ResultadoEjecucion } from "../src/ejecutar.js";
 import type { Scorecard } from "../src/scorecard.js";
+import {
+  conDirTemporal,
+  correrCli,
+  expectDentroDelPresupuesto,
+} from "./fixtures/cli.js";
 
 /**
  * Ticket 06 (bucle de refinamiento): el informe por Caso es un **producto** del
@@ -17,11 +19,10 @@ import type { Scorecard } from "../src/scorecard.js";
  * Corre el CLI **de verdad** (proceso aparte) sobre un árbol de Ejecuciones
  * temporal: lo que se mide es lo que el mantenedor obtiene al teclearlo. Es
  * determinista y sin SUT —sólo lee Ejecuciones ya guardadas—, así que cuesta
- * ~1 s y no necesita el presupuesto de tiempo de la suite (CODING_STANDARDS:
- * ese presupuesto es para lo que copia el scaffold).
+ * ~0,3–0,7 s medido en esta máquina por invocación; cada una se afirma contra el
+ * techo de 5 s de `test/fixtures/cli.ts` (CODING_STANDARDS: un test que lanza un
+ * proceso real lleva su propio presupuesto).
  */
-
-const TSX = join(REPO_ROOT, "node_modules", "tsx", "dist", "cli.mjs");
 
 /** La Ejecución del 27/10 que puso nombre al ticket, transcrita de la Evidencia. */
 const EJECUCION: ResultadoEjecucion = {
@@ -76,8 +77,7 @@ const EJECUCION: ResultadoEjecucion = {
 
 describe("npm run report: deja el informe por Caso en disco", () => {
   it("escribe informe/<skill>/<caso>.md con la aserción, la línea y la sección", () => {
-    const dir = mkdtempSync(join(tmpdir(), "informe-cli-"));
-    try {
+    conDirTemporal((dir) => {
       const reports = join(dir, "reports");
       guardarEjecucion(join(reports, "ejecuciones"), EJECUCION);
       // Un informe de una corrida anterior, de un Caso que ya no existe: no puede
@@ -86,11 +86,8 @@ describe("npm run report: deja el informe por Caso en disco", () => {
       mkdirSync(dirname(viejo), { recursive: true });
       writeFileSync(viejo, "informe de otra corrida");
 
-      const r = spawnSync(
-        process.execPath,
-        [TSX, "src/cli.ts", "report", "--reports", reports],
-        { cwd: REPO_ROOT, encoding: "utf8" },
-      );
+      const r = correrCli("report", ["--reports", reports]);
+      expectDentroDelPresupuesto(r);
 
       expect(r.status, r.stderr).toBe(0);
       const informe = join(reports, "informe", "implement-component", "boton-primario.md");
@@ -113,16 +110,13 @@ describe("npm run report: deja el informe por Caso en disco", () => {
       expect(readdirSync(join(reports, "informe", "implement-component"))).toEqual([
         "boton-primario.md",
       ]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    });
   }, 60_000);
 
   it(
     "un árbol mixto de normal y control se lista por separado y el informe normal no mezcla el control (ticket 12)",
     () => {
-      const dir = mkdtempSync(join(tmpdir(), "informe-cli-mixto-"));
-      try {
+      conDirTemporal((dir) => {
         const reports = join(dir, "reports");
         guardarEjecucion(join(reports, "ejecuciones"), EJECUCION);
         guardarEjecucion(join(reports, "ejecuciones"), {
@@ -136,11 +130,8 @@ describe("npm run report: deja el informe por Caso en disco", () => {
           control: true,
         });
 
-        const r = spawnSync(
-          process.execPath,
-          [TSX, "src/cli.ts", "report", "--reports", reports],
-          { cwd: REPO_ROOT, encoding: "utf8" },
-        );
+        const r = correrCli("report", ["--reports", reports]);
+        expectDentroDelPresupuesto(r);
 
         expect(r.status, r.stderr).toBe(0);
         const scorecard = JSON.parse(
@@ -155,9 +146,6 @@ describe("npm run report: deja el informe por Caso en disco", () => {
           correctas: 1,
           entregas: 1,
           intentos: 1,
-          conDato: 0,
-          alcanzaronSkill: 0,
-          hallazgosDeTrigger: 0,
         });
 
         const markdown = readFileSync(join(reports, "scorecard.md"), "utf8");
@@ -173,9 +161,7 @@ describe("npm run report: deja el informe por Caso en disco", () => {
         expect(informe).toContain("variante-primaria");
         expect(informe).not.toContain("control-marca.njk");
         expect(informe).not.toContain("MARCA-DE-CONTROL");
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      });
     },
     60_000,
   );
@@ -186,8 +172,7 @@ describe("npm run report: deja el informe por Caso en disco", () => {
       // La ruta de `evidencia` se escribió donde la Ejecución se **corrió**. Al
       // leer una copia del árbol —un artefacto de CI— esa ruta apunta a un fichero
       // que aquí no existe: el hallazgo no puede decir «ver en X» y que X falte.
-      const dir = mkdtempSync(join(tmpdir(), "informe-cli-evidencia-"));
-      try {
+      conDirTemporal((dir) => {
         const reports = join(dir, "reports");
         guardarEjecucion(join(reports, "ejecuciones"), {
           ...EJECUCION,
@@ -198,11 +183,8 @@ describe("npm run report: deja el informe por Caso en disco", () => {
           evidencia: "reports/otra-corrida/ejecuciones/boton-primario/3.json",
         });
 
-        const r = spawnSync(
-          process.execPath,
-          [TSX, "src/cli.ts", "report", "--reports", reports],
-          { cwd: REPO_ROOT, encoding: "utf8" },
-        );
+        const r = correrCli("report", ["--reports", reports]);
+        expectDentroDelPresupuesto(r);
 
         expect(r.status, r.stderr).toBe(0);
         const informe = readFileSync(
@@ -214,9 +196,7 @@ describe("npm run report: deja el informe por Caso en disco", () => {
         expect(informe).toContain("**Ejecución 1** — `EXCELENTE`");
         expect(informe).not.toContain("otra-corrida");
         expect(r.stdout).not.toContain("otra-corrida");
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      });
     },
     60_000,
   );
@@ -226,8 +206,7 @@ describe("npm run report: deja el informe por Caso en disco", () => {
     () => {
       // Control positivo del test anterior: sin esto, el `.not.toContain` de
       // arriba pasaría aunque se descartara la ruta **siempre**.
-      const dir = mkdtempSync(join(tmpdir(), "informe-cli-evidencia-viva-"));
-      try {
+      conDirTemporal((dir) => {
         const reports = join(dir, "reports");
         const ejecuciones = join(reports, "ejecuciones");
         const guardada = guardarEjecucion(ejecuciones, {
@@ -249,11 +228,8 @@ describe("npm run report: deja el informe por Caso en disco", () => {
           "utf8",
         );
 
-        const r = spawnSync(
-          process.execPath,
-          [TSX, "src/cli.ts", "report", "--reports", reports],
-          { cwd: REPO_ROOT, encoding: "utf8" },
-        );
+        const r = correrCli("report", ["--reports", reports]);
+        expectDentroDelPresupuesto(r);
 
         expect(r.status, r.stderr).toBe(0);
         const informe = readFileSync(
@@ -261,9 +237,7 @@ describe("npm run report: deja el informe por Caso en disco", () => {
           "utf8",
         );
         expect(informe).toContain(`Evidencia: \`${guardada.split("\\").join("/")}\``);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      });
     },
     60_000,
   );

@@ -1,44 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { ResultadoEjecucion } from "../src/ejecutar.js";
-import type { DetalleCheck } from "../src/grader.js";
 import {
   MUESTRA_MINIMA,
   renderSalud,
   saludDeEjecuciones,
   type InformeDeSalud,
 } from "../src/salud.js";
+import { check, ejecucion } from "./fixtures/salud.js";
 
 /**
  * Ticket 14: salud de los Checks. Las funciones de `src/salud.ts` son puras:
  * reciben Ejecuciones ya leídas y no tocan disco ni procesos.
  */
-
-type EjecucionDePrueba = ResultadoEjecucion & { control?: boolean };
-
-const check = (id: string, passed: boolean): DetalleCheck => ({
-  id,
-  severity: "guard",
-  passed,
-});
-
-const ejecucion = (over: Partial<EjecucionDePrueba> = {}): EjecucionDePrueba => ({
-  skill: "implement-component",
-  caso: "boton-primario",
-  tipo: "caso-componente",
-  pin: "b523ca7df8594532f5fd47376894c16bc8f1b5df",
-  fecha: "2026-12-19",
-  grade: "EXCELENTE",
-  detalle: [check("tokens-del-sistema", true)],
-  flujoObservado: [],
-  artefactos: { "src/ejemplo.njk": "{{ componentButton({}) }}" },
-  entrega: "con-artefacto",
-  flujoAlcanzoSkill: true,
-  exitCode: 0,
-  ultimoPasoDelFlujo: null,
-  arbolHash: "a".repeat(64),
-  salida: { stdout: "", stderr: "" },
-  ...over,
-});
 
 function buscarCheck(
   informe: InformeDeSalud,
@@ -210,7 +182,7 @@ describe("saludDeEjecuciones: origen y agrupación", () => {
 
 describe("saludDeEjecuciones: qué Ejecuciones cuentan", () => {
   it("no cuenta las Ejecuciones sin Artefacto como fallos de los Checks", () => {
-    const sinArtefacto = (): EjecucionDePrueba =>
+    const sinArtefacto = () =>
       ejecucion({
         entrega: "sin-artefacto",
         artefactos: {},

@@ -11,9 +11,13 @@ import { frameworkDeChecks } from "./grader.js";
  */
 
 /**
- * Evaluaciones mínimas para declarar «siempre pasa» o «siempre falla». Con una
- * o dos evaluaciones el resultado puede ser casualidad; se presenta como
- * «muestra insuficiente» y la cifra queda a la vista en el informe.
+ * Evaluaciones mínimas para declarar «siempre pasa» o «siempre falla».
+ *
+ * Es un **umbral de trabajo fijado antes de ver datos reales y todavía no
+ * validado** con una distribución de Evidencia: con una o dos evaluaciones el
+ * resultado puede ser casualidad, pero 3 no es una cifra medida. Por debajo se
+ * presenta como «muestra insuficiente» y la cifra queda a la vista en el
+ * informe; se ajustará cuando haya datos que lo justifiquen.
  */
 export const MUESTRA_MINIMA = 3;
 
@@ -26,16 +30,14 @@ export type SenalDeCheck =
 export type OrigenDeCheck = "framework" | "caso";
 
 /**
- * Lo que la salud necesita de una Ejecución. `control` es opcional porque el
- * campo lo añade el ticket 12; si una Ejecución lo trae a `true`, se excluye de
- * la salud normal para que no distorsione los Checks del Caso.
+ * Lo que la salud necesita de una Ejecución. `control` forma parte de
+ * `ResultadoEjecucion` (ticket 12): si una Ejecución lo trae a `true`, se
+ * excluye de la salud normal para que no distorsione los Checks del Caso.
  */
 export type EjecucionDeSalud = Pick<
   ResultadoEjecucion,
-  "skill" | "caso" | "tipo" | "detalle" | "entrega" | "infraestructura"
-> & {
-  control?: boolean;
-};
+  "skill" | "caso" | "tipo" | "detalle" | "entrega" | "infraestructura" | "control"
+>;
 
 export interface EjecucionesExcluidas {
   sinArtefacto: number;
