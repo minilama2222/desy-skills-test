@@ -122,10 +122,26 @@ frente a la Ejecución con skill. Se gradúa con los mismos Checks, se marca
 `control: true` en la Ejecución (campo explícito, nunca inferido por el nombre) y
 su `arbolHash` sale del árbol fuente que se habría medido. Su `flujoAlcanzoSkill`
 es siempre `false`, y sus cuentas viven aparte (`control` en el Scorecard y en la
-versión), fuera de los veredictos y de la tasa normal.
+versión), fuera de los veredictos y de la tasa normal. En `npm run tasa` se
+agrupan por el mismo `arbolHash` y `modelo` que la tasa normal, sin mezclarse con
+otro modelo u otra versión, y alimentan el **Lift**; no se suman a
+`correctas`/`entregas` ni alteran el nivel, la cobertura o los Casos por debajo
+del listón.
 _Avoid_: contarla como entrega que mide el skill; llamar «control» a un
 Caso-decisión normal; inferirla por el nombre del Caso o por la ausencia de
 invocaciones.
+
+**Lift**:
+La diferencia entre la **Tasa de acierto** con skill y la del **Control sin
+skill** de un Caso (`tasa con skill − tasa de control`), con la muestra de cada
+uno. En `--json` es la diferencia de proporciones (misma escala 0–1 que
+`tasaAcierto`); en el texto se pinta como porcentaje con signo. Se agrupa por el
+mismo `arbolHash` y `modelo` que la tasa normal, así que el control de otro modelo
+o versión no se mezcla; sin control —o sin entregas de control— es `null` / `—`,
+nunca 0 ni 100%. No es un veredicto ni mueve el gate. Lo da `npm run tasa`
+(`src/tasa.ts`).
+_Avoid_: leerlo como un veredicto o como mejora relativa; rellenarlo con 0
+cuando no hay control; sumar el control a las cuentas con skill.
 
 **Hallazgo de trigger**:
 Una Ejecución que **entregó** un Artefacto **EXCELENTE sin invocar el Skill** bajo
