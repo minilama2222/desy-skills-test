@@ -28,6 +28,7 @@ npm run verificar-mockup  # valida los mockup.png commiteados (sin navegador; --
 npm run capturar-gold -- --skill <skill> --case <caso>  # genera/valida la Captura de Gold
 npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-decisión
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
+npm run tasa      # tasa de acierto, Wilson 95% y nivel por Caso desde los scorecards de versión (report-only)
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
 npm run replay-grader  # ¿el grader vuelve a dar el mismo Grade sobre la Evidencia guardada? (en el precommit)
 npm run checklist-casos  # qué Casos re-correr tras editar una sección de un SKILL.md (no es un gate)
@@ -299,11 +300,11 @@ Ese skill es el que conduce el bucle; esta sección es su mapa, no su copia.
 | 4 | Medir | **Gate:** *¿PASA sostenido?* — mira las dos corridas | Corre el Caso con `--skills-local <ruta del worktree>`, dos veces; cuenta entregas por separado. Si un Check falló y el skill decía lo correcto, propone cambiar **el Caso**, no el skill | Dos Ejecuciones y su informe |
 | 5 | Cerrar y comparar | Lanza la `suite` de regresión y firma el `bump-pin` (el agente no lo lanza) | Propone `diff-versiones <base> <nuevo>`, lee el PASA sostenido **a mano** y rellena la declaración de cierre | Petición `aplicada`, ciclo `cerrado` |
 
-Dos cosas que el bucle **no** hace por ti: `pasaSostenido` existe como regla
-(`src/scorecard.ts`) pero ningún comando lo lee —`diff-versiones` compara las dos
-versiones y no dice «refinado»—, y nada valida una Petición: `peticiones/` queda
-fuera de `verificar-tracker`, así que que un cambio se aplicó se comprueba
-midiendo, no leyendo un estado.
+El bucle sigue teniendo dos comprobaciones a mano: `diff-versiones` compara dos
+versiones y no dice «refinado» —para el nivel acumulado está `npm run tasa`, que
+lee `pasaSostenido` y `estaRefinado` (ver [La tasa](#la-tasa))—, y nada valida una
+Petición: `peticiones/` queda fuera de `verificar-tracker`, así que que un cambio
+se aplicó se comprueba midiendo, no leyendo un estado.
 
 Con `--skills-local` se itera sin re-pinear por cada frase (ver
 [Medir un checkout local](#medir-un-checkout-local)); el canónico sigue siendo
@@ -357,17 +358,27 @@ existe y que cada Caso existe —contra el árbol real—, y que el hecho se lee
 
 ## La tasa
 
-`npm run tasa` lee los scorecards de versión y da, por Caso, la **tasa de
-acierto** (`correctas / entregas`), su intervalo de Wilson al 95% y las entregas
-que faltan para el listón. Por Skill da la **cobertura** y la lista de Casos por
-debajo; no una media. El detalle está en
-[`.scratch/evolucion-harness/spec.md`](./.scratch/evolucion-harness/spec.md) y en
-el [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
+`npm run tasa` lee los scorecards de versión (`reports/versiones/*.json`) y da,
+por Caso, la **tasa de acierto** (`correctas / entregas`), su intervalo de Wilson
+al 95%, los intentos, la **tasa de entrega** (`entregas / intentos`), la
+cobertura, el nivel y las **entregas que faltan** para el listón (planificación:
+suponen que todas las próximas son correctas). Por Skill da la **cobertura**
+(`Casos con dato / Casos`) y la lista de Casos por debajo del listón; no una
+media ni un AND. Acepta `--version <hash>`, `--reports <dir>`, `--modelo <id>` y
+`--json`, y es **report-only**: sale con `0` y el gate no lo lee.
 
-Dos niveles: el **chequeo rápido** sigue siendo 3/3 en dos corridas (lo que ya
-mira el gate); **refinado** exige cota inferior de Wilson ≥ 0,5 con ≥10 entregas
-acumuladas de la misma versión y modelo. Al cambiar de modelo, la cuenta empieza
-de cero: 1017 y 1214 no se mezclan.
+Dos niveles: el **chequeo rápido** es **PASA sostenido** —dos corridas
+consecutivas PASA, lo que hoy usa el gate—; **refinado** exige cota inferior de
+Wilson ≥ 0,5 con ≥10 entregas acumuladas de la misma versión y modelo. `npm run
+tasa` presenta el nivel de cada Caso como `sin datos`, `sin nivel` (hay dato pero
+no alcanza ningún nivel), `chequeo rápido` o `refinado`; si cumple los dos,
+`refinado` manda. Las corridas sin modelo declarado se muestran aparte y quedan
+fuera de la tasa.
+
+Las entregas se acumulan por `arbolHash` y `modelo`; al cambiar de modelo (o de
+`arbolHash`) la cuenta empieza de cero: 1017 y 1214 no se mezclan. El detalle está
+en [`.scratch/evolucion-harness/spec.md`](./.scratch/evolucion-harness/spec.md) y
+en el [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
 
 ## Reporte
 

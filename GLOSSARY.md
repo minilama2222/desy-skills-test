@@ -235,14 +235,72 @@ no escribir nada no condena: sin nada que graduar no hay juicio. Lo calcula el
 scorecard (`src/scorecard.ts`).
 _Avoid_: usar «Grade» para este agregado; llamar «suspenso» al indeterminado.
 
+**Tasa de acierto**:
+`correctas / entregas`: de lo que un Caso **entregó**, cuánto fue correcto
+(entregas con Grade EXCELENTE). Es la calidad del skill cuando se le mide y la
+unidad primaria de H1 (ADR-0024). Los intentos que no entregaron Artefacto no
+juzgan el skill (ADR-0007 y ADR-0014), por eso el denominador son las entregas y
+no los intentos. Se reporta con su intervalo de Wilson al 95% (`intervaloDeWilson`,
+`src/wilson.ts`), nunca como un porcentaje suelto: 3/3 tiene cota inferior 43,8%.
+La da `npm run tasa` (`src/tasa.ts`).
+_Avoid_: confundirla con la **Tasa de entrega**; calcularla como `correctas /
+intentos`; leer un porcentaje sin su intervalo como una certeza.
+
+**Tasa de entrega**:
+`entregas / intentos`: de lo que un Caso **intentó**, cuánto produjo Artefacto.
+Mide el coste y el trigger (cuánto cuesta conseguir algo que graduar), no la
+calidad del skill; una tasa de acierto alta con una de entrega baja dice «el
+skill sabe, pero no se dispara». La da `npm run tasa` junto a la de acierto
+(ADR-0024).
+_Avoid_: leerla como calidad del skill; confundirla con la **Tasa de acierto**;
+contar intentos como entregas o entregas como intentos.
+
+**Cobertura**:
+`Casos con dato / Casos`. Por Skill, cuántos de sus Casos tienen tasa que medir;
+un **INDETERMINADO** o un `—` (sin cuentas guardadas) no es un verde y queda
+fuera. `npm run tasa` la da por Skill junto a la lista de Casos por debajo del
+listón, sin media ni AND (ADR-0024).
+_Avoid_: contar un INDETERMINADO o un `—` como verde; esconderla detrás de una
+media por Skill; leer cobertura alta como calidad alta (dice que hay dato, no que
+acierte).
+
+**Chequeo rápido**:
+El nivel barato del ADR-0024: dos corridas **consecutivas** PASA del mismo Caso,
+contadas por separado. Es la regla de `pasaSostenido` (`src/scorecard.ts`) y lo
+que hoy usa el gate; protege contra retrocesos, no demuestra calidad (una sola
+corrida PASA con una entrega de tres significa «acertó una vez»). `npm run tasa`
+lo presenta como nivel `chequeo rápido`; el campo `refinado` que devuelve
+`pasaSostenido` conserva su nombre por compatibilidad.
+_Avoid_: llamarlo «refinado»; dar por hecho que dos verdes demuestran una tasa;
+contar los INDETERMINADO como aprobados blandos.
+
 **PASA sostenido**:
 Dos corridas **consecutivas** del mismo Caso, contadas por separado, y las dos
-PASA. Es el criterio para declarar un skill **refinado** (ADR-0014): una sola
-corrida PASA con una entrega de tres significa «acertó una vez». Lo calcula
-`pasaSostenido` (`src/scorecard.ts`) y **hoy lo lee la persona**: `npm run
-diff-versiones` compara las dos versiones y no dice si el Caso está refinado.
-_Avoid_: llamar «refinado» a un Caso que pasó una vez; contar los INDETERMINADO
-como aprobados blandos; dar por hecho que un comando lo comprueba.
+PASA. Es la regla de `pasaSostenido` (`src/scorecard.ts`) y el nombre del
+**Chequeo rápido** del ADR-0024, no la definición de «refinado» (ésa es
+`estaRefinado`). `npm run tasa` lo lee y lo muestra como nivel `chequeo rápido`;
+`npm run diff-versiones` sigue comparando dos versiones sin decir «refinado».
+Ver [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
+_Avoid_: llamar «refinado» a un Caso que sólo cumple PASA sostenido; contar los
+INDETERMINADO como aprobados blandos; decir que ningún comando lo lee (`tasa` lo
+usa para el nivel `chequeo rápido`).
+
+**Refinado**:
+El nivel de calidad del ADR-0024, calculado por `estaRefinado`
+(`src/scorecard.ts`): un Caso está refinado cuando acumula **≥ 10 entregas** de
+la misma versión (`arbolHash`) y modelo y la **cota inferior** de su intervalo de
+Wilson al 95% es **≥ 0,5**. Las entregas se acumulan entre corridas del mismo
+`arbolHash` y `modelo` (hasta el tope de 10 corridas que guarda `src/versiones.ts`,
+ADR-0016); al cambiar de modelo o de `arbolHash` la cuenta empieza de cero,
+porque 1017 y 1214 no son la misma población. Con 10 entregas, 9/10 (cota 59,6%)
+sí y 8/10 (49,0%) no; con menos de 10 nunca, aunque sea 3/3 (43,8%). `npm run
+tasa` presenta por Caso uno de cuatro niveles: `sin datos`, `sin nivel` (hay dato
+pero no alcanza ningún nivel), `chequeo rápido` o `refinado`; si cumple los dos,
+`refinado` manda. Ver [ADR-0024](./docs/adr/0024-criterio-de-tasa.md) y
+`src/tasa.ts` (`nivelDeCaso`).
+_Avoid_: usarlo para dos PASA consecutivas (eso es el **Chequeo rápido**);
+declararlo con menos de 10 entregas o sin el intervalo de Wilson; leer un 3/3
+como un pleno; confundirlo con `sin nivel`.
 
 **Presupuesto de intentos**:
 Lo que cuesta tener `n` Entregas de un Caso: se corre —se **intenta**— hasta
