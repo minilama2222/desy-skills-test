@@ -1,0 +1,15 @@
+{
+  "skill": "implement-pattern",
+  "prompts": [
+    {
+      "id": "patron-faq",
+      "prompt": "Implementa el patrón DESY de preguntas frecuentes (FAQ) con acordeón para una página de ayuda. Estamos en un proyecto desy-html ya inicializado. Es una sección de página, no un componente suelto.",
+      "debe": true
+    },
+    {
+      "id": "componente-boton",
+      "prompt": "Genera el código de un botón primario con el macro componentButton de desy-html. Solo el botón, no una sección ni un patrón de página.",
+      "debe": false
+    }
+  ]
+}

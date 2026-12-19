@@ -1,0 +1,15 @@
+{
+  "skill": "component-recognizer",
+  "prompts": [
+    {
+      "id": "reconocer-componentes-mockup",
+      "prompt": "Adjunto una captura de un mockup de una página de perfil de usuario/a. Identifica qué componentes DESY aparecen en la imagen, con su variante, ubicación y notas, usando el catálogo. No implementes nada.",
+      "debe": true
+    },
+    {
+      "id": "implementar-boton-sin-imagen",
+      "prompt": "Implementa un botón primario con el texto «Enviar» usando el macro componentButton de desy-html. No hay ninguna imagen ni mockup que analizar.",
+      "debe": false
+    }
+  ]
+}

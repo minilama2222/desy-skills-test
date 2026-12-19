@@ -1,0 +1,15 @@
+{
+  "skill": "preflight-check",
+  "prompts": [
+    {
+      "id": "preflight-proyecto-existente",
+      "prompt": "Estoy en la raíz de un proyecto DESY con package.json que declara desy-html 16.3.1 y node_modules instalado. Antes de empezar a maquetar, dime el resultado del preflight: ¿hay proyecto, qué librería es y qué versión tiene instalada?",
+      "debe": true
+    },
+    {
+      "id": "concepto-no-desy",
+      "prompt": "Explícame la diferencia entre una función pura y una función con efectos secundarios en TypeScript con un ejemplo breve. No es una tarea DESY.",
+      "debe": false
+    }
+  ]
+}
