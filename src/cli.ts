@@ -9,7 +9,11 @@ import { CASOS_DIR, cargarCaso, cargarCasos } from "./caso-loader.js";
 import type { AnclaDeSkill, Assert, Caso, Check, ContradiccionDeSkill, TipoCaso } from "./caso.js";
 import { cuentaComoEntrega, ejecutarCaso, type ResultadoEjecucion } from "./ejecutar.js";
 import { grado } from "./grader.js";
-import { problemasDeArbolLocalSucio, problemasDeVendorSucio } from "./guardarrail-pin.js";
+import {
+  problemasDeArbolLocalSucio,
+  problemasDeVendorSucio,
+  skillsDeCheckout,
+} from "./guardarrail-pin.js";
 import type { ContextoDelCaso } from "./informe.js";
 import { renderInformeCaso } from "./informe.js";
 import type { Pin } from "./pin.js";
@@ -55,6 +59,12 @@ import {
   type ScorecardDeVersion,
 } from "./versiones.js";
 import { construirInformeDeTasa, renderTasa } from "./tasa.js";
+import {
+  cargarSetsDeTrigger,
+  correrSetsDeTrigger,
+  existeSkillEnArbol,
+  renderInformeDeTrigger,
+} from "./trigger.js";
 import { readScaffoldPin } from "./scaffold-pin.js";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -83,6 +93,12 @@ function usage(): never {
       "      error de uso.",
       "      --reports <dir>: directorio de versiones (o raíz de reportes con versiones/);",
       "      por defecto reports/versiones.",
+      "  trigger [--skill <skill>] [--reports <dir>] [--triggers <dir>] [--skills-local <ruta>]",
+      "      Corre los sets de trigger (triggers/<skill>.json) por el SUT y mira si el",
+      "      Flujo observado invoca el skill esperado. Escribe JSON + markdown por skill",
+      "      en --reports (por defecto reports/trigger). Sale con 0 aunque algún prompt",
+      "      falle; sale con ≠ 0 si un set no carga o no hay set para el filtro.",
+      "      --reports <dir>: directorio de salida; --triggers <dir>: directorio de sets.",
       "  bump-pin <ref>  Actualiza vendor/ + pin.json al ref dado (rama, tag o SHA).",
     ].join("\n"),
   );
@@ -811,6 +827,54 @@ function leerVersionesDe(dir: string): ScorecardDeVersion[] {
     .map((f) => validarVersion(JSON.parse(readFileSync(join(dir, f), "utf8")) as unknown));
 }
 
+/**
+ * `npm run trigger` (ticket 10): lee los sets declarativos de trigger y pasa
+ * cada prompt por el SUT para mirar si el Flujo observado invoca el skill
+ * esperado. Es un comando a demanda, fuera del gate: un prompt que no acierta
+ * se reporta como fallo de trigger, no bloquea con exit ≠ 0. El exit ≠ 0 queda
+ * para errores de uso, sets inválidos o filtros sin set.
+ */
+async function runTrigger(args: string[]): Promise<number> {
+  const skillPedido = opcion(args, "--skill", { valorObligatorio: true });
+  const reports = opcion(args, "--reports", { valorObligatorio: true });
+  const triggers = opcion(args, "--triggers", { valorObligatorio: true });
+  const local = opcion(args, "--skills-local", { valorObligatorio: true });
+  const dirSets =
+    triggers !== undefined
+      ? resolve(triggers)
+      : process.env.DESY_TRIGGERS_DIR !== undefined && process.env.DESY_TRIGGERS_DIR !== ""
+        ? resolve(process.env.DESY_TRIGGERS_DIR)
+        : join(REPO_ROOT, "triggers");
+
+  const sets = cargarSetsDeTrigger(dirSets, skillPedido);
+  const skillsDir = local === undefined ? VENDOR_SKILLS_DIR : skillsDeCheckout(resolve(local));
+  for (const set of sets) {
+    if (!existeSkillEnArbol(set.skill, skillsDir)) {
+      console.error(`No existe el skill "${set.skill}" en el árbol que se mide (${skillsDir}).`);
+      return 1;
+    }
+  }
+
+  const { pin, hallazgos } = resolverPin(args);
+  if (hallazgos.length > 0) {
+    for (const h of hallazgos) console.error(h);
+    return 1;
+  }
+
+  const dirSalida = resolve(reports ?? join("reports", "trigger"));
+  const informes = await correrSetsDeTrigger(sets, { dirSalida, pin });
+  for (const informe of informes) {
+    console.error(
+      `Trigger ${informe.skill}: ${informe.aciertos}/${informe.prompts.length} acierto/s` +
+        (informe.fallos > 0 ? ` · ${informe.fallos} fallo/s` : "") +
+        ` → ${rutaRelativa(join(dirSalida, `${informe.skill}.json`))} + ` +
+        `${rutaRelativa(join(dirSalida, `${informe.skill}.md`))}`,
+    );
+    console.log(renderInformeDeTrigger(informe).trimEnd());
+  }
+  return 0;
+}
+
 function runCapturarGold(args: string[]): void {
   const skill = opcion(args, "--skill");
   const id = opcion(args, "--case");
@@ -866,6 +930,8 @@ async function main(): Promise<number> {
       return 0;
     case "tasa":
       return runTasa(rest);
+    case "trigger":
+      return runTrigger(rest);
     default:
       usage();
   }
