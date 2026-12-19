@@ -6,6 +6,10 @@ agente que ejecuta la suite. Sigue siendo `opencode run` no-interactivo
 (ADR-0001), pero V2 obliga a cuatro cambios que V1 no exigía. Los cuatro se
 midieron ejecutando el binario real, no leyendo la documentación.
 
+> **Actualizado el 19/12/2026 (ticket 01 de `evolucion-harness`):** el modelo
+> fijado pasa a `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`; lo medido con
+> `…-1017` no es comparable. El resto de decisiones de este ADR sigue en pie.
+
 ## `--standalone`: el servidor privado de cada Ejecución
 
 En V2 `opencode run` se conecta por defecto al **servicio de fondo compartido**

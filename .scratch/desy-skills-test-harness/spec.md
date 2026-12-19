@@ -2,6 +2,10 @@
 
 Status: ready-for-agent
 
+> **Actualizado el 19/12/2026 (ticket 01 de `evolucion-harness`):** el modelo
+> fijo pasa a `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`; lo medido con
+> `…-1017` no es comparable.
+
 ## Problem Statement
 
 Existe un repo de 12 skills (`desy-skills`) que enseñan a agentes y personas a maquetar con las librerías DESY del Gobierno de Aragón (`desy-html`, `desy-angular`, `desy-ionic`). Los skills evolucionan (hay ~15 ramas `fix/evals-*` históricas), pero **no hay ninguna forma repetible de saber si un skill sigue funcionando**: si el agente elige la librería correcta, si encadena los skills en el Flujo canónico, si el código generado usa los macros y tokens correctos, o si se degradó tras un cambio. Hoy la validación es ad-hoc, manual y no deja rastro. Sin una suite reproducible no se puede detectar una regresión en un skill antes de mergearla, ni comparar dos versiones de los skills.

@@ -5,6 +5,10 @@ Ejecuciones salían con `exit 1` y `Model unavailable:
 deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017`. El ADR-0013 decía que bastaba con
 copiar `auth.json` al sandbox, y con la 2.1.2 era verdad. Ya no lo es.
 
+> **Actualizado el 19/12/2026 (ticket 01 de `evolucion-harness`):** el modelo
+> fijado pasa a `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`; lo medido con
+> `…-1017` no es comparable. La decisión sobre las claves no cambia.
+
 ## Lo que se midió
 
 Bisección sobre un `HOME` temporal, con `opencode run --standalone`:

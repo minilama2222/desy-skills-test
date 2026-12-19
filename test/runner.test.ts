@@ -64,7 +64,7 @@ const fakeSandbox = (artefactos: { path: string; contenido: string }[] = []): Sa
 
 describe("MODELO_FIJO", () => {
   it("es el modelo con el que corre el agente que ejecuta la suite (ADR-0013)", () => {
-    expect(MODELO_FIJO).toBe("deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017");
+    expect(MODELO_FIJO).toBe("deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214");
   });
 });
 
@@ -80,7 +80,7 @@ describe("buildOpencodeArgs", () => {
       "--format",
       "json",
       "--model",
-      "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
       caso.prompt,
     ]);
   });
@@ -92,7 +92,7 @@ describe("buildOpencodeArgs", () => {
       "--format",
       "json",
       "--model",
-      "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
       "--file",
       "gold.png",
       "prompt",

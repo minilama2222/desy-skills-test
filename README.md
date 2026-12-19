@@ -166,7 +166,7 @@ Qué necesitas para que corra de verdad:
 
 - el binario **`opencode`** en el `PATH`, en **versión 2** (el SUT, ver ADR-0013), y,
   en tu usuario, la cuenta del proveedor del modelo fijado conectada con
-  `opencode auth login` (`deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017`). El
+  `opencode auth login` (`deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`). El
   runner copia solo tu `auth.json` al sandbox; sin él V2 responde
   `Model unavailable`;
 - el **scaffold cacheado** en `.scaffold-cache/desy-html-starter` (ver ADR-0005):
@@ -174,6 +174,10 @@ Qué necesitas para que corra de verdad:
   `sh scripts/preparar-scaffold.sh` en macOS/Linux;
 - la **Captura de Gold** de cada Caso-página (`npm run capturar-gold`), aunque la
   fixture commiteada ya está en el repo.
+
+> **Actualizado el 19/12/2026 (ticket 01 de `evolucion-harness`):** el modelo
+> fijado pasa de `…-1017` a `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`; lo
+> medido con 1017 no es comparable.
 
 Qué deja y qué devuelve:
 

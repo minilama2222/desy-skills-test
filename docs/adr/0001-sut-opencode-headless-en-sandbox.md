@@ -8,3 +8,7 @@ Modelo fijo: `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash`.
 > modelo fijado a `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017`. La decisión de
 > fondo ( `opencode run` headless, un sandbox por Caso) sigue en pie; V2 cambia
 > cómo se consigue (skills globales, credenciales y permisos del sandbox).
+>
+> **Actualizado el 19/12/2026 (ticket 01 de `evolucion-harness`):** el modelo
+> fijado pasa a `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`; lo medido con
+> `…-1017` no es comparable.

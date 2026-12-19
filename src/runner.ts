@@ -280,10 +280,10 @@ export function estadoDelScaffold(scaffoldDir: string): EstadoScaffold {
 
 /**
  * Proveedor y modelo del SUT. Es el modelo con el que corre este agente
- * (`deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017`), no el alias sin sufijo.
+ * (`deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`), no el alias sin sufijo.
  */
 export const PROVEEDOR_DEL_SUT = "deepinfra";
-export const MODELO_DEL_SUT = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+export const MODELO_DEL_SUT = "deepseek-ai/DeepSeek-V4.1-Flash-1214";
 export const MODELO_FIJO = `${PROVEEDOR_DEL_SUT}/${MODELO_DEL_SUT}`;
 
 export interface Artefactos {
