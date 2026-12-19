@@ -8,22 +8,23 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ResultadoEjecucion } from "../src/ejecutar.js";
+import type { ClienteDeChat, PeticionDeChat } from "../src/juez-cliente.js";
 import {
-  crearClienteDeepInfra,
-  ENDPOINT_DEEPINFRA,
-  type ClienteDeChat,
-  type PeticionDeChat,
-} from "../src/juez-cliente.js";
-import { MODELO_JUEZ_VISUAL, runJuezVisual } from "../src/juez-visual.js";
+  ejecutarJuezVisual,
+  MODELO_JUEZ_VISUAL,
+  runJuezVisual,
+} from "../src/juez-visual.js";
+import { REPORTS_DIR } from "../src/reportes.js";
 import { REPO_ROOT } from "../src/repo.js";
 import { correrCli, expectDentroDelPresupuesto } from "./fixtures/cli.js";
 
 /**
  * Ticket 09: juez ayudante de visión. Todo corre sobre fixtures temporales y
- * dobles inyectados (capturador y cliente): ni navegador ni red.
+ * dobles inyectados (preparación de página, capturador y cliente): ni navegador
+ * ni red.
  */
 
 const PNG_GOLD = Buffer.concat([
@@ -37,6 +38,8 @@ const PNG_CAPTURA = Buffer.concat([
 
 const SKILL = "implement-pattern";
 const CASO = "patron-pagina-paso-1-nombre-nif";
+const HTML_FIXTURE_PREPARADO =
+  "<!doctype html><html><body><h1>Fixture preparada</h1></body></html>";
 
 function crearCasoPagina(
   casosDir: string,
@@ -145,6 +148,38 @@ function capturadorDeFixture(
   };
 }
 
+/** Doble de `prepararPagina`: escribe un HTML de fixture en el temporal. */
+function preparadorDeFixture(
+  registro?: Array<{ html: string; dirTrabajo: string; ruta: string }>,
+): (html: string, dirTrabajo: string) => string {
+  return (html, dirTrabajo) => {
+    const ruta = join(dirTrabajo, "dist", "juez-visual-pagina.html");
+    mkdirSync(join(dirTrabajo, "dist"), { recursive: true });
+    writeFileSync(ruta, HTML_FIXTURE_PREPARADO, "utf8");
+    registro?.push({ html, dirTrabajo, ruta });
+    return ruta;
+  };
+}
+
+function snapshot(dir: string): Record<string, string> {
+  const resultado: Record<string, string> = {};
+  const visitar = (actual: string): void => {
+    if (!existsSync(actual)) return;
+    for (const entry of readdirSync(actual, { withFileTypes: true })) {
+      const full = join(actual, entry.name);
+      if (entry.isDirectory()) visitar(full);
+      else {
+        resultado[relative(dir, full).split("\\").join("/")] = readFileSync(
+          full,
+          "utf8",
+        );
+      }
+    }
+  };
+  visitar(dir);
+  return resultado;
+}
+
 describe("juez visual (ticket 09)", () => {
   const temporales: string[] = [];
 
@@ -160,7 +195,7 @@ describe("juez visual (ticket 09)", () => {
     return dir;
   }
 
-  it("captura el HTML del Artefacto a la anchura del Gold, consulta al modelo con dos imágenes y escribe la nota", async () => {
+  it("captura el HTML preparado a la anchura del Gold, consulta al modelo con dos imágenes y escribe la nota", async () => {
     const raiz = dirTemporal();
     const casosDir = join(raiz, "casos");
     const reportsDir = join(raiz, "reports");
@@ -171,6 +206,7 @@ describe("juez visual (ticket 09)", () => {
       ejecucionDePagina(),
     );
 
+    const preparaciones: Array<{ html: string; dirTrabajo: string; ruta: string }> = [];
     const capturas: Array<{
       htmlPath: string;
       ancho: number;
@@ -200,17 +236,31 @@ describe("juez visual (ticket 09)", () => {
 
     const resultado = await runJuezVisual(
       ["--skill", SKILL, "--case", CASO, "--reports", reportsDir],
-      { cliente, capturar, casosDir },
+      {
+        cliente,
+        capturar,
+        casosDir,
+        prepararPagina: preparadorDeFixture(preparaciones),
+      },
     );
 
+    // La captura recibe el HTML preparado por el doble y la anchura del Gold.
+    expect(preparaciones).toHaveLength(1);
+    expect(preparaciones[0]!.html).toContain("Generada de fixture");
+    expect(preparaciones[0]!.dirTrabajo).not.toBe(reportsDir);
+    expect(existsSync(preparaciones[0]!.dirTrabajo)).toBe(false);
     expect(capturas).toHaveLength(1);
-    expect(capturas[0]!.html).toContain("Generada de fixture");
+    expect(capturas[0]!.html).toBe(HTML_FIXTURE_PREPARADO);
     expect(capturas[0]!.ancho).toBe(1900);
     const dirVisual = join(reportsDir, "juez", SKILL, `${CASO}-visual`);
     const capturaPng = join(dirVisual, "captura.png");
     expect(capturas[0]!.destinoPng).toBe(capturaPng);
     expect(existsSync(capturaPng)).toBe(true);
     expect(readFileSync(capturaPng)).toEqual(PNG_CAPTURA);
+    // El HTML del Artefacto se conserva junto a la captura para trazabilidad.
+    const artefactoPath = join(dirVisual, "artefacto.html");
+    expect(existsSync(artefactoPath)).toBe(true);
+    expect(readFileSync(artefactoPath, "utf8")).toContain("Generada de fixture");
 
     expect(peticiones).toHaveLength(1);
     const peticion = peticiones[0]!;
@@ -256,7 +306,7 @@ describe("juez visual (ticket 09)", () => {
     expect(nota).not.toMatch(/Grade/i);
   });
 
-  it("rechaza un Caso-componente sin capturar ni llamar al modelo y dice que necesita un render", async () => {
+  it("rechaza un Caso-componente sin preparar, capturar ni llamar al modelo y dice que necesita un render", async () => {
     const raiz = dirTemporal();
     const casosDir = join(raiz, "casos");
     const reportsDir = join(raiz, "reports");
@@ -271,12 +321,17 @@ describe("juez visual (ticket 09)", () => {
         artefactos: { "src/boton.njk": "<button>Enviar</button>" },
       }),
     );
+    let preparaciones = 0;
     let capturas = 0;
     let consultas = 0;
 
     await expect(
       runJuezVisual(["--skill", skill, "--case", id, "--reports", reportsDir], {
         casosDir,
+        prepararPagina: () => {
+          preparaciones++;
+          throw new Error("no debería preparar");
+        },
         capturar: () => {
           capturas++;
           throw new Error("no debería capturar");
@@ -288,22 +343,28 @@ describe("juez visual (ticket 09)", () => {
       }),
     ).rejects.toThrow(/render que hoy no existe/i);
 
+    expect(preparaciones).toBe(0);
     expect(capturas).toBe(0);
     expect(consultas).toBe(0);
     expect(existsSync(join(reportsDir, "juez"))).toBe(false);
   });
 
-  it("rechaza un Caso-decisión sin capturar ni llamar al modelo", async () => {
+  it("rechaza un Caso-decisión sin preparar, capturar ni llamar al modelo", async () => {
     const raiz = dirTemporal();
     const casosDir = join(raiz, "casos");
     const reportsDir = join(raiz, "reports");
     const { skill, id } = crearCasoNoPagina(casosDir, "decision");
+    let preparaciones = 0;
     let capturas = 0;
     let consultas = 0;
 
     await expect(
       runJuezVisual(["--skill", skill, "--case", id, "--reports", reportsDir], {
         casosDir,
+        prepararPagina: () => {
+          preparaciones++;
+          throw new Error("no debería preparar");
+        },
         capturar: () => {
           capturas++;
         },
@@ -314,12 +375,13 @@ describe("juez visual (ticket 09)", () => {
       }),
     ).rejects.toThrow(/sólo admite un Caso-página/i);
 
+    expect(preparaciones).toBe(0);
     expect(capturas).toBe(0);
     expect(consultas).toBe(0);
     expect(existsSync(join(reportsDir, "juez"))).toBe(false);
   });
 
-  it("falla claro si falta gold.captura.json y no captura ni llama al modelo", async () => {
+  it("falla claro si falta gold.captura.json y no prepara, captura ni llama al modelo", async () => {
     const raiz = dirTemporal();
     const casosDir = join(raiz, "casos");
     const reportsDir = join(raiz, "reports");
@@ -329,12 +391,17 @@ describe("juez visual (ticket 09)", () => {
       1,
       ejecucionDePagina(),
     );
+    let preparaciones = 0;
     let capturas = 0;
     let consultas = 0;
 
     await expect(
       runJuezVisual(["--skill", SKILL, "--case", CASO, "--reports", reportsDir], {
         casosDir,
+        prepararPagina: () => {
+          preparaciones++;
+          throw new Error("no debería preparar");
+        },
         capturar: () => {
           capturas++;
         },
@@ -345,6 +412,7 @@ describe("juez visual (ticket 09)", () => {
       }),
     ).rejects.toThrow(/gold\.captura\.json/);
 
+    expect(preparaciones).toBe(0);
     expect(capturas).toBe(0);
     expect(consultas).toBe(0);
     expect(existsSync(join(reportsDir, "juez"))).toBe(false);
@@ -362,12 +430,17 @@ describe("juez visual (ticket 09)", () => {
         1,
         ejecucionDePagina(),
       );
+      let preparaciones = 0;
       let capturas = 0;
       let consultas = 0;
 
       await expect(
         runJuezVisual(["--skill", SKILL, "--case", CASO, "--reports", reportsDir], {
           casosDir,
+          prepararPagina: () => {
+            preparaciones++;
+            throw new Error("no debería preparar");
+          },
           capturar: () => {
             capturas++;
           },
@@ -378,12 +451,13 @@ describe("juez visual (ticket 09)", () => {
         }),
       ).rejects.toThrow(/ancho.*no es válido/i);
 
+      expect(preparaciones).toBe(0);
       expect(capturas).toBe(0);
       expect(consultas).toBe(0);
     },
   );
 
-  it("falla claro si falta el Gold-imagen y no captura ni llama al modelo", async () => {
+  it("falla claro si falta el Gold-imagen y no prepara, captura ni llama al modelo", async () => {
     const raiz = dirTemporal();
     const casosDir = join(raiz, "casos");
     const reportsDir = join(raiz, "reports");
@@ -394,12 +468,17 @@ describe("juez visual (ticket 09)", () => {
       1,
       ejecucionDePagina(),
     );
+    let preparaciones = 0;
     let capturas = 0;
     let consultas = 0;
 
     await expect(
       runJuezVisual(["--skill", SKILL, "--case", CASO, "--reports", reportsDir], {
         casosDir,
+        prepararPagina: () => {
+          preparaciones++;
+          throw new Error("no debería preparar");
+        },
         capturar: () => {
           capturas++;
         },
@@ -410,6 +489,44 @@ describe("juez visual (ticket 09)", () => {
       }),
     ).rejects.toThrow(/Gold-imagen/i);
 
+    expect(preparaciones).toBe(0);
+    expect(capturas).toBe(0);
+    expect(consultas).toBe(0);
+  });
+
+  it("da un error claro si prepararPagina falla, limpia el temporal y no captura ni llama al modelo", async () => {
+    const raiz = dirTemporal();
+    const casosDir = join(raiz, "casos");
+    const reportsDir = join(raiz, "reports");
+    crearCasoPagina(casosDir);
+    guardarEjecucionEn(
+      join(reportsDir, "ejecuciones", SKILL, CASO),
+      1,
+      ejecucionDePagina(),
+    );
+    let dirTrabajo = "";
+    let capturas = 0;
+    let consultas = 0;
+
+    await expect(
+      runJuezVisual(["--skill", SKILL, "--case", CASO, "--reports", reportsDir], {
+        casosDir,
+        prepararPagina: (_html, dir) => {
+          dirTrabajo = dir;
+          throw new Error("scaffold roto");
+        },
+        capturar: () => {
+          capturas++;
+        },
+        cliente: async () => {
+          consultas++;
+          return RESPUESTA_JSON;
+        },
+      }),
+    ).rejects.toThrow(/No se pudo preparar.*scaffold roto/i);
+
+    expect(dirTrabajo.length).toBeGreaterThan(0);
+    expect(existsSync(dirTrabajo)).toBe(false);
     expect(capturas).toBe(0);
     expect(consultas).toBe(0);
   });
@@ -429,6 +546,7 @@ describe("juez visual (ticket 09)", () => {
     await expect(
       runJuezVisual(["--skill", SKILL, "--case", CASO, "--reports", reportsDir], {
         casosDir,
+        prepararPagina: preparadorDeFixture(),
         capturar: () => {
           throw new Error("el navegador se cayó");
         },
@@ -456,6 +574,7 @@ describe("juez visual (ticket 09)", () => {
     await expect(
       runJuezVisual(["--skill", SKILL, "--case", CASO, "--reports", reportsDir], {
         casosDir,
+        prepararPagina: preparadorDeFixture(),
         capturar: () => {},
         cliente: clienteDeFixture(),
       }),
@@ -476,6 +595,7 @@ describe("juez visual (ticket 09)", () => {
     await expect(
       runJuezVisual(["--skill", SKILL, "--case", CASO, "--reports", reportsDir], {
         casosDir,
+        prepararPagina: preparadorDeFixture(),
         capturar: capturadorDeFixture(),
         cliente: async () => {
           throw new Error("sin conexión");
@@ -511,10 +631,11 @@ describe("juez visual (ticket 09)", () => {
         artefactos: { "dist/pagina.html": "<h1>décima</h1>" },
       }),
     );
-    const capturas: Array<{ html: string; ancho: number; destinoPng: string }> = [];
+    const preparaciones: Array<{ html: string; dirTrabajo: string; ruta: string }> = [];
     const deps = {
       casosDir,
-      capturar: capturadorDeFixture(capturas),
+      prepararPagina: preparadorDeFixture(preparaciones),
+      capturar: capturadorDeFixture(),
       cliente: clienteDeFixture(),
     };
 
@@ -522,20 +643,20 @@ describe("juez visual (ticket 09)", () => {
       ["--skill", SKILL, "--case", CASO, "--reports", reportsDir],
       deps,
     );
-    expect(capturas[0]!.html).toContain("décima");
+    expect(preparaciones[0]!.html).toContain("décima");
     expect(readFileSync(ultima.nota, "utf8")).toContain(rutaDecima);
 
     const primera = await runJuezVisual(
       ["--skill", SKILL, "--case", CASO, "--reports", reportsDir, "--ejecucion", "1"],
       deps,
     );
-    expect(capturas[1]!.html).toContain("primera");
+    expect(preparaciones[1]!.html).toContain("primera");
     expect(readFileSync(primera.nota, "utf8")).toContain(
       join(dirEjecuciones, "1.json"),
     );
   });
 
-  it("elige el primer Artefacto .html si hay varios y si no, el primero por orden", async () => {
+  it("elige de forma determinista el primer Artefacto .html por orden de ruta si hay varios", async () => {
     const raiz = dirTemporal();
     const casosDir = join(raiz, "casos");
     const reportsDir = join(raiz, "reports");
@@ -547,25 +668,16 @@ describe("juez visual (ticket 09)", () => {
       ejecucionDePagina({
         artefactos: {
           "dist/estilos.css": "body{}",
-          "dist/primero.html": "<h1>primero-html</h1>",
-          "dist/segundo.html": "<h1>segundo-html</h1>",
+          "dist/zeta.html": "<h1>zeta-html</h1>",
+          "dist/alfa.html": "<h1>alfa-html</h1>",
         },
       }),
     );
-    guardarEjecucionEn(
-      dirEjecuciones,
-      2,
-      ejecucionDePagina({
-        artefactos: {
-          "src/primero.njk": "<h1>primero-orden</h1>",
-          "src/segundo.njk": "<h1>segundo-orden</h1>",
-        },
-      }),
-    );
-    const capturas: Array<{ html: string; ancho: number; destinoPng: string }> = [];
+    const preparaciones: Array<{ html: string; dirTrabajo: string; ruta: string }> = [];
     const deps = {
       casosDir,
-      capturar: capturadorDeFixture(capturas),
+      prepararPagina: preparadorDeFixture(preparaciones),
+      capturar: capturadorDeFixture(),
       cliente: clienteDeFixture(),
     };
 
@@ -573,13 +685,56 @@ describe("juez visual (ticket 09)", () => {
       ["--skill", SKILL, "--case", CASO, "--reports", reportsDir, "--ejecucion", "1"],
       deps,
     );
-    await runJuezVisual(
-      ["--skill", SKILL, "--case", CASO, "--reports", reportsDir, "--ejecucion", "2"],
-      deps,
-    );
 
-    expect(capturas[0]!.html).toContain("primero-html");
-    expect(capturas[1]!.html).toContain("primero-orden");
+    expect(preparaciones).toHaveLength(1);
+    expect(preparaciones[0]!.html).toContain("alfa-html");
+  });
+
+  it("falla claro si la Ejecución no tiene ningún Artefacto .html (no captura .njk ni .css)", async () => {
+    const raiz = dirTemporal();
+    const casosDir = join(raiz, "casos");
+    const reportsDir = join(raiz, "reports");
+    crearCasoPagina(casosDir);
+    const dirEjecuciones = join(reportsDir, "ejecuciones", SKILL, CASO);
+    guardarEjecucionEn(
+      dirEjecuciones,
+      1,
+      ejecucionDePagina({
+        artefactos: {
+          "src/primero.njk": "<h1>primero-orden</h1>",
+          "dist/estilos.css": "body{}",
+        },
+      }),
+    );
+    let preparaciones = 0;
+    let capturas = 0;
+    let consultas = 0;
+    const deps = {
+      casosDir,
+      prepararPagina: () => {
+        preparaciones++;
+        throw new Error("no debería preparar");
+      },
+      capturar: () => {
+        capturas++;
+      },
+      cliente: async () => {
+        consultas++;
+        return RESPUESTA_JSON;
+      },
+    };
+
+    await expect(
+      runJuezVisual(
+        ["--skill", SKILL, "--case", CASO, "--reports", reportsDir, "--ejecucion", "1"],
+        deps,
+      ),
+    ).rejects.toThrow(/no tiene ningún Artefacto \.html/i);
+
+    expect(preparaciones).toBe(0);
+    expect(capturas).toBe(0);
+    expect(consultas).toBe(0);
+    expect(existsSync(join(reportsDir, "juez"))).toBe(false);
   });
 
   it("falla claro si la Ejecución no tiene Artefacto o no existe", async () => {
@@ -595,6 +750,7 @@ describe("juez visual (ticket 09)", () => {
     );
     const deps = {
       casosDir,
+      prepararPagina: preparadorDeFixture(),
       capturar: capturadorDeFixture(),
       cliente: clienteDeFixture(),
     };
@@ -629,6 +785,7 @@ describe("juez visual (ticket 09)", () => {
       ["--skill", SKILL, "--case", CASO, "--reports", reportsDir],
       {
         casosDir,
+        prepararPagina: preparadorDeFixture(),
         capturar: capturadorDeFixture(),
         cliente: clienteDeFixture(
           "El modelo no siguió el formato pedido, pero ve diferencias en la cabecera.",
@@ -672,6 +829,7 @@ describe("juez visual (ticket 09)", () => {
       ["--skill", SKILL, "--case", CASO, "--reports", reportsDir],
       {
         casosDir,
+        prepararPagina: preparadorDeFixture(),
         capturar: capturadorDeFixture(),
         cliente: clienteDeFixture(),
       },
@@ -687,6 +845,153 @@ describe("juez visual (ticket 09)", () => {
     expect(readdirSync(join(reportsDir, "suite"))).toEqual(["scorecard.json"]);
     expect(existsSync(join(reportsDir, "juez", SKILL, `${CASO}-visual.md`))).toBe(true);
   });
+
+  it("no crea ni cambia reports/suite ni reports/ejecuciones del repo", async () => {
+    const raiz = dirTemporal();
+    const casosDir = join(raiz, "casos");
+    const reportsDir = join(raiz, "reports");
+    crearCasoPagina(casosDir);
+    guardarEjecucionEn(
+      join(reportsDir, "ejecuciones", SKILL, CASO),
+      1,
+      ejecucionDePagina(),
+    );
+    const suiteRepo = join(REPO_ROOT, "reports", "suite");
+    const ejecucionesRepo = join(REPO_ROOT, "reports", "ejecuciones");
+    const antes = {
+      suiteExiste: existsSync(suiteRepo),
+      ejecucionesExiste: existsSync(ejecucionesRepo),
+      suite: snapshot(suiteRepo),
+      ejecuciones: snapshot(ejecucionesRepo),
+    };
+
+    await runJuezVisual(
+      ["--skill", SKILL, "--case", CASO, "--reports", reportsDir],
+      {
+        casosDir,
+        prepararPagina: preparadorDeFixture(),
+        capturar: capturadorDeFixture(),
+        cliente: clienteDeFixture(),
+      },
+    );
+
+    expect(existsSync(suiteRepo)).toBe(antes.suiteExiste);
+    expect(existsSync(ejecucionesRepo)).toBe(antes.ejecucionesExiste);
+    expect(snapshot(suiteRepo)).toEqual(antes.suite);
+    expect(snapshot(ejecucionesRepo)).toEqual(antes.ejecuciones);
+  });
+
+  it("ejecutarJuezVisual devuelve 0 tras escribir la nota y anuncia las rutas", async () => {
+    const raiz = dirTemporal();
+    const casosDir = join(raiz, "casos");
+    const reportsDir = join(raiz, "reports");
+    crearCasoPagina(casosDir);
+    guardarEjecucionEn(
+      join(reportsDir, "ejecuciones", SKILL, CASO),
+      1,
+      ejecucionDePagina(),
+    );
+    const stderr: string[] = [];
+
+    const code = await ejecutarJuezVisual(
+      ["--skill", SKILL, "--case", CASO, "--reports", reportsDir],
+      {
+        casosDir,
+        prepararPagina: preparadorDeFixture(),
+        capturar: capturadorDeFixture(),
+        cliente: clienteDeFixture(),
+        stderr: (linea) => stderr.push(linea),
+      },
+    );
+
+    expect(code).toBe(0);
+    expect(existsSync(join(reportsDir, "juez", SKILL, `${CASO}-visual.md`))).toBe(true);
+    expect(stderr.join("\n")).toContain("Nota del juez visual");
+    expect(stderr.join("\n")).toContain("Captura:");
+  });
+
+  it("usa deps.reportsDir como raíz por defecto cuando no se pasa --reports", async () => {
+    const raiz = dirTemporal();
+    const casosDir = join(raiz, "casos");
+    const reportsDir = join(raiz, "reports");
+    crearCasoPagina(casosDir);
+    guardarEjecucionEn(
+      join(reportsDir, "ejecuciones", SKILL, CASO),
+      1,
+      ejecucionDePagina(),
+    );
+
+    const resultado = await runJuezVisual(["--skill", SKILL, "--case", CASO], {
+      casosDir,
+      reportsDir,
+      prepararPagina: preparadorDeFixture(),
+      capturar: capturadorDeFixture(),
+      cliente: clienteDeFixture(),
+    });
+
+    const notaPath = join(reportsDir, "juez", SKILL, `${CASO}-visual.md`);
+    expect(resultado.nota).toBe(notaPath);
+    expect(existsSync(notaPath)).toBe(true);
+  });
+
+  it("por defecto lee de REPORTS_DIR (reports del repo) sin escribir en él", async () => {
+    const raiz = dirTemporal();
+    const casosDir = join(raiz, "casos");
+    const skill = "skill-sin-ejecuciones";
+    const id = "caso-sin-ejecuciones";
+    crearCasoPagina(casosDir, { skill, id });
+    const juezRepo = join(REPORTS_DIR, "juez", skill);
+    const existiaJuez = existsSync(juezRepo);
+    let mensaje = "";
+
+    try {
+      await runJuezVisual(["--skill", skill, "--case", id], {
+        casosDir,
+        prepararPagina: preparadorDeFixture(),
+        capturar: capturadorDeFixture(),
+        cliente: clienteDeFixture(),
+      });
+    } catch (error) {
+      mensaje = error instanceof Error ? error.message : String(error);
+    }
+
+    expect(mensaje).toContain(join(REPORTS_DIR, "ejecuciones", skill, id));
+    expect(existsSync(juezRepo)).toBe(existiaJuez);
+  });
+
+  it("rechaza opciones desconocidas antes de preparar, capturar o llamar al modelo", async () => {
+    const raiz = dirTemporal();
+    const casosDir = join(raiz, "casos");
+    const reportsDir = join(raiz, "reports");
+    crearCasoPagina(casosDir);
+    let preparaciones = 0;
+    let capturas = 0;
+    let consultas = 0;
+
+    await expect(
+      runJuezVisual(
+        ["--skill", SKILL, "--case", CASO, "--desconocida", "x", "--reports", reportsDir],
+        {
+          casosDir,
+          prepararPagina: () => {
+            preparaciones++;
+            throw new Error("no debería preparar");
+          },
+          capturar: () => {
+            capturas++;
+          },
+          cliente: async () => {
+            consultas++;
+            return RESPUESTA_JSON;
+          },
+        },
+      ),
+    ).rejects.toThrow(/Opción desconocida/);
+
+    expect(preparaciones).toBe(0);
+    expect(capturas).toBe(0);
+    expect(consultas).toBe(0);
+  });
 });
 
 describe("npm run juez-visual: cableado y errores de uso", () => {
@@ -695,6 +1000,9 @@ describe("npm run juez-visual: cableado y errores de uso", () => {
       scripts: Record<string, string>;
     };
     expect(pkg.scripts["juez-visual"]).toContain("cli.ts juez-visual");
+    expect(pkg.scripts["verificar-juez-visual"]).toContain(
+      "scripts/verificar-juez-visual.ts",
+    );
     expect(pkg.scripts.precommit).not.toContain("juez-visual");
     expect(pkg.scripts.suite).not.toContain("juez-visual");
   });
@@ -729,7 +1037,19 @@ describe("npm run juez-visual: cableado y errores de uso", () => {
       ]);
       expectDentroDelPresupuesto(malaEjecucion);
       expect(malaEjecucion.status).not.toBe(0);
-      expect(malaEjecucion.stderr).toContain("--ejecucion inválida");
+      expect(malaEjecucion.stderr).toContain("--ejecucion inválido");
+
+      const desconocida = correrCli("juez-visual", [
+        "--skill",
+        SKILL,
+        "--case",
+        CASO,
+        "--desconocida",
+        "x",
+      ]);
+      expectDentroDelPresupuesto(desconocida);
+      expect(desconocida.status).not.toBe(0);
+      expect(desconocida.stderr).toContain("Opción desconocida");
     },
     60_000,
   );
@@ -744,130 +1064,4 @@ describe("npm run juez-visual: cableado y errores de uso", () => {
     },
     60_000,
   );
-});
-
-describe("crearClienteDeepInfra (ticket 09)", () => {
-  it("llama al endpoint OpenAI-compatible con la clave y las imágenes, y extrae el texto", async () => {
-    const llamadas: Array<{ url: string; init: RequestInit | undefined }> = [];
-    const fetchDoble: typeof fetch = async (input, init) => {
-      llamadas.push({ url: String(input), init });
-      return new Response(
-        JSON.stringify({
-          choices: [{ message: { content: "respuesta del modelo" } }],
-        }),
-        { status: 200, statusText: "OK" },
-      );
-    };
-    const cliente = crearClienteDeepInfra({
-      clave: "clave-de-prueba",
-      fetchImpl: fetchDoble,
-    });
-
-    const respuesta = await cliente({
-      modelo: MODELO_JUEZ_VISUAL,
-      sistema: "sistema de prueba",
-      usuario: "usuario de prueba",
-      imagenes: [
-        { etiqueta: "A (Gold)", dataUrl: "data:image/png;base64,AAAA" },
-        { etiqueta: "B (generada)", dataUrl: "data:image/png;base64,BBBB" },
-      ],
-    });
-
-    expect(respuesta).toBe("respuesta del modelo");
-    expect(llamadas).toHaveLength(1);
-    expect(llamadas[0]!.url).toBe(ENDPOINT_DEEPINFRA);
-    expect(llamadas[0]!.init?.method).toBe("POST");
-    const headers = llamadas[0]!.init?.headers as Record<string, string>;
-    expect(headers.Authorization).toBe("Bearer clave-de-prueba");
-    const cuerpo = JSON.parse(String(llamadas[0]!.init?.body)) as {
-      model: string;
-      messages: Array<{ role: string; content: unknown }>;
-    };
-    expect(cuerpo.model).toBe(MODELO_JUEZ_VISUAL);
-    expect(cuerpo.messages[0]).toEqual({
-      role: "system",
-      content: "sistema de prueba",
-    });
-    const contenidoUsuario = cuerpo.messages[1]!.content as Array<{
-      type: string;
-      text?: string;
-      image_url?: { url: string };
-    }>;
-    expect(contenidoUsuario[0]).toEqual({
-      type: "text",
-      text: "usuario de prueba",
-    });
-    const imagenes = contenidoUsuario.filter((parte) => parte.type === "image_url");
-    expect(imagenes).toHaveLength(2);
-    expect(imagenes[0]!.image_url?.url).toBe("data:image/png;base64,AAAA");
-    expect(imagenes[1]!.image_url?.url).toBe("data:image/png;base64,BBBB");
-  });
-
-  it("acepta contenido en lista de partes de la respuesta", async () => {
-    const fetchDoble: typeof fetch = async () =>
-      new Response(
-        JSON.stringify({
-          choices: [
-            {
-              message: {
-                content: [
-                  { type: "text", text: "parte uno " },
-                  { type: "text", text: "parte dos" },
-                ],
-              },
-            },
-          ],
-        }),
-        { status: 200 },
-      );
-    const cliente = crearClienteDeepInfra({
-      clave: "clave-de-prueba",
-      fetchImpl: fetchDoble,
-    });
-
-    await expect(
-      cliente({ modelo: MODELO_JUEZ_VISUAL, sistema: "s", usuario: "u" }),
-    ).resolves.toBe("parte uno parte dos");
-  });
-
-  it("da un error legible con status y extracto del cuerpo si la respuesta no es ok", async () => {
-    const fetchDoble: typeof fetch = async () =>
-      new Response("clave no autorizada para el modelo", {
-        status: 401,
-        statusText: "Unauthorized",
-      });
-    const cliente = crearClienteDeepInfra({
-      clave: "clave-mala",
-      fetchImpl: fetchDoble,
-    });
-
-    await expect(
-      cliente({ modelo: MODELO_JUEZ_VISUAL, sistema: "s", usuario: "u" }),
-    ).rejects.toThrow(/401.*clave no autorizada para el modelo/i);
-  });
-
-  it("sin clave falla diciendo cómo conseguirla y no llama a fetch", async () => {
-    const claveOriginal = process.env.DEEPINFRA_API_KEY;
-    const authOriginal = process.env.OPENCODE_AUTH_JSON;
-    delete process.env.DEEPINFRA_API_KEY;
-    process.env.OPENCODE_AUTH_JSON = "/ruta/que/no/existe/auth.json";
-    try {
-      let llamadas = 0;
-      const fetchDoble: typeof fetch = async () => {
-        llamadas++;
-        return new Response("{}", { status: 200 });
-      };
-      const cliente = crearClienteDeepInfra({ fetchImpl: fetchDoble });
-
-      await expect(
-        cliente({ modelo: MODELO_JUEZ_VISUAL, sistema: "s", usuario: "u" }),
-      ).rejects.toThrow(/DEEPINFRA_API_KEY.*auth login/i);
-      expect(llamadas).toBe(0);
-    } finally {
-      if (claveOriginal === undefined) delete process.env.DEEPINFRA_API_KEY;
-      else process.env.DEEPINFRA_API_KEY = claveOriginal;
-      if (authOriginal === undefined) delete process.env.OPENCODE_AUTH_JSON;
-      else process.env.OPENCODE_AUTH_JSON = authOriginal;
-    }
-  });
 });

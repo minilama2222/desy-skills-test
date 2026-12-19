@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   cargarCaso,
   cargarCasos,
+  localizarCasoEn,
   type CasoEnDisco,
 } from "../src/caso-loader.js";
 import { grado } from "../src/grader.js";
@@ -310,6 +311,38 @@ describe("cargarCaso", () => {
 
     expect(() => cargarCaso(join(root!, "implement-component", "otro", "x"))).toThrow(
       /componente|pagina|decision/i,
+    );
+  });
+});
+
+describe("localizarCasoEn (compartido por los jueces)", () => {
+  let root: string | undefined;
+
+  afterEach(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+    root = undefined;
+  });
+
+  it("localiza la carpeta del Caso dentro de <skill>/<tipo>/<id>", () => {
+    root = mkdtempSync(join(tmpdir(), "casos-"));
+    const dir = crearCaso(root, "implement-pattern", "pagina", "paso-1", {
+      goldHtml: "<html><body><h1>Gold</h1></body></html>",
+    });
+
+    expect(localizarCasoEn(root, "implement-pattern", "paso-1")).toBe(dir);
+  });
+
+  it("da un error claro si el skill no existe o el Caso no está en él", () => {
+    root = mkdtempSync(join(tmpdir(), "casos-"));
+    crearCaso(root, "implement-pattern", "pagina", "paso-1", {
+      goldHtml: "<html><body><h1>Gold</h1></body></html>",
+    });
+
+    expect(() => localizarCasoEn(root!, "no-existe", "x")).toThrow(
+      /No existe el skill "no-existe"/,
+    );
+    expect(() => localizarCasoEn(root!, "implement-pattern", "no-existe")).toThrow(
+      /No se encontró el Caso "no-existe"/,
     );
   });
 });

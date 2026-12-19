@@ -6,12 +6,12 @@ import {
   capturarPaginaConAgentBrowser,
   leerManifiestoCaptura,
 } from "./captura-gold.js";
-import { CASOS_DIR, cargarCaso, cargarCasos } from "./caso-loader.js";
+import { CASOS_DIR, cargarCaso, cargarCasos, localizarCasoEn } from "./caso-loader.js";
 import type { AnclaDeSkill, Assert, Caso, Check, ContradiccionDeSkill, TipoCaso } from "./caso.js";
 import { cuentaComoEntrega, ejecutarCaso, type ResultadoEjecucion } from "./ejecutar.js";
 import { grado } from "./grader.js";
 import { crearClienteDeepInfra } from "./juez-cliente.js";
-import { runJuezVisual } from "./juez-visual.js";
+import { ejecutarJuezVisual } from "./juez-visual.js";
 import {
   problemasDeArbolLocalSucio,
   problemasDeVendorSucio,
@@ -156,22 +156,6 @@ function opcion(
   return valor;
 }
 
-/** Localiza la carpeta del Caso dentro de CASOS_DIR: <skill>/<tipo>/<id>. */
-function localizarCaso(skill: string, id: string): string {
-  const skillDir = join(CASOS_DIR, skill);
-  if (!existsSync(skillDir)) {
-    throw new Error(`No existe el skill "${skill}" en el árbol de Casos (${skillDir})`);
-  }
-  for (const tipo of readdirSync(skillDir, { withFileTypes: true })) {
-    if (!tipo.isDirectory()) continue;
-    const candidato = join(skillDir, tipo.name, id);
-    if (existsSync(candidato)) return candidato;
-  }
-  throw new Error(
-    `No se encontró el Caso "${id}" para el skill "${skill}" bajo ${skillDir}`,
-  );
-}
-
 /**
  * La carpeta de un Caso del árbol canónico, si sigue ahí. El informe por Caso se
  * puede pedir sobre Ejecuciones que nombran un Caso ya movido o borrado: entonces
@@ -179,7 +163,7 @@ function localizarCaso(skill: string, id: string): string {
  */
 function carpetaDeCaso(skill: string, caso: string): string | undefined {
   try {
-    return localizarCaso(skill, caso);
+    return localizarCasoEn(CASOS_DIR, skill, caso);
   } catch {
     return undefined;
   }
@@ -471,7 +455,7 @@ async function runCasos(args: string[]): Promise<number> {
   const id = opcion(args, "--case");
   if (!skill || !id) usage();
 
-  const caso = cargarCaso(localizarCaso(skill!, id!));
+  const caso = cargarCaso(localizarCasoEn(CASOS_DIR, skill!, id!));
   const control = args.includes("--control");
   const { pin, hallazgos } = resolverPin(args);
   if (hallazgos.length > 0) {
@@ -940,7 +924,7 @@ function runCapturarGold(args: string[]): void {
   const id = opcion(args, "--case");
   if (!skill || !id) usage();
 
-  const caso = cargarCaso(localizarCaso(skill!, id!));
+  const caso = cargarCaso(localizarCasoEn(CASOS_DIR, skill!, id!));
   if (caso.tipo !== "caso-pagina") {
     throw new Error(
       `El Caso ${skill}/${id} es ${caso.tipo}: sólo un Caso-página lleva Captura de Gold.`,
@@ -985,20 +969,13 @@ async function main(): Promise<number> {
     case "capturar-gold":
       runCapturarGold(rest);
       return 0;
-    case "juez-visual": {
-      let clienteReal: ReturnType<typeof crearClienteDeepInfra> | undefined;
-      const resultado = await runJuezVisual(rest, {
+    case "juez-visual":
+      return ejecutarJuezVisual(rest, {
         casosDir: CASOS_DIR,
+        reportsDir: REPORTS_DIR,
         capturar: capturarPaginaConAgentBrowser,
-        cliente: (peticion) => {
-          clienteReal ??= crearClienteDeepInfra();
-          return clienteReal(peticion);
-        },
+        cliente: crearClienteDeepInfra(),
       });
-      console.error(`Nota del juez visual: ${rutaRelativa(resultado.nota)}`);
-      console.error(`Captura: ${rutaRelativa(resultado.captura)}`);
-      return 0;
-    }
     case "report":
       runReport(rest);
       return 0;

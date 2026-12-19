@@ -1,9 +1,20 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { leerManifiestoCaptura } from "./captura-gold.js";
-import { cargarCaso } from "./caso-loader.js";
+import { cargarCaso, localizarCasoEn } from "./caso-loader.js";
 import type { ResultadoEjecucion } from "./ejecutar.js";
 import type { ClienteDeChat, ImagenParaElJuez } from "./juez-cliente.js";
+import { extraerObjetoJson, leerOpcionesJuez, mensajeDeError } from "./juez-comun.js";
+import { prepararPaginaParaCaptura } from "./pagina-para-captura.js";
+import { leerEjecucionDeCaso, REPORTS_DIR, rutaRelativa } from "./reportes.js";
 
 /**
  * Juez ayudante de visión (ticket 09, H3): captura la página generada de una
@@ -24,11 +35,19 @@ export type CapturadorDePagina = (
   destinoPng: string,
 ) => void | Promise<void>;
 
+export type PreparadorDePagina = (html: string, dirTrabajo: string) => string;
+
 export interface DepsJuezVisual {
   cliente: ClienteDeChat;
   capturar: CapturadorDePagina;
   /** Raíz del árbol de Casos; inyectable para los tests con fixtures. */
   casosDir: string;
+  /** Raíz de reportes por defecto; `--reports` la sobrescribe. */
+  reportsDir?: string;
+  /** Prepara la página renderizable; por defecto, build del starter. */
+  prepararPagina?: PreparadorDePagina;
+  /** Canal para anunciar la nota y la captura; por defecto, stderr. */
+  stderr?: (linea: string) => void;
 }
 
 export interface ResultadoJuezVisual {
@@ -42,82 +61,23 @@ interface PartesDeLaNota {
   loQueNoPuedoSaber: string;
 }
 
-function opcion(
-  args: string[],
-  nombre: string,
-  { valorObligatorio = false }: { valorObligatorio?: boolean } = {},
-): string | undefined {
-  const i = args.indexOf(nombre);
-  if (i === -1) return undefined;
-  const valor = args[i + 1];
-  if (valorObligatorio && (valor === undefined || valor.startsWith("--"))) {
-    throw new Error(`${nombre} necesita un valor`);
-  }
-  return valor;
-}
-
-function localizarCasoEn(casosDir: string, skill: string, id: string): string {
-  const skillDir = join(casosDir, skill);
-  if (!existsSync(skillDir)) {
-    throw new Error(`No existe el skill "${skill}" en el árbol de Casos (${skillDir})`);
-  }
-  for (const tipo of readdirSync(skillDir, { withFileTypes: true })) {
-    if (!tipo.isDirectory()) continue;
-    const candidato = join(skillDir, tipo.name, id);
-    if (existsSync(candidato)) return candidato;
-  }
-  throw new Error(
-    `No se encontró el Caso "${id}" para el skill "${skill}" bajo ${skillDir}`,
-  );
-}
-
-function leerEjecucion(
-  dirEjecuciones: string,
-  skill: string,
-  caso: string,
-  indicePedido: number | undefined,
-): { ruta: string; ejecucion: ResultadoEjecucion } {
-  if (!existsSync(dirEjecuciones)) {
-    throw new Error(`No hay Ejecuciones para ${skill}/${caso} en ${dirEjecuciones}`);
-  }
-  let path: string;
-  if (indicePedido !== undefined) {
-    path = join(dirEjecuciones, `${indicePedido}.json`);
-    if (!existsSync(path)) {
-      throw new Error(
-        `No existe la Ejecución ${indicePedido} de ${skill}/${caso} (${path})`,
-      );
-    }
-  } else {
-    const indices = readdirSync(dirEjecuciones, { withFileTypes: true })
-      .filter((entrada) => entrada.isFile() && /^\d+\.json$/.test(entrada.name))
-      .map((entrada) => Number(entrada.name.slice(0, -".json".length)));
-    if (indices.length === 0) {
-      throw new Error(`No hay Ejecuciones para ${skill}/${caso} en ${dirEjecuciones}`);
-    }
-    const ultimo = Math.max(...indices);
-    path = join(dirEjecuciones, `${ultimo}.json`);
-  }
-  try {
-    return {
-      ruta: path,
-      ejecucion: JSON.parse(readFileSync(path, "utf8")) as ResultadoEjecucion,
-    };
-  } catch (error) {
-    throw new Error(
-      `Ejecución inválida en ${path}: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
-}
-
 function elegirHtml(ejecucion: ResultadoEjecucion, ruta: string): string {
-  const claves = Object.keys(ejecucion.artefactos ?? {});
+  const artefactos = ejecucion.artefactos ?? {};
+  const claves = Object.keys(artefactos);
   if (claves.length === 0) {
     throw new Error(`La Ejecución ${ruta} no tiene Artefacto que capturar.`);
   }
-  const claveHtml = claves.find((clave) => clave.toLowerCase().endsWith(".html"));
-  const elegida = claveHtml ?? claves[0]!;
-  const html = ejecucion.artefactos[elegida];
+  const htmls = claves
+    .filter((clave) => clave.toLowerCase().endsWith(".html"))
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  if (htmls.length === 0) {
+    throw new Error(
+      `La Ejecución ${ruta} no tiene ningún Artefacto .html que capturar ` +
+        `(encontrados: ${claves.slice().sort().join(", ")}).`,
+    );
+  }
+  const elegida = htmls[0]!;
+  const html = artefactos[elegida];
   if (typeof html !== "string") {
     throw new Error(
       `La Ejecución ${ruta} no trae contenido para el Artefacto "${elegida}".`,
@@ -143,27 +103,6 @@ function promptUsuario(skill: string, caso: string, ancho: number): string {
     'En "loQueDifiere" señala las diferencias concretas por región: cabecera, rejilla, card y pie.',
     'En "loQueNoPuedoSaber" di lo que no se puede saber desde una captura.',
   ].join("\n");
-}
-
-function intentarJson(texto: string): unknown | undefined {
-  try {
-    return JSON.parse(texto) as unknown;
-  } catch {
-    return undefined;
-  }
-}
-
-function extraerJson(texto: string): unknown | undefined {
-  const cerca = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(texto);
-  if (cerca) return intentarJson(cerca[1]!.trim());
-  const directo = intentarJson(texto);
-  if (directo !== undefined) return directo;
-  const inicio = texto.indexOf("{");
-  const fin = texto.lastIndexOf("}");
-  if (inicio !== -1 && fin > inicio) {
-    return intentarJson(texto.slice(inicio, fin + 1));
-  }
-  return undefined;
 }
 
 function campoDeTexto(
@@ -225,7 +164,7 @@ function parsearRespuesta(texto: string): PartesDeLaNota {
       loQueNoPuedoSaber: "El modelo no devolvió texto.",
     };
   }
-  const json = extraerJson(limpio);
+  const json = extraerObjetoJson(limpio);
   if (json !== undefined) {
     const partes = partesDeJson(json);
     if (partes !== undefined) return partes;
@@ -238,10 +177,6 @@ function parsearRespuesta(texto: string): PartesDeLaNota {
     loQueNoPuedoSaber:
       "El modelo no devolvió las tres partes en el formato pedido; se muestra su respuesta tal cual en «Lo que difiere».",
   };
-}
-
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 function renderNota(datos: {
@@ -282,23 +217,11 @@ export async function runJuezVisual(
   args: string[],
   deps: DepsJuezVisual,
 ): Promise<ResultadoJuezVisual> {
-  const skill = opcion(args, "--skill", { valorObligatorio: true });
-  const id = opcion(args, "--case", { valorObligatorio: true });
-  if (skill === undefined || skill.length === 0) throw new Error("Falta --skill <skill>");
-  if (id === undefined || id.length === 0) throw new Error("Falta --case <caso>");
-  const ejecucionArg = opcion(args, "--ejecucion", { valorObligatorio: true });
-  const reportsArg = opcion(args, "--reports", { valorObligatorio: true });
-  let indicePedido: number | undefined;
-  if (ejecucionArg !== undefined) {
-    const n = Number(ejecucionArg);
-    if (!Number.isInteger(n) || n < 1) {
-      throw new Error(
-        `--ejecucion inválida: "${ejecucionArg}" (se esperaba un entero ≥ 1)`,
-      );
-    }
-    indicePedido = n;
-  }
-  const reportsDir = resolve(reportsArg ?? "reports");
+  const opciones = leerOpcionesJuez(args);
+  const { skill, caso: id } = opciones;
+  const reportsBase = resolve(deps.reportsDir ?? REPORTS_DIR);
+  const reportsDir =
+    opciones.reports === undefined ? reportsBase : resolve(opciones.reports);
 
   const carpetaCaso = localizarCasoEn(deps.casosDir, skill, id);
   const caso = cargarCaso(carpetaCaso);
@@ -333,11 +256,11 @@ export async function runJuezVisual(
     );
   }
 
-  const { ruta: ejecucionPath, ejecucion } = leerEjecucion(
-    join(reportsDir, "ejecuciones", skill, id),
+  const { path: ejecucionPath, ejecucion } = leerEjecucionDeCaso(
+    reportsDir,
     skill,
     id,
-    indicePedido,
+    opciones.ejecucion,
   );
   const html = elegirHtml(ejecucion, ejecucionPath);
 
@@ -348,12 +271,27 @@ export async function runJuezVisual(
   const capturaPng = join(dirVisual, "captura.png");
   mkdirSync(dirVisual, { recursive: true });
   writeFileSync(htmlPath, html, "utf8");
+
+  const prepararPagina = deps.prepararPagina ?? prepararPaginaParaCaptura;
+  const dirTrabajo = mkdtempSync(join(tmpdir(), "juez-visual-pagina-"));
   try {
-    await deps.capturar(htmlPath, ancho, capturaPng);
-  } catch (error) {
-    throw new Error(
-      `No se pudo capturar la página generada de ${skill}/${id}: ${mensajeDeError(error)}`,
-    );
+    let htmlPreparado: string;
+    try {
+      htmlPreparado = prepararPagina(html, dirTrabajo);
+    } catch (error) {
+      throw new Error(
+        `No se pudo preparar la página generada de ${skill}/${id}: ${mensajeDeError(error)}`,
+      );
+    }
+    try {
+      await deps.capturar(htmlPreparado, ancho, capturaPng);
+    } catch (error) {
+      throw new Error(
+        `No se pudo capturar la página generada de ${skill}/${id}: ${mensajeDeError(error)}`,
+      );
+    }
+  } finally {
+    rmSync(dirTrabajo, { recursive: true, force: true });
   }
   if (!existsSync(capturaPng)) {
     throw new Error(
@@ -397,4 +335,19 @@ export async function runJuezVisual(
   mkdirSync(dirname(notaPath), { recursive: true });
   writeFileSync(notaPath, nota, "utf8");
   return { nota: notaPath, captura: capturaPng };
+}
+
+/**
+ * Envoltorio de comando del juez visual: escribe la nota y anuncia las rutas por
+ * stderr, devolviendo 0 (salvo error, que lanza con mensaje claro).
+ */
+export async function ejecutarJuezVisual(
+  args: string[],
+  deps: DepsJuezVisual,
+): Promise<number> {
+  const resultado = await runJuezVisual(args, deps);
+  const anunciar = deps.stderr ?? console.error;
+  anunciar(`Nota del juez visual: ${rutaRelativa(resultado.nota)}`);
+  anunciar(`Captura: ${rutaRelativa(resultado.captura)}`);
+  return 0;
 }

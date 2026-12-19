@@ -61,6 +61,25 @@ function anclarChecks(checks: Check[], anclajes: Map<string, AnclaDeSkill>): Che
   });
 }
 
+/**
+ * Localiza la carpeta del Caso dentro de `<casosDir>/<skill>/<tipo>/<caso>`.
+ * Compartido por la CLI y los dos jueces ayudantes.
+ */
+export function localizarCasoEn(casosDir: string, skill: string, caso: string): string {
+  const skillDir = join(casosDir, skill);
+  if (!existsSync(skillDir)) {
+    throw new Error(`No existe el skill "${skill}" en el árbol de Casos (${skillDir})`);
+  }
+  for (const tipo of readdirSync(skillDir, { withFileTypes: true })) {
+    if (!tipo.isDirectory()) continue;
+    const candidato = join(skillDir, tipo.name, caso);
+    if (existsSync(candidato)) return candidato;
+  }
+  throw new Error(
+    `No se encontró el Caso "${caso}" para el skill "${skill}" bajo ${skillDir}`,
+  );
+}
+
 export function cargarCaso(dir: string): Caso {
   const partes = dir.replace(/\\/g, "/").split("/");
   const id = partes[partes.length - 1]!;

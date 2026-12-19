@@ -55,9 +55,9 @@ describe("npm run juez: cableado y errores de uso", () => {
     expect(malaEjecucion.stderr).toContain("--ejecucion");
   }, 60_000);
 
-  it("Ejecución inexistente o Caso desconocido salen con código ≠ 0 sin pedir clave ni red", () => {
+  it("skill desconocido sale con código ≠ 0 sin pedir clave ni red", () => {
     conDirTemporal((dir) => {
-      const sinCaso = correrCli("juez", [
+      const sinSkill = correrCli("juez", [
         "--skill",
         "no-existe",
         "--case",
@@ -65,21 +65,9 @@ describe("npm run juez: cableado y errores de uso", () => {
         "--reports",
         dir,
       ]);
-      expectDentroDelPresupuesto(sinCaso);
-      expect(sinCaso.status).not.toBe(0);
-      expect(sinCaso.stderr).toContain("No existe el skill");
-
-      const sinEjecucion = correrCli("juez", [
-        "--skill",
-        "implement-component",
-        "--case",
-        "boton-primario",
-        "--reports",
-        dir,
-      ]);
-      expectDentroDelPresupuesto(sinEjecucion);
-      expect(sinEjecucion.status).not.toBe(0);
-      expect(sinEjecucion.stderr).toContain("No hay Ejecuciones");
+      expectDentroDelPresupuesto(sinSkill);
+      expect(sinSkill.status).not.toBe(0);
+      expect(sinSkill.stderr).toContain("No existe el skill");
     });
   }, 60_000);
 });

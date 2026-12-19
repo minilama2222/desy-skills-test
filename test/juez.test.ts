@@ -17,8 +17,8 @@ import { LOCAL } from "../src/pin.js";
 import { REPO_ROOT } from "../src/repo.js";
 
 /**
- * Juez ayudante de texto (ticket 08). Todo corre sobre fixtures temporales y un
- * cliente de chat doble: sin red, sin SUT y sin tocar los árboles del repo.
+ * Juez ayudante (ticket 08). Todo corre sobre fixtures temporales y un cliente
+ * de chat doble: sin red, sin SUT y sin tocar los árboles del repo.
  */
 
 const DIRS: string[] = [];
@@ -576,6 +576,12 @@ describe("runJuez: nota de opinión del juez ayudante", () => {
     await expect(
       runJuez(["--skill", "skill-demo", "--case", "no-existe"], deps),
     ).rejects.toThrow(/No se encontró el Caso/);
+    await expect(
+      runJuez(
+        ["--skill", "skill-demo", "--case", "caso-demo", "--desconocida", "x"],
+        deps,
+      ),
+    ).rejects.toThrow(/Opción desconocida/);
     expect(peticiones).toHaveLength(0);
   });
 });
