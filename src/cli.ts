@@ -3,12 +3,15 @@ import {
   ANCHO_CAPTURA,
   asegurarCaptura,
   capturarConAgentBrowser,
+  capturarPaginaConAgentBrowser,
   leerManifiestoCaptura,
 } from "./captura-gold.js";
 import { CASOS_DIR, cargarCaso, cargarCasos } from "./caso-loader.js";
 import type { AnclaDeSkill, Assert, Caso, Check, ContradiccionDeSkill, TipoCaso } from "./caso.js";
 import { cuentaComoEntrega, ejecutarCaso, type ResultadoEjecucion } from "./ejecutar.js";
 import { grado } from "./grader.js";
+import { crearClienteDeepInfra } from "./juez-cliente.js";
+import { runJuezVisual } from "./juez-visual.js";
 import {
   problemasDeArbolLocalSucio,
   problemasDeVendorSucio,
@@ -61,7 +64,6 @@ import {
 import { construirInformeDeTasa, renderTasa } from "./tasa.js";
 import { renderSalud, saludDeEjecuciones } from "./salud.js";
 import { runJuez } from "./juez.js";
-import { crearClienteDeepInfra } from "./juez-cliente.js";
 import {
   cargarSetsDeTrigger,
   correrSetsDeTrigger,
@@ -92,6 +94,11 @@ function usage(): never {
       "  grade <id> <severity> <assert> [weight]  Puntúa un Check sobre Evidencia vacía.",
       "  load <ruta>  Carga un Caso desde su carpeta y muestra su JSON.",
       "  capturar-gold --skill <skill> --case <caso> [--url <url>]  Genera/valida la Captura de Gold (Gold-imagen) del Caso-página desde la URL viva.",
+      "  juez-visual --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>]",
+      "      Juez ayudante de visión (sólo Caso-página): captura la página generada a la",
+      "      anchura de gold.captura.json, la compara con el Gold-imagen y escribe una nota",
+      "      en <reports>/juez/<skill>/<caso>-visual.md junto a la captura. No puntúa ni",
+      "      entra en el gate; sale con 0 salvo error de uso.",
       "  report [--reports <dir>]  Agrega las Ejecuciones en JSON y renderiza el Scorecard.",
       "  tasa [--version <hash>] [--reports <dir>] [--modelo <id>] [--json]",
       "      Lee los scorecards de versión y da, por Caso, tasa de acierto, Wilson 95%,",
@@ -978,6 +985,20 @@ async function main(): Promise<number> {
     case "capturar-gold":
       runCapturarGold(rest);
       return 0;
+    case "juez-visual": {
+      let clienteReal: ReturnType<typeof crearClienteDeepInfra> | undefined;
+      const resultado = await runJuezVisual(rest, {
+        casosDir: CASOS_DIR,
+        capturar: capturarPaginaConAgentBrowser,
+        cliente: (peticion) => {
+          clienteReal ??= crearClienteDeepInfra();
+          return clienteReal(peticion);
+        },
+      });
+      console.error(`Nota del juez visual: ${rutaRelativa(resultado.nota)}`);
+      console.error(`Captura: ${rutaRelativa(resultado.captura)}`);
+      return 0;
+    }
     case "report":
       runReport(rest);
       return 0;

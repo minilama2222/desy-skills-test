@@ -272,6 +272,25 @@ export function capturarConAgentBrowser(
 }
 
 /**
+ * Captura un HTML local a `ancho` px con `agent-browser`, sin validar hojas de
+ * estilo locales. Es el adaptador real del juez visual (ticket 09): captura la
+ * página generada del Artefacto, que puede enlazar CSS del proyecto que no está
+ * junto al HTML temporal. Sigue la misma secuencia que la Captura de Gold.
+ */
+export function capturarPaginaConAgentBrowser(
+  htmlPath: string,
+  ancho: number,
+  destino: string,
+): void {
+  const proposito = "capturar la página generada del juez visual (ticket 09)";
+  const url = pathToFileURL(resolve(htmlPath)).href;
+  correrPara(proposito, "set", "viewport", String(ancho), "1080");
+  correrPara(proposito, "open", url);
+  correrPara(proposito, "screenshot", "--full", destino);
+  correrPara(proposito, "close");
+}
+
+/**
  * Lee las dimensiones de un PNG por su cabecera IHDR (firma de 8 bytes + IHDR:
  * longitud en 4, "IHDR" en 4, ancho en 4, alto en 4). Devuelve `undefined` si el
  * buffer no es un PNG válido o es demasiado corto — así un verificador puede
@@ -312,6 +331,10 @@ export function problemaDePng(
 }
 
 function correr(...args: string[]): void {
+  correrPara("generar la Captura de Gold (ver el ticket 06)", ...args);
+}
+
+function correrPara(proposito: string, ...args: string[]): void {
   // En Windows `agent-browser` se instala como shim .cmd/.ps1, no como .exe, y
   // spawnSync no lo resuelve para subcomandos (da ENOENT o cuelga). Vía
   // `cmd.exe /c` sí. `opencode` sí es un .exe y no lo necesita; aquí sí.
@@ -321,8 +344,7 @@ function correr(...args: string[]): void {
   const r = spawnSync(bin, argv, { encoding: "utf8" });
   if (r.error && (r.error as NodeJS.ErrnoException).code === "ENOENT") {
     throw new Error(
-      "No se encontró el binario `agent-browser`. Es necesario para generar la " +
-        "Captura de Gold (ver el ticket 06).",
+      `No se encontró el binario \`agent-browser\`. Es necesario para ${proposito}.`,
     );
   }
   if (r.status !== 0) {
