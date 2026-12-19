@@ -1,9 +1,17 @@
-import { pasaSostenido, type Scorecard, type VeredictoCaso } from "./scorecard.js";
+import {
+  estaRefinado,
+  pasaSostenido,
+  type Scorecard,
+  type VeredictoCaso,
+} from "./scorecard.js";
 import type {
   CorridaDeVersion,
   CuentasDeCaso,
   ScorecardDeVersion,
 } from "./versiones.js";
+import { intervaloDeWilson, type IntervaloDeWilson } from "./wilson.js";
+
+export { Z_95, intervaloDeWilson, type IntervaloDeWilson } from "./wilson.js";
 
 /**
  * La tasa de acierto con su intervalo (ticket 04, ADR-0024).
@@ -12,39 +20,6 @@ import type {
  * Recibe versiones ya leídas y devuelve el informe; el adaptador de la CLI es
  * quien resuelve rutas y escribe por consola.
  */
-
-/** El z de la normal estándar para un intervalo de confianza del 95%. */
-export const Z_95 = 1.96;
-
-/** Un intervalo en proporciones 0..1 (no en porcentaje). */
-export interface IntervaloDeWilson {
-  inferior: number;
-  superior: number;
-}
-
-/**
- * Intervalo de Wilson al 95% para `correctas` aciertos de `entregas` intentos
- * medidos (la tasa es `correctas / entregas`). Devuelve proporciones 0..1.
- *
- * Con `entregas <= 0` no hay observación: el intervalo vacío es `[0, 1]`, no
- * `NaN` ni una división por cero.
- */
-export function intervaloDeWilson(
-  correctas: number,
-  entregas: number,
-): IntervaloDeWilson {
-  if (entregas <= 0) return { inferior: 0, superior: 1 };
-  const z2 = Z_95 * Z_95;
-  const p = Math.min(1, Math.max(0, correctas / entregas));
-  const denominador = 1 + z2 / entregas;
-  const centro = (p + z2 / (2 * entregas)) / denominador;
-  const margen =
-    (Z_95 * Math.sqrt((p * (1 - p)) / entregas + z2 / (4 * entregas * entregas))) /
-    denominador;
-  const inferior = Math.max(0, centro - margen);
-  const superior = Math.min(1, centro + margen);
-  return { inferior, superior };
-}
 
 /**
  * Las **entregas que faltan** para que la cota inferior de Wilson al 95% llegue
@@ -71,28 +46,24 @@ export function entregasQueFaltan(correctas: number, entregas: number): number {
 
 /**
  * El nivel de un Caso según el ADR-0024: `sin datos` (sin cuentas o sin
- * entregas), `refinado` (≥10 entregas y cota inferior de Wilson ≥0,5),
- * `chequeo rápido` (dos corridas consecutivas PASA) o `sin nivel` (hay dato,
- * pero no cumple ninguno de los dos niveles).
+ * entregas), `refinado` (la regla de `estaRefinado`), `chequeo rápido` (la
+ * regla de `pasaSostenido`) o `sin nivel` (hay dato, pero no cumple ninguno de
+ * los dos niveles; no se disfraza de `sin datos` ni de `chequeo rápido`).
  */
 export type NivelDeCaso = "sin datos" | "sin nivel" | "chequeo rápido" | "refinado";
 
 /**
  * La regla de nivel de un Caso. Lee `CuentasDeCaso.entregas` —la misma
- * definición de entrega que usan el scorecard y el presupuesto— y delega el
- * chequeo rápido en `pasaSostenido` para que las dos reglas no diverjan.
+ * definición de entrega que usan el scorecard y el presupuesto— y delega cada
+ * nivel en su regla (`estaRefinado` y `pasaSostenido`) para que las dos se lean
+ * juntas y no puedan divergir.
  */
 export function nivelDeCaso(
   cuentas: Pick<CuentasDeCaso, "correctas" | "entregas"> | undefined,
   veredictos: readonly VeredictoCaso[] = [],
 ): NivelDeCaso {
   if (cuentas === undefined || cuentas.entregas <= 0) return "sin datos";
-  if (
-    cuentas.entregas >= 10 &&
-    intervaloDeWilson(cuentas.correctas, cuentas.entregas).inferior >= 0.5
-  ) {
-    return "refinado";
-  }
+  if (estaRefinado(cuentas)) return "refinado";
   if (pasaSostenido(veredictos).refinado) return "chequeo rápido";
   return "sin nivel";
 }

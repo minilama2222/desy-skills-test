@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CasoScorecard, Scorecard, SkillScorecard } from "../src/scorecard.js";
+import { estaRefinado, type CasoScorecard, type Scorecard, type SkillScorecard } from "../src/scorecard.js";
 import type {
   CorridaDeVersion,
   CuentasDeCaso,
@@ -54,6 +54,26 @@ describe("entregasQueFaltan: planificación, no predicción", () => {
   });
 });
 
+describe("estaRefinado: la regla de H1 (ADR-0024)", () => {
+  it("con ≥10 entregas y cota inferior de Wilson ≥0,5: 10/10 y 9/10 son refinado", () => {
+    expect(estaRefinado({ correctas: 10, entregas: 10 })).toBe(true);
+    expect(estaRefinado({ correctas: 9, entregas: 10 })).toBe(true);
+  });
+
+  it("8/10 no es refinado: su cota inferior (49,0%) queda por debajo de 0,5", () => {
+    expect(estaRefinado({ correctas: 8, entregas: 10 })).toBe(false);
+  });
+
+  it("3/3 y 6/6 no son refinado por faltar entregas, aunque acierten todo", () => {
+    expect(estaRefinado({ correctas: 3, entregas: 3 })).toBe(false);
+    expect(estaRefinado({ correctas: 6, entregas: 6 })).toBe(false);
+  });
+
+  it("0/0 no es refinado", () => {
+    expect(estaRefinado({ correctas: 0, entregas: 0 })).toBe(false);
+  });
+});
+
 describe("nivelDeCaso: los dos niveles del ADR-0024", () => {
   it("sin entregas no hay nivel: «sin datos»", () => {
     expect(nivelDeCaso(undefined, [])).toBe("sin datos");
@@ -86,6 +106,10 @@ describe("nivelDeCaso: los dos niveles del ADR-0024", () => {
     expect(nivelDeCaso({ correctas: 0, entregas: 3 }, ["SUSPENDE", "SUSPENDE"])).toBe(
       "sin nivel",
     );
+  });
+
+  it("si cumple los dos niveles, refinado manda sobre chequeo rápido", () => {
+    expect(nivelDeCaso({ correctas: 10, entregas: 10 }, ["PASA", "PASA"])).toBe("refinado");
   });
 });
 

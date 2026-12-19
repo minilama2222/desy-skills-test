@@ -369,6 +369,64 @@ describe("npm run tasa --json: forma cruda y estable", () => {
     });
   }, 60_000);
 
+  it("--json da los tres niveles pedidos: sin datos, chequeo rápido y refinado", () => {
+    conDirTemporal((dir) => {
+      escribirVersion(
+        dir,
+        version(
+          HASH_A,
+          [
+            skillScorecard("implement-component", [
+              "sin-dato",
+              "rapido",
+              "refinado",
+            ]),
+          ],
+          {
+            modelo: MODELO_1214,
+            corridas: [
+              corrida(
+                MODELO_1214,
+                "implement-component/rapido",
+                "PASA",
+                cuentas({ correctas: 3, entregas: 3 }),
+              ),
+              corrida(
+                MODELO_1214,
+                "implement-component/rapido",
+                "PASA",
+                cuentas({ correctas: 3, entregas: 3 }),
+              ),
+              corrida(
+                MODELO_1214,
+                "implement-component/refinado",
+                "PASA",
+                cuentas({ correctas: 10, entregas: 10 }),
+              ),
+            ],
+          },
+        ),
+      );
+
+      const r = correr(["--reports", dir, "--json"]);
+
+      expect(r.status, r.stderr).toBe(0);
+      const json = JSON.parse(r.stdout) as {
+        versiones: {
+          skills: { casos: { caso: string; nivel: string }[] }[];
+        }[];
+      };
+      const niveles = Object.fromEntries(
+        json.versiones[0]!.skills[0]!.casos.map((caso) => [caso.caso, caso.nivel]),
+      );
+      expect(niveles).toEqual({
+        "sin-dato": "sin datos",
+        rapido: "chequeo rápido",
+        refinado: "refinado",
+      });
+    });
+  }, 60_000);
+
   it("sin versiones también emite JSON válido y sale con 0", () => {
     conDirTemporal((dir) => {
       const r = correr(["--reports", dir, "--json"]);

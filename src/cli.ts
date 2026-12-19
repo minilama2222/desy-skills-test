@@ -458,9 +458,10 @@ async function runCasos(args: string[]): Promise<number> {
  * Una suite sobre un contenido ya medido **no borra** la medida anterior: es la
  * misma versión, así que las cuentas nuevas sustituyen a las viejas en `skills`
  * pero la corrida vieja queda en `corridas` (ticket 23). Sin ese historial, dos
- * corridas seguidas del mismo árbol dejaban una sola y el criterio de refinado
- * del ADR-0014 no tenía de dónde leer. No se versiona en el directorio de la
- * suite, sino en uno fijo del repo: el diff busca por hash, no por la ruta.
+ * corridas seguidas del mismo árbol dejaban una sola y el chequeo rápido del
+ * ADR-0024 (dos corridas consecutivas PASA, ADR-0014) no tenía de dónde leer.
+ * No se versiona en el directorio de la suite, sino en uno fijo del repo: el
+ * diff busca por hash, no por la ruta.
  */
 function escribirVersionDeLaCorrida(scorecard: Scorecard): string | undefined {
   if (scorecard.arbolHash === undefined) {

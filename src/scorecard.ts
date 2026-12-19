@@ -4,6 +4,8 @@ import type { Grade } from "./grader.js";
 import type { Pin } from "./pin.js";
 import { LOCAL, esPinLocal } from "./pin.js";
 import type { PinDelStarter } from "./scaffold-pin.js";
+import type { CuentasDeCaso } from "./versiones.js";
+import { intervaloDeWilson } from "./wilson.js";
 
 /**
  * El veredicto agregado de un Caso (ADR-0007): el Grade de una Ejecución no es
@@ -228,13 +230,16 @@ function veredictoDe(ejecuciones: ResultadoEjecucion[]): VeredictoCaso {
 }
 
 /**
- * Regla: ¿está **refinada** una versión de skill? Dos corridas **consecutivas**
- * del mismo Caso, contadas por separado, y las dos PASA (ADR-0014). Una sola
- * corrida PASA con una entrega de tres significa «acertó una vez», que es
- * exactamente la conclusión que hacía desconfiar del scorecard.
+ * Regla del **chequeo rápido** (ADR-0024): dos corridas **consecutivas** del
+ * mismo Caso, contadas por separado, y las dos PASA (ADR-0014). Es el nivel
+ * barato y el que sigue leyendo el gate; no es la definición de «refinado»
+ * —esa es `estaRefinado`—: una sola corrida PASA con una entrega de tres
+ * significa «acertó una vez», y dos verdes no demuestran una tasa.
  *
- * Vive aquí y no en el scorecard porque el scorecard agrega **una** suite: esta
- * regla compara dos, y por eso depende del versionado de scorecards (ticket 09).
+ * El campo `refinado` del retorno conserva su nombre por compatibilidad; lo que
+ * declara es el chequeo rápido. Vive aquí y no en el scorecard porque el
+ * scorecard agrega **una** suite: esta regla compara dos, y por eso depende del
+ * versionado de scorecards (ticket 09).
  */
 export function pasaSostenido(
   veredictos: readonly VeredictoCaso[],
@@ -245,13 +250,33 @@ export function pasaSostenido(
       motivo: `hacen falta dos corridas consecutivas y hay ${veredictos.length}`,
     };
   }
-  // Sólo las dos últimas importan: refinado es «ahora pasa, y ya pasaba antes».
+  // Sólo las dos últimas importan: el chequeo rápido es «ahora pasa, y ya pasaba antes».
   const [penultima, ultima] = veredictos.slice(-2);
   if (penultima === "PASA" && ultima === "PASA") {
     return { refinado: true, motivo: "las dos últimas corridas PASA" };
   }
   const fallo = ultima !== "PASA" ? ultima : penultima;
   return { refinado: false, motivo: `la última corrida que no pasa es ${fallo}` };
+}
+
+/**
+ * Regla de **refinado** (ADR-0024): un Caso está refinado cuando acumula al
+ * menos 10 entregas y la cota inferior de su intervalo de Wilson al 95% es
+ * ≥ 0,5. Lee las cuentas acumuladas de la misma versión y modelo; la entrega
+ * es la de `CuentasDeCaso`, la misma que usan el scorecard y la tasa.
+ *
+ * Con 10 entregas, 9/10 (cota 59,6%) sí y 8/10 (cota 49,0%) no. Con menos de
+ * 10 entregas nunca se declara, aunque se acierte todo: 3/3 tiene cota 43,8%.
+ * Vive junto a `pasaSostenido` para que las dos reglas no puedan divergir en la
+ * definición de entrega.
+ */
+export function estaRefinado(
+  cuentas: Pick<CuentasDeCaso, "correctas" | "entregas">,
+): boolean {
+  return (
+    cuentas.entregas >= 10 &&
+    intervaloDeWilson(cuentas.correctas, cuentas.entregas).inferior >= 0.5
+  );
 }
 
 function fallosDe(ejecuciones: ResultadoEjecucion[]): CasoScorecard["fallos"] {
