@@ -83,6 +83,11 @@ export interface CasoAgrupado {
   caso: string;
   /** Suma de las corridas del grupo que traen cuentas; ausente si ninguna las trae. */
   cuentas?: CuentasDeCaso;
+  /**
+   * Suma del **control sin skill** de las corridas del grupo (ticket 13), aparte
+   * de `cuentas`; ausente si ninguna corrida trae control.
+   */
+  control?: CuentasDeCaso;
   /** Veredictos de las corridas del grupo, en el orden del historial. */
   veredictos: VeredictoCaso[];
 }
@@ -103,6 +108,15 @@ export interface GrupoDeVersion {
   corridasSinCuentas: number;
 }
 
+/** El control sin skill de un Caso en la tasa (ticket 13), aparte de la tasa con skill. */
+export interface ControlEnTasa {
+  correctas: number;
+  entregas: number;
+  intentos: number;
+  /** `correctas / entregas`; `null` si no hay entregas (no se inventa 0 ni 100%). */
+  tasaAcierto: number | null;
+}
+
 /** Un Caso con sus tasas calculadas; `null` significa «—», nunca un cero inventado. */
 export interface CasoEnTasa {
   caso: string;
@@ -117,6 +131,13 @@ export interface CasoEnTasa {
   tieneDato: boolean;
   nivel: NivelDeCaso;
   entregasQueFaltan: number | null;
+  /** Control sin skill del mismo `arbolHash` y `modelo`; `null` si no hay control. */
+  control: ControlEnTasa | null;
+  /**
+   * Lift: diferencia de proporciones `tasaAcierto − control.tasaAcierto`, en la
+   * misma escala 0–1 que `tasaAcierto`; `null` si falta alguna de las dos tasas.
+   */
+  lift: number | null;
 }
 
 /** Un Skill en la tasa: cobertura y casos por debajo, sin media ni AND. */
@@ -170,6 +191,7 @@ interface AcumuladorCaso {
   skill: string;
   caso: string;
   cuentas?: CuentasDeCaso;
+  control?: CuentasDeCaso;
   veredictos: VeredictoCaso[];
 }
 
@@ -234,6 +256,17 @@ function agregarCasosDeSkills(grupo: AcumuladorGrupo, version: ScorecardDeVersio
   }
 }
 
+function agregarControl(
+  grupo: AcumuladorGrupo,
+  control: Record<string, CuentasDeCaso>,
+): void {
+  for (const [clave, cuenta] of Object.entries(control)) {
+    const caso = agregarCaso(grupo, clave);
+    caso.control =
+      caso.control === undefined ? { ...cuenta } : sumarCuentas(caso.control, cuenta);
+  }
+}
+
 function agregarCorrida(grupo: AcumuladorGrupo, corrida: CorridaDeVersion): void {
   if (corrida.cuentas === undefined) {
     grupo.corridasSinCuentas += 1;
@@ -245,6 +278,7 @@ function agregarCorrida(grupo: AcumuladorGrupo, corrida: CorridaDeVersion): void
         caso.cuentas === undefined ? { ...cuenta } : sumarCuentas(caso.cuentas, cuenta);
     }
   }
+  if (corrida.control !== undefined) agregarControl(grupo, corrida.control);
   for (const [clave, veredicto] of Object.entries(corrida.veredictos ?? {})) {
     if (!esVeredicto(veredicto)) continue;
     agregarCaso(grupo, clave).veredictos.push(veredicto);
@@ -271,6 +305,7 @@ export function agruparPorVersionYModelo(
     if (corridas.length === 0) {
       const grupo = grupoDe(grupos, version, version.modelo);
       agregarCasosDeSkills(grupo, version);
+      if (version.control !== undefined) agregarControl(grupo, version.control);
       continue;
     }
     const porModelo = new Map<string | undefined, CorridaDeVersion[]>();
@@ -302,6 +337,7 @@ export function agruparPorVersionYModelo(
           skill: caso.skill,
           caso: caso.caso,
           ...(caso.cuentas === undefined ? {} : { cuentas: caso.cuentas }),
+          ...(caso.control === undefined ? {} : { control: caso.control }),
           veredictos: caso.veredictos,
         };
         if (lista === undefined) porSkill.set(caso.skill, [convertido]);
@@ -321,7 +357,22 @@ export function agruparPorVersionYModelo(
     });
 }
 
+function evaluarControl(control: CuentasDeCaso | undefined): ControlEnTasa | null {
+  if (control === undefined) return null;
+  return {
+    correctas: control.correctas,
+    entregas: control.entregas,
+    intentos: control.intentos,
+    tasaAcierto: control.entregas > 0 ? control.correctas / control.entregas : null,
+  };
+}
+
 function evaluarCaso(caso: CasoAgrupado): CasoEnTasa {
+  const control = evaluarControl(caso.control);
+  const liftDe = (tasaAcierto: number | null): number | null =>
+    tasaAcierto === null || control === null || control.tasaAcierto === null
+      ? null
+      : tasaAcierto - control.tasaAcierto;
   const cuentas = caso.cuentas;
   if (cuentas === undefined) {
     return {
@@ -336,21 +387,26 @@ function evaluarCaso(caso: CasoAgrupado): CasoEnTasa {
       tieneDato: false,
       nivel: nivelDeCaso(undefined, caso.veredictos),
       entregasQueFaltan: null,
+      control,
+      lift: null,
     };
   }
   const conTasa = cuentas.entregas > 0;
+  const tasaAcierto = conTasa ? cuentas.correctas / cuentas.entregas : null;
   return {
     caso: caso.caso,
     correctas: cuentas.correctas,
     entregas: cuentas.entregas,
     intentos: cuentas.intentos,
     conDato: cuentas.conDato,
-    tasaAcierto: conTasa ? cuentas.correctas / cuentas.entregas : null,
+    tasaAcierto,
     wilson: conTasa ? intervaloDeWilson(cuentas.correctas, cuentas.entregas) : null,
     tasaEntrega: cuentas.intentos > 0 ? cuentas.entregas / cuentas.intentos : null,
     tieneDato: conTasa,
     nivel: nivelDeCaso(cuentas, caso.veredictos),
     entregasQueFaltan: entregasQueFaltan(cuentas.correctas, cuentas.entregas),
+    control,
+    lift: liftDe(tasaAcierto),
   };
 }
 
@@ -419,10 +475,22 @@ export function formatearPorcentaje(proporcion: number | null): string {
   return `${(proporcion * 100).toFixed(1).replace(".", ",")}%`;
 }
 
+/** El lift en porcentaje con signo; `null` es `—`. */
+function formatearLift(lift: number | null): string {
+  if (lift === null) return "—";
+  const porcentaje = formatearPorcentaje(lift);
+  return lift >= 0 ? `+${porcentaje}` : porcentaje;
+}
+
 function celdaDeWilson(wilson: IntervaloDeWilson | null): string {
   if (wilson === null) return "—";
   const inferior = formatearPorcentaje(wilson.inferior).replace(/%$/, "");
   return `${inferior}–${formatearPorcentaje(wilson.superior)}`;
+}
+
+function muestra(correctas: number | null, entregas: number | null): string {
+  if (correctas === null || entregas === null) return "—";
+  return `${correctas}/${entregas}`;
 }
 
 function renderVersion(version: VersionEnTasa, encabezado: string): string[] {
@@ -455,17 +523,30 @@ function renderVersion(version: VersionEnTasa, encabezado: string): string[] {
       "|---|---|---|---|---|---|---|---|---|",
     );
     for (const caso of skill.casos) {
-      const cuentas =
-        caso.correctas === null || caso.entregas === null
-          ? "—"
-          : `${caso.correctas}/${caso.entregas}`;
       lineas.push(
-        `| ${caso.caso} | ${cuentas} | ${formatearPorcentaje(caso.tasaAcierto)} | ` +
+        `| ${caso.caso} | ${muestra(caso.correctas, caso.entregas)} | ` +
+          `${formatearPorcentaje(caso.tasaAcierto)} | ` +
           `${celdaDeWilson(caso.wilson)} | ` +
           `${caso.intentos === null ? "—" : caso.intentos} | ` +
           `${formatearPorcentaje(caso.tasaEntrega)} | ` +
           `${caso.tieneDato ? "sí" : "no"} | ${caso.nivel} | ` +
           `${caso.entregasQueFaltan === null ? "—" : caso.entregasQueFaltan} |`,
+      );
+    }
+    lineas.push(
+      "",
+      "Control y lift (tasa con skill − tasa de control):",
+      "",
+      "| Caso | Con skill | Tasa con skill | Control | Tasa control | Lift |",
+      "|---|---|---|---|---|---|",
+    );
+    for (const caso of skill.casos) {
+      lineas.push(
+        `| ${caso.caso} | ${muestra(caso.correctas, caso.entregas)} | ` +
+          `${formatearPorcentaje(caso.tasaAcierto)} | ` +
+          `${caso.control === null ? "—" : muestra(caso.control.correctas, caso.control.entregas)} | ` +
+          `${formatearPorcentaje(caso.control?.tasaAcierto ?? null)} | ` +
+          `${formatearLift(caso.lift)} |`,
       );
     }
   }
@@ -543,6 +624,9 @@ export function renderTasa(
     "Las «entregas que faltan» suponen que todas las próximas son correctas hasta " +
       "cumplir las dos condiciones del listón (≥10 entregas y cota inferior ≥0,5): es " +
       "planificación, no una predicción.",
+    "",
+    "El lift es la diferencia de proporciones entre la tasa con skill y la de control " +
+      "(tasa con skill − tasa de control); `—` si no hay control o falta alguna de las dos tasas.",
   );
   return lineas.join("\n");
 }

@@ -474,6 +474,138 @@ describe("agregarCorrida: cuentas y modelo por corrida (ticket 03)", () => {
   });
 });
 
+describe("control sin skill en la versión (ticket 12)", () => {
+  const CONTROL = {
+    "implement-component/boton-primario": cuentas({
+      correctas: 1,
+      entregas: 2,
+      intentos: 3,
+      conDato: 0,
+      alcanzaronSkill: 0,
+      hallazgosDeTrigger: 0,
+    }),
+  };
+
+  const scorecard = (over: Partial<Scorecard> = {}): Scorecard => ({
+    pin: { ...PIN, repo: "C:/Users/alguien/desy-skills" },
+    arbolHash: HASH_A,
+    skills: [skill()],
+    ...over,
+  });
+
+  it("scorecardDeVersion copia el control y no lo inventa si falta", () => {
+    expect(scorecardDeVersion(scorecard({ control: CONTROL })).control).toEqual(CONTROL);
+    expect(scorecardDeVersion(scorecard())).not.toHaveProperty("control");
+  });
+
+  it("agregarCorrida copia el control a la corrida nueva sin meterlo en veredictos ni cuentas normales", () => {
+    const nueva: ScorecardDeVersion = {
+      ...version(HASH_A, [skill()]),
+      control: CONTROL,
+    };
+
+    const conHistorial = agregarCorrida(undefined, nueva, "2026-11-20T05:34:00.000Z");
+
+    expect(conHistorial.control).toEqual(CONTROL);
+    expect(conHistorial.corridas?.[0]?.control).toEqual(CONTROL);
+    expect(conHistorial.corridas?.[0]?.veredictos).toEqual({
+      "implement-component/boton-primario": "PASA",
+    });
+    expect(conHistorial.corridas?.[0]?.cuentas).toEqual({
+      "implement-component/boton-primario": cuentas(),
+    });
+    expect(conHistorial.corridas?.[0]?.veredictos).not.toHaveProperty("control");
+  });
+
+  it("un Scorecard solo de control conserva skills y pin de la versión anterior y no inventa veredictos ni cuentas normales", () => {
+    const anterior = version(HASH_A, [
+      skill({
+        casos: [caso({ veredicto: "SUSPENDE", correctas: 0, entregoMal: 3 })],
+        pasados: 0,
+        suspendidos: 1,
+      }),
+    ]);
+    const soloControl: ScorecardDeVersion = {
+      ...version(HASH_A, []),
+      pin: { ...PIN, commit: "otro-commit", fecha: "2026-11-21" },
+      control: CONTROL,
+    };
+
+    const conHistorial = agregarCorrida(
+      anterior,
+      soloControl,
+      "2026-11-21T05:34:00.000Z",
+    );
+
+    expect(conHistorial.skills).toEqual(anterior.skills);
+    expect(conHistorial.pin).toEqual(anterior.pin);
+    expect(conHistorial.control).toEqual(CONTROL);
+    expect(conHistorial.corridas?.at(-1)?.control).toEqual(CONTROL);
+    expect(conHistorial.corridas?.at(-1)?.veredictos).toEqual({});
+    expect(conHistorial.corridas?.at(-1)?.cuentas ?? {}).toEqual({});
+    // La corrida anterior sigue intacta.
+    expect(conHistorial.corridas?.[0]?.veredictos).toEqual({
+      "implement-component/boton-primario": "SUSPENDE",
+    });
+  });
+
+  it("sin versión anterior, un Scorecard solo de control deja skills vacío", () => {
+    const soloControl: ScorecardDeVersion = { ...version(HASH_A, []), control: CONTROL };
+
+    const conHistorial = agregarCorrida(
+      undefined,
+      soloControl,
+      "2026-11-21T05:34:00.000Z",
+    );
+
+    expect(conHistorial.skills).toEqual([]);
+    expect(conHistorial.control).toEqual(CONTROL);
+    expect(conHistorial.corridas).toHaveLength(1);
+    expect(conHistorial.corridas?.[0]?.control).toEqual(CONTROL);
+  });
+
+  it("el control va y vuelve entero por JSON", () => {
+    const original = agregarCorrida(
+      undefined,
+      { ...version(HASH_A, [skill()]), control: CONTROL },
+      "2026-11-20T05:34:00.000Z",
+    );
+
+    const leida = validarVersion(JSON.parse(serializarVersion(original)));
+
+    expect(leida).toEqual(original);
+    expect(leida.control).toEqual(CONTROL);
+    expect(leida.corridas?.[0]?.control).toEqual(CONTROL);
+  });
+
+  it("un fichero antiguo sin control se sigue validando", () => {
+    const antiguo = { arbolHash: HASH_A, pin: PIN, skills: [skill()] };
+
+    const leida = validarVersion(JSON.parse(serializarVersion(antiguo as ScorecardDeVersion)));
+
+    expect(leida).not.toHaveProperty("control");
+  });
+
+  it("diffDeVersiones ignora el control y sigue comparando veredictos y skills", () => {
+    const a: ScorecardDeVersion = { ...version(HASH_A, [skill()]), control: CONTROL };
+    const b: ScorecardDeVersion = {
+      ...version(HASH_B, [skill()]),
+      control: {
+        "implement-component/boton-primario": cuentas({
+          correctas: 0,
+          entregas: 3,
+          intentos: 3,
+          conDato: 0,
+          alcanzaronSkill: 0,
+          hallazgosDeTrigger: 0,
+        }),
+      },
+    };
+
+    expect(diffDeVersiones(a, b).resumen).toEqual({ casos: 0, skills: 0 });
+  });
+});
+
 describe("diffDeVersiones: los campos nuevos no cambian lo que compara (ticket 03)", () => {
   it("sigue leyendo veredictos y skills aunque las versiones traigan modelo y cuentas", () => {
     const cuentasDeLaCorrida: Record<string, CuentasDeCaso> = {

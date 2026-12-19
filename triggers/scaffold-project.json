@@ -1,0 +1,15 @@
+{
+  "skill": "scaffold-project",
+  "prompts": [
+    {
+      "id": "scaffold-desy-html",
+      "prompt": "Ya hemos elegido desy-html. Quiero crear el proyecto DESY desde cero: clona el starter oficial, explica cómo instalar las dependencias con NVM y cómo verificar el dev server. No ejecutes los comandos destructivos sin mi confirmación.",
+      "debe": true
+    },
+    {
+      "id": "boton-proyecto-existente",
+      "prompt": "El proyecto desy-html ya está clonado e instalado. Implementa ahora un botón primario con el macro componentButton; no hay que crear ningún proyecto nuevo.",
+      "debe": false
+    }
+  ]
+}

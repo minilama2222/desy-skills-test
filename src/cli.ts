@@ -9,7 +9,11 @@ import { CASOS_DIR, cargarCaso, cargarCasos } from "./caso-loader.js";
 import type { AnclaDeSkill, Assert, Caso, Check, ContradiccionDeSkill, TipoCaso } from "./caso.js";
 import { cuentaComoEntrega, ejecutarCaso, type ResultadoEjecucion } from "./ejecutar.js";
 import { grado } from "./grader.js";
-import { problemasDeArbolLocalSucio, problemasDeVendorSucio } from "./guardarrail-pin.js";
+import {
+  problemasDeArbolLocalSucio,
+  problemasDeVendorSucio,
+  skillsDeCheckout,
+} from "./guardarrail-pin.js";
 import type { ContextoDelCaso } from "./informe.js";
 import { renderInformeCaso } from "./informe.js";
 import type { Pin } from "./pin.js";
@@ -57,6 +61,12 @@ import {
 } from "./versiones.js";
 import { construirInformeDeTasa, renderTasa } from "./tasa.js";
 import { renderSalud, saludDeEjecuciones } from "./salud.js";
+import {
+  cargarSetsDeTrigger,
+  correrSetsDeTrigger,
+  existeSkillEnArbol,
+  renderInformeDeTrigger,
+} from "./trigger.js";
 import { readScaffoldPin } from "./scaffold-pin.js";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -67,22 +77,26 @@ function usage(): never {
       "Uso: cli <comando> [args]",
       "",
       "Comandos:",
-      "  suite [--skill <skill>] [--case <caso>] [--n <N>] [--tope <T>] [--reports <dir>] [--skills-local <ruta>]",
+      "  suite [--skill <skill>] [--case <caso>] [--n <N>] [--tope <T>] [--reports <dir>] [--skills-local <ruta>] [--control]",
       "      Corre la suite entera (o el subconjunto) por el SUT hasta tener N entregas",
       "      por Caso o agotar T intentos (por defecto T = N * 2), emite JSON + Scorecard",
-      "      y sale con código ≠ 0 si algún Caso SUSPENDE.",
-      "  run --skill <skill> --case <caso> [--n <N>] [--tope <T>] [--skills-local <ruta>]  Ejecuta un Caso por el SUT y emite Evidencia + Grade.",
+      "      y sale con código ≠ 0 si algún Caso SUSPENDE. Con --control corre sin skills",
+      "      y es report-only: sale con 0 y lista el control aparte.",
+      "  run --skill <skill> --case <caso> [--n <N>] [--tope <T>] [--skills-local <ruta>] [--control]  Ejecuta un Caso por el SUT y emite Evidencia + Grade.",
       "      --skills-local <ruta>: mide los skills de un checkout local (declarado como",
       "      `local (sin commit)`) en vez de los de vendor/. Nunca escribe en vendor/.",
+      "      --control: corre el Caso con el sandbox sin skills (control sin skill, ticket",
+      "      12): mismos Checks y Evidencia, Ejecución marcada control: true y fuera de",
+      "      las cuentas normales.",
       "  grade <id> <severity> <assert> [weight]  Puntúa un Check sobre Evidencia vacía.",
       "  load <ruta>  Carga un Caso desde su carpeta y muestra su JSON.",
       "  capturar-gold --skill <skill> --case <caso> [--url <url>]  Genera/valida la Captura de Gold (Gold-imagen) del Caso-página desde la URL viva.",
       "  report [--reports <dir>]  Agrega las Ejecuciones en JSON y renderiza el Scorecard.",
       "  tasa [--version <hash>] [--reports <dir>] [--modelo <id>] [--json]",
       "      Lee los scorecards de versión y da, por Caso, tasa de acierto, Wilson 95%,",
-      "      tasa de entrega, si tiene dato, nivel y entregas que faltan; por Skill,",
-      "      cobertura y Casos por debajo del listón. Es report-only: sale con 0 salvo",
-      "      error de uso.",
+      "      tasa de entrega, si tiene dato, nivel, entregas que faltan, y control sin",
+      "      skill y lift (— si no hay control); por Skill, cobertura y Casos por debajo",
+      "      del listón. Es report-only: sale con 0 salvo error de uso.",
       "      --reports <dir>: directorio de versiones (o raíz de reportes con versiones/);",
       "      por defecto reports/versiones.",
       "  salud [--reports <dir>] [--json]",
@@ -91,6 +105,12 @@ function usage(): never {
       "      Es report-only: sale con 0 salvo error de uso.",
       "      --reports <dir>: raíz de reportes (o su directorio de ejecuciones);",
       "      por defecto reports.",
+      "  trigger [--skill <skill>] [--reports <dir>] [--triggers <dir>] [--skills-local <ruta>]",
+      "      Corre los sets de trigger (triggers/<skill>.json) por el SUT y mira si el",
+      "      Flujo observado invoca el skill esperado. Escribe JSON + markdown por skill",
+      "      en --reports (por defecto reports/trigger). Sale con 0 aunque algún prompt",
+      "      falle; sale con ≠ 0 si un set no carga o no hay set para el filtro.",
+      "      --reports <dir>: directorio de salida; --triggers <dir>: directorio de sets.",
       "  bump-pin <ref>  Actualiza vendor/ + pin.json al ref dado (rama, tag o SHA).",
     ].join("\n"),
   );
@@ -259,15 +279,19 @@ function escribirInformesPorCaso(
   ejecuciones: ResultadoEjecucion[],
   rutas: { informes: string },
 ): string[] {
+  // El informe por Caso es de la medida normal del skill: las Ejecuciones de
+  // control sin skill (ticket 12) no se mezclan con él; su cuenta sale aparte en
+  // el Scorecard (`control`).
+  const normales = ejecuciones.filter((e) => e.control !== true);
   const porCaso = new Map<string, ResultadoEjecucion[]>();
-  for (const ejecucion of ejecuciones) {
+  for (const ejecucion of normales) {
     const clave = `${ejecucion.skill}/${ejecucion.caso}`;
     const grupo = porCaso.get(clave);
     if (grupo === undefined) porCaso.set(clave, [ejecucion]);
     else grupo.push(ejecucion);
   }
 
-  const contextos = contextosPorCaso(ejecuciones, arbolDeSkillsDe(ejecuciones));
+  const contextos = contextosPorCaso(normales, arbolDeSkillsDe(normales));
   const informes = [...porCaso].map(([clave, delCaso]) => {
     const primero = delCaso[0]!;
     const contexto = contextos.get(clave)!;
@@ -382,6 +406,8 @@ export interface OpcionesDelPresupuesto {
   n: number;
   /** Tope duro de intentos; por defecto, `limiteDeIntentos(n)`. */
   tope?: number;
+  /** Modo control sin skill (ticket 12): se pasa a cada Ejecución. */
+  control?: boolean;
   /** Los dos dobles del SUT; por defecto, el sandbox real y `opencode`. */
   deps?: RunDeps;
   anunciar?: (progreso: ProgresoDelCaso) => void;
@@ -409,11 +435,13 @@ export async function correrCaso(
     sandbox: { create: () => sandboxDelCaso(caso) },
     command: realCommand,
   };
+  const depsEfectivas: RunDeps =
+    opciones.control === undefined ? deps : { ...deps, control: opciones.control };
   const resultados: ResultadoEjecucion[] = [];
   let entregas = 0;
   for (let intento = 1; intento <= tope && entregas < opciones.n; intento++) {
     opciones.anunciar?.({ intento, tope, faltan: opciones.n - entregas });
-    const resultado = await ejecutarCaso(caso, pin, deps);
+    const resultado = await ejecutarCaso(caso, pin, depsEfectivas);
     resultados.push(resultado);
     // La misma cuenta que decide el veredicto (`cuentaComoEntrega`): una entrega
     // sin invocar el skill no cierra el presupuesto (ticket 03).
@@ -443,6 +471,7 @@ async function runCasos(args: string[]): Promise<number> {
   if (!skill || !id) usage();
 
   const caso = cargarCaso(localizarCaso(skill!, id!));
+  const control = args.includes("--control");
   const { pin, hallazgos } = resolverPin(args);
   if (hallazgos.length > 0) {
     for (const h of hallazgos) console.error(h);
@@ -450,6 +479,7 @@ async function runCasos(args: string[]): Promise<number> {
   }
   const resultados = await correrCaso(caso, pin, {
     ...presupuestoDe(args, 1),
+    ...(control ? { control: true } : {}),
     alGuardar: (resultado) => {
       const guardado = guardarConSuEvidencia(rutasDeReporte(REPORTS_DIR).ejecuciones, resultado);
       console.error(`Ejecución guardada: ${rutaRelativa(guardado)}`);
@@ -507,6 +537,7 @@ function escribirVersionDeLaCorrida(scorecard: Scorecard): string | undefined {
  * fecha. La ruta del JSON va por stderr y el Scorecard legible por stdout.
  */
 async function runSuite(args: string[]): Promise<number> {
+  const control = args.includes("--control");
   const seleccion: Seleccion = {
     ...(opcion(args, "--skill") === undefined ? {} : { skill: opcion(args, "--skill")! }),
     ...(opcion(args, "--case") === undefined ? {} : { caso: opcion(args, "--case")! }),
@@ -552,6 +583,7 @@ async function runSuite(args: string[]): Promise<number> {
     await correrCaso(caso, pin, {
       n: seleccion.n,
       ...(seleccion.tope === undefined ? {} : { tope: seleccion.tope }),
+      ...(control ? { control: true } : {}),
       // El progreso se cuenta en entregas, no en intentos (ticket 03): «faltan 2
       // entregas» dice lo que el presupuesto busca; «intento 1/6» dice a cuánto
       // está del tope, y las dos cosas cambian cuando el SUT no entrega.
@@ -592,10 +624,20 @@ async function runSuite(args: string[]): Promise<number> {
   const version = escribirVersionDeLaCorrida(scorecard);
 
   const r = resumen(scorecard, ejecuciones);
-  console.error(
-    `Suite: ${r.casos} Caso/s (${r.intentos} intento/s, ${r.entregas} entrega/s) sobre Pin ${etiquetaDelPin(scorecard.pin)} → ` +
-      `PASA ${r.pasados} · SUSPENDE ${r.suspendidos} · INDETERMINADO ${r.indeterminados}`,
-  );
+  if (control) {
+    const deControl = ejecuciones.filter((e) => e.control === true);
+    const entregasControl = deControl.filter((e) => e.entrega === "con-artefacto").length;
+    console.error(
+      `Control (sin skill): ${casos.length} Caso/s (${deControl.length} intento/s, ` +
+        `${entregasControl} entrega/s) sobre Pin ${etiquetaDelPin(scorecard.pin)} → ` +
+        "report-only (no bloquea).",
+    );
+  } else {
+    console.error(
+      `Suite: ${r.casos} Caso/s (${r.intentos} intento/s, ${r.entregas} entrega/s) sobre Pin ${etiquetaDelPin(scorecard.pin)} → ` +
+        `PASA ${r.pasados} · SUSPENDE ${r.suspendidos} · INDETERMINADO ${r.indeterminados}`,
+    );
+  }
   // Cuánto duró la suite (ticket 20): antes había que cronometrarla a mano, y es
   // el dato con el que se juzga si la próxima corrida ha ido mejor.
   console.error(`Duración: ${duracionLegible(Date.now() - inicioSuite)}`);
@@ -610,7 +652,7 @@ async function runSuite(args: string[]): Promise<number> {
     console.error(
       "La suite ha SUSPENDIDO algún Caso: revisa el Scorecard antes de mergear.",
     );
-  } else if (r.indeterminados > 0) {
+  } else if (!control && r.indeterminados > 0) {
     // No bloquea (ADR-0007), pero un CI verde de un Caso donde el SUT no arrancó
     // no es un verde del skill: se dice en voz alta para que no pase por medido.
     console.error(
@@ -846,6 +888,54 @@ function leerVersionesDe(dir: string): ScorecardDeVersion[] {
     .map((f) => validarVersion(JSON.parse(readFileSync(join(dir, f), "utf8")) as unknown));
 }
 
+/**
+ * `npm run trigger` (ticket 10): lee los sets declarativos de trigger y pasa
+ * cada prompt por el SUT para mirar si el Flujo observado invoca el skill
+ * esperado. Es un comando a demanda, fuera del gate: un prompt que no acierta
+ * se reporta como fallo de trigger, no bloquea con exit ≠ 0. El exit ≠ 0 queda
+ * para errores de uso, sets inválidos o filtros sin set.
+ */
+async function runTrigger(args: string[]): Promise<number> {
+  const skillPedido = opcion(args, "--skill", { valorObligatorio: true });
+  const reports = opcion(args, "--reports", { valorObligatorio: true });
+  const triggers = opcion(args, "--triggers", { valorObligatorio: true });
+  const local = opcion(args, "--skills-local", { valorObligatorio: true });
+  const dirSets =
+    triggers !== undefined
+      ? resolve(triggers)
+      : process.env.DESY_TRIGGERS_DIR !== undefined && process.env.DESY_TRIGGERS_DIR !== ""
+        ? resolve(process.env.DESY_TRIGGERS_DIR)
+        : join(REPO_ROOT, "triggers");
+
+  const sets = cargarSetsDeTrigger(dirSets, skillPedido);
+  const skillsDir = local === undefined ? VENDOR_SKILLS_DIR : skillsDeCheckout(resolve(local));
+  for (const set of sets) {
+    if (!existeSkillEnArbol(set.skill, skillsDir)) {
+      console.error(`No existe el skill "${set.skill}" en el árbol que se mide (${skillsDir}).`);
+      return 1;
+    }
+  }
+
+  const { pin, hallazgos } = resolverPin(args);
+  if (hallazgos.length > 0) {
+    for (const h of hallazgos) console.error(h);
+    return 1;
+  }
+
+  const dirSalida = resolve(reports ?? join("reports", "trigger"));
+  const informes = await correrSetsDeTrigger(sets, { dirSalida, pin });
+  for (const informe of informes) {
+    console.error(
+      `Trigger ${informe.skill}: ${informe.aciertos}/${informe.prompts.length} acierto/s` +
+        (informe.fallos > 0 ? ` · ${informe.fallos} fallo/s` : "") +
+        ` → ${rutaRelativa(join(dirSalida, `${informe.skill}.json`))} + ` +
+        `${rutaRelativa(join(dirSalida, `${informe.skill}.md`))}`,
+    );
+    console.log(renderInformeDeTrigger(informe).trimEnd());
+  }
+  return 0;
+}
+
 function runCapturarGold(args: string[]): void {
   const skill = opcion(args, "--skill");
   const id = opcion(args, "--case");
@@ -903,6 +993,8 @@ async function main(): Promise<number> {
       return runTasa(rest);
     case "salud":
       return runSalud(rest);
+    case "trigger":
+      return runTrigger(rest);
     default:
       usage();
   }

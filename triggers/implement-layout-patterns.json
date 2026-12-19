@@ -1,0 +1,15 @@
+{
+  "skill": "implement-layout-patterns",
+  "prompts": [
+    {
+      "id": "fieldset-grid-acciones",
+      "prompt": "Maqueta con DESY el grupo de datos de contacto de un formulario: dos campos (correo electrónico y móvil) dentro de un fieldset con legend y grid responsive, y los botones de acción al final del formulario. Proyecto desy-html ya inicializado.",
+      "debe": true
+    },
+    {
+      "id": "boton-suelto",
+      "prompt": "Implementa un botón primario suelto con el texto «Enviar» usando el macro componentButton de desy-html en un proyecto ya inicializado. No necesito estructura de página ni grids.",
+      "debe": false
+    }
+  ]
+}

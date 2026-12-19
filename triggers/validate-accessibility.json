@@ -1,0 +1,15 @@
+{
+  "skill": "validate-accessibility",
+  "prompts": [
+    {
+      "id": "checklist-sin-servidor",
+      "prompt": "Valida la accesibilidad WCAG 2.2 AA de esta página DESY sin servidor, usando el checklist con grep sobre el HTML compilado. Hay dos h1, un fieldset sin legend y un input sin label. Dime el resultado de cada comprobación.",
+      "debe": true
+    },
+    {
+      "id": "afinar-fidelidad-visual",
+      "prompt": "La página no coincide con el gold: el espaciado vertical y la tipografía del h1 son distintos de la referencia. Afina la fidelidad visual contra la captura; no revises accesibilidad en esta tarea.",
+      "debe": false
+    }
+  ]
+}
