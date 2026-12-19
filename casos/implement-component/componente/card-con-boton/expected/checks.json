@@ -25,10 +25,10 @@
       "assert": { "kind": "no_contiene_texto", "texto": "hover:bg-neutral-light" }
     },
     {
-      "id": "boton-transparente",
+      "id": "boton-componente",
       "severity": "quality",
       "weight": 2,
-      "assert": { "kind": "contiene_texto", "texto": "c-button--transparent" }
+      "assert": { "kind": "contiene_texto", "texto": "componentButton" }
     },
     {
       "id": "boton-contexto",

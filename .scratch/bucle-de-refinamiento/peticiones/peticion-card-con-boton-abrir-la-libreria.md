@@ -124,3 +124,9 @@ entregas del worktree lo cumplen porque leen `_examples.card.njk`
 `c-button--transparent`. Es un **check a revisar**, no una vuelta al skill: el
 botón puede ser transparente o no. La Petición no prescribe la clase, así que
 el cambio de skill está validado; el 3/3 depende de ese check.
+
+**Check corregido (2026-12-19):** `boton-transparente` → `boton-componente`
+(`componentButton`); la rúbrica acepta transparente, base o primaria. No se ha
+vuelto a medir el Caso por instrucción del humano; la Evidencia guardada de la
+Ejecución 1 se re-graduó con el check nuevo (`BUENO` → `EXCELENTE`) y
+`replay-grader` queda en 59/59 sin derivas.

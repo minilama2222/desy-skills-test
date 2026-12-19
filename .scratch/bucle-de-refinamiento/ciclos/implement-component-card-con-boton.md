@@ -33,6 +33,9 @@ La suite completa con el pin `f30c1a5` da **19/19 PASA** (59/59 entregas).
 `componentButton` con `c-button--base`; el único fallo es el check
 `boton-transparente`, que exige `c-button--transparent`.
 
-Ese check es la pieza a revisar: el humano ya dijo que el botón puede ser
-transparente o no. No es una vuelta al skill —el skill no prescribe la clase—;
-es un cambio de Caso/rúbrica, en otro ciclo.
+Ese check se corrigió el 2026-12-19: `boton-transparente` → `boton-componente`
+(`componentButton`), con la rúbrica aceptando transparente, base o primaria. No
+se volvió a medir el Caso por instrucción del humano; la Evidencia guardada de
+la Ejecución 1 se re-graduó (`BUENO` → `EXCELENTE`) y `replay-grader` queda en
+59/59 sin derivas. El scorecard de la suite sigue siendo el de la medida
+anterior (2/3): el check nuevo no se ha vuelto a correr.

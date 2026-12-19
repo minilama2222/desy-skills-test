@@ -29,8 +29,10 @@ enlace único.
 
 ## Quality (puntúan hacia el Grade)
 
-- **boton-transparente**: el botón es `c-button--transparent` (una acción, no un
-  `c-link`). El Gold usa `c-button c-button--transparent`. Peso 2.
+- **boton-componente**: el botón es `componentButton` (una acción, no un
+  `c-link`). La variante —transparente, base o primaria— la decide la
+  referencia; el Gold usa `c-button c-button--transparent`, pero no es
+  obligatorio. Peso 2.
 - **boton-contexto**: el botón referencia el título de la card con
   `aria-labelledby` (id del botón + id del título) o `aria-describedby` (id del
   título); las dos formas son válidas. El Gold de la sesión 5 usa
@@ -48,7 +50,7 @@ enlace único.
 - sin-props-inventados: desy-implement-component → «Errores típicos que evita»
 - card-sin-full: desy-implement-layout-patterns → «Cards grid (misma altura)»
 - card-sin-hover: desy-implement-layout-patterns → «Cards grid (misma altura)»
-- boton-transparente: desy-component-recognizer → «Reglas críticas de matching»
+- boton-componente: desy-implement-component → «Macros atómicos (siguen el patrón directo)»
 - boton-contexto: desy-validate-accessibility → «Botones»
 - icono-36: desy-styles-reference → «Iconografía (inline SVG, no archivos externos)»
 - icono-24: desy-styles-reference → «Iconografía (inline SVG, no archivos externos)»
@@ -58,10 +60,13 @@ enlace único.
 
 Prosa de apoyo: el Gold de «Trámites seleccionados» es el modelo: card con
 icono, `h3.c-h3` con `c-link` normal, `prose`, y al pie
-`c-button c-button--transparent` con `aria-labelledby` al título. La condición
-está en `desy-implement-layout-patterns` → «Cards grid (misma altura)» y en la
-línea de `componentCard`; la regla 11 de `desy-component-recognizer` explica que
-«Ver más →» es un botón transparente, no un enlace.
+`c-button c-button--transparent` con `aria-labelledby` al título; la variante
+del botón no es obligatoria. La condición está en
+`desy-implement-layout-patterns` → «Cards grid (misma altura)» y en la línea de
+`componentCard`; la regla 11 de `desy-component-recognizer` →
+«Reglas críticas de matching» describe el Gold («Ver más →» es un botón
+transparente, no un enlace), pero este Caso acepta cualquier variante de
+`componentButton`.
 
 ## Lo que este Caso no comprueba (y por qué)
 
