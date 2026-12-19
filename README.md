@@ -360,20 +360,22 @@ existe y que cada Caso existe —contra el árbol real—, y que el hecho se lee
 
 `npm run tasa` lee los scorecards de versión (`reports/versiones/*.json`) y da,
 por Caso, la **tasa de acierto** (`correctas / entregas`), su intervalo de Wilson
-al 95%, los intentos, la **tasa de entrega** (`entregas / intentos`), la
-cobertura, el nivel y las **entregas que faltan** para el listón (planificación:
-suponen que todas las próximas son correctas). Por Skill da la **cobertura**
-(`Casos con dato / Casos`) y la lista de Casos por debajo del listón; no una
-media ni un AND. Acepta `--version <hash>`, `--reports <dir>`, `--modelo <id>` y
-`--json`, y es **report-only**: sale con `0` y el gate no lo lee.
+al 95%, los intentos, la **tasa de entrega** (`entregas / intentos`), si tiene
+dato, el nivel y las **entregas que faltan** para cumplir las dos condiciones del
+listón (≥10 entregas y cota inferior ≥0,5; planificación: suponen que todas las
+próximas son correctas). Por Skill da la **cobertura** (`Casos con dato / Casos`)
+y la lista de Casos por debajo del listón; no una media ni un AND. Acepta
+`--version <hash>`, `--reports <dir>`, `--modelo <id>` y `--json`, y es
+**report-only**: sale con `0` salvo error de uso, y el gate no lo lee.
 
 Dos niveles: el **chequeo rápido** es **PASA sostenido** —dos corridas
-consecutivas PASA, lo que hoy usa el gate—; **refinado** exige cota inferior de
-Wilson ≥ 0,5 con ≥10 entregas acumuladas de la misma versión y modelo. `npm run
-tasa` presenta el nivel de cada Caso como `sin datos`, `sin nivel` (hay dato pero
-no alcanza ningún nivel), `chequeo rápido` o `refinado`; si cumple los dos,
-`refinado` manda. Las corridas sin modelo declarado se muestran aparte y quedan
-fuera de la tasa.
+consecutivas PASA, lo que lee `pasaSostenido` y presenta `npm run tasa`; el gate
+no cambia en H1 (sigue bloqueando con ADR-0012 y ADR-0014)—; **refinado** exige
+cota inferior de Wilson ≥ 0,5 con ≥10 entregas acumuladas de la misma versión y
+modelo. `npm run tasa` presenta el nivel de cada Caso como `sin datos`, `sin
+nivel` (hay dato pero no alcanza ningún nivel), `chequeo rápido` o `refinado`; si
+cumple los dos, `refinado` manda. Las corridas sin modelo declarado se muestran
+aparte, con sus cuentas si las traen, y quedan fuera de la tasa.
 
 Las entregas se acumulan por `arbolHash` y `modelo`; al cambiar de modelo (o de
 `arbolHash`) la cuenta empieza de cero: 1017 y 1214 no se mezclan. El detalle está

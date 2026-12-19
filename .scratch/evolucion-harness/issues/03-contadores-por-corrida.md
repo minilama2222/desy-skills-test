@@ -35,3 +35,8 @@ el que se midió. Sin eso no se puede reconstruir una tasa entre suites.
   valida y se lee `—` con `cuentasDeCorrida`/`textoDeCuentas`, sin ceros.
   Cubierto en `test/versiones.test.ts`, `test/scorecard.test.ts` y la corrida
   real de `test/suite-cli.test.ts`; `npm run precommit` en verde.
+- 19/12/2026 (revisión): se retiran `cuentasDeCorrida` y `textoDeCuentas` de
+  `src/versiones.ts` (eran exports sólo para tests y el segundo prometía un uso
+  de la tasa que no existía); el fichero antiguo sigue validándose sin cuentas ni
+  modelo y la tasa lo lee como `—` en `test/versiones.test.ts` y
+  `test/tasa.test.ts`.

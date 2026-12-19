@@ -78,8 +78,9 @@ function usage(): never {
       "  report [--reports <dir>]  Agrega las Ejecuciones en JSON y renderiza el Scorecard.",
       "  tasa [--version <hash>] [--reports <dir>] [--modelo <id>] [--json]",
       "      Lee los scorecards de versión y da, por Caso, tasa de acierto, Wilson 95%,",
-      "      tasa de entrega, cobertura, nivel y entregas que faltan; por Skill, cobertura",
-      "      y Casos por debajo del listón. Es report-only: sale siempre con 0.",
+      "      tasa de entrega, si tiene dato, nivel y entregas que faltan; por Skill,",
+      "      cobertura y Casos por debajo del listón. Es report-only: sale con 0 salvo",
+      "      error de uso.",
       "      --reports <dir>: directorio de versiones (o raíz de reportes con versiones/);",
       "      por defecto reports/versiones.",
       "  bump-pin <ref>  Actualiza vendor/ + pin.json al ref dado (rama, tag o SHA).",
@@ -95,18 +96,19 @@ function runBumpPin(ref: string): void {
   console.log(`Pin actualizado: ${pin.ref} @ ${pin.commit} (${pin.fecha})`);
 }
 
-function opcion(args: string[], nombre: string): string | undefined {
-  const i = args.indexOf(nombre);
-  if (i === -1) return undefined;
-  return args[i + 1];
-}
-
-/** Una opción con valor; si se pasa sin valor (o con otra opción detrás), es error de uso. */
-function opcionConValor(args: string[], nombre: string): string | undefined {
+/**
+ * Lee una opción con valor de la línea de órdenes. Con `valorObligatorio`, una
+ * opción sin valor (o con otra opción detrás) es error de uso.
+ */
+function opcion(
+  args: string[],
+  nombre: string,
+  { valorObligatorio = false }: { valorObligatorio?: boolean } = {},
+): string | undefined {
   const i = args.indexOf(nombre);
   if (i === -1) return undefined;
   const valor = args[i + 1];
-  if (valor === undefined || valor.startsWith("--")) {
+  if (valorObligatorio && (valor === undefined || valor.startsWith("--"))) {
     throw new Error(`${nombre} necesita un valor`);
   }
   return valor;
@@ -756,8 +758,8 @@ function runReport(args: string[]): void {
 
 /**
  * `npm run tasa` (ticket 04): lee los scorecards de versión y presenta la tasa
- * con intervalo. Es report-only en H1: sale siempre con 0, también sin versiones
- * o sin datos; sólo un error de uso (una opción sin valor) sale ≠ 0.
+ * con intervalo. Es report-only en H1: sale con 0 salvo error de uso (una opción
+ * sin valor), también sin versiones o sin datos.
  *
  * `--reports <dir>` apunta al directorio de versiones (`<dir>/*.json`), como
  * `VERSIONES_DIR`; si `<dir>` es la raíz de un árbol de reportes con
@@ -767,9 +769,9 @@ function runReport(args: string[]): void {
  */
 function runTasa(args: string[]): number {
   const json = args.includes("--json");
-  const versionPedida = opcionConValor(args, "--version");
-  const reports = opcionConValor(args, "--reports");
-  const modelo = opcionConValor(args, "--modelo") ?? MODELO_FIJO;
+  const versionPedida = opcion(args, "--version", { valorObligatorio: true });
+  const reports = opcion(args, "--reports", { valorObligatorio: true });
+  const modelo = opcion(args, "--modelo", { valorObligatorio: true }) ?? MODELO_FIJO;
   const dir =
     reports === undefined
       ? VERSIONES_DIR

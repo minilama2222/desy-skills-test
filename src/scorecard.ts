@@ -232,9 +232,10 @@ function veredictoDe(ejecuciones: ResultadoEjecucion[]): VeredictoCaso {
 /**
  * Regla del **chequeo rápido** (ADR-0024): dos corridas **consecutivas** del
  * mismo Caso, contadas por separado, y las dos PASA (ADR-0014). Es el nivel
- * barato y el que sigue leyendo el gate; no es la definición de «refinado»
- * —esa es `estaRefinado`—: una sola corrida PASA con una entrega de tres
- * significa «acertó una vez», y dos verdes no demuestran una tasa.
+ * barato y lo lee `npm run tasa` (`src/tasa.ts`); no es la definición de
+ * «refinado» —esa es `estaRefinado`—: una sola corrida PASA con una entrega de
+ * tres significa «acertó una vez», y dos verdes no demuestran una tasa. El gate
+ * no cambia en H1: sigue bloqueando con la política de ADR-0012 y ADR-0014.
  *
  * El campo `refinado` del retorno conserva su nombre por compatibilidad; lo que
  * declara es el chequeo rápido. Vive aquí y no en el scorecard porque el

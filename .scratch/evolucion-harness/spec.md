@@ -67,8 +67,8 @@ H3: lee un artefacto y opina, pero no gradúa ni decide.
 - **Tasa de entrega** = `entregas / intentos`. Es el coste y el trigger: cuánto
   cuesta conseguir algo que graduar.
 - **Cobertura** = `Casos con dato / Casos`. Un INDETERMINADO no es un verde.
-- **Chequeo rápido** = dos corridas consecutivas PASA. Es el nivel barato y el
-  que hoy usa el gate.
+- **Chequeo rápido** = dos corridas consecutivas PASA. Es el nivel barato; lo lee
+  `pasaSostenido` y lo presenta `npm run tasa`, y el gate no cambia en H1.
 - **Refinado** = cota inferior del intervalo de Wilson al 95% ≥ 0,5 con ≥10
   entregas acumuladas de la misma versión y modelo.
 - No se mezclan: una tasa de acierto alta con una de entrega baja dice «el skill

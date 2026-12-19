@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -15,6 +14,16 @@ import { guardarEjecucion } from "../src/reportes.js";
 import type { ResultadoEjecucion } from "../src/ejecutar.js";
 import type { Scorecard } from "../src/scorecard.js";
 import type { ScorecardDeVersion } from "../src/versiones.js";
+import {
+  HASH_A,
+  HASH_B,
+  PIN as PIN_A,
+  PIN_B,
+  casoScorecard,
+  escribirVersionDeFixture,
+  skillScorecard,
+  version as versionDeFixture,
+} from "./fixtures/versiones.js";
 
 /**
  * Ticket 09 (bucle de refinamiento): el versionado y el diff como **productos**
@@ -50,21 +59,6 @@ function correr(args: string[]): { status: number; stdout: string; stderr: strin
   return { status: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }
 
-const HASH_A = "a".repeat(64);
-const HASH_B = "b".repeat(64);
-
-const PIN_A: Scorecard["pin"] = {
-  ref: "main",
-  commit: "b523ca7df8594532f5fd47376894c16bc8f1b5df",
-  fecha: "2026-10-20",
-};
-
-const PIN_B: Scorecard["pin"] = {
-  ref: "main",
-  commit: "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0",
-  fecha: "2026-10-29",
-};
-
 /** Un scorecard de versión, de los que deja `suite` en `reports/versiones/`. */
 function version(
   arbolHash: string,
@@ -72,47 +66,23 @@ function version(
   veredicto: "PASA" | "SUSPENDE",
 ): ScorecardDeVersion {
   const correctas = veredicto === "PASA" ? 3 : 0;
-  return {
+  return versionDeFixture(
     arbolHash,
-    pin,
-    skills: [
-      {
-        skill: "implement-component",
-        casos: [
-          {
-            caso: "boton-primario",
-            tipo: "caso-componente",
-            veredicto,
-            entregas: 3,
-            intentos: 3,
-            alcanzaronSkill: 3,
-            conDato: 3,
-            correctas,
-            entregoMal: 3 - correctas,
-            sinArtefacto: 0,
-            sinMedir: 0,
-            hallazgosConArtefacto: 0,
-            fallos: [],
-            guards: { ok: veredicto === "PASA" ? 4 : 2, total: 4 },
-            gradeCalidad: veredicto === "PASA" ? "EXCELENTE" : "INACEPTABLE",
-            encadenado: { ok: veredicto === "PASA" ? 3 : 0, total: 3 },
-            plan: { ok: veredicto === "PASA" ? 3 : 0, total: 3, desviaciones: 0, sinPlan: 0 },
-            hallazgosDeTrigger: 0,
-            triggerConEvidencia: 0,
-            contradiccionesDeclaradas: [],
-          },
-        ],
-        pasados: veredicto === "PASA" ? 1 : 0,
-        suspendidos: veredicto === "PASA" ? 0 : 1,
-        indeterminados: 0,
-      },
+    [
+      skillScorecard("implement-component", [
+        casoScorecard("boton-primario", {
+          veredicto,
+          correctas,
+          entregoMal: 3 - correctas,
+          guards: { ok: veredicto === "PASA" ? 4 : 2, total: 4 },
+          gradeCalidad: veredicto === "PASA" ? "EXCELENTE" : "INACEPTABLE",
+          encadenado: { ok: veredicto === "PASA" ? 3 : 0, total: 3 },
+          plan: { ok: veredicto === "PASA" ? 3 : 0, total: 3, desviaciones: 0, sinPlan: 0 },
+        }),
+      ]),
     ],
-  };
-}
-
-function escribirVersionDeFixture(dir: string, v: ScorecardDeVersion): void {
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${v.arbolHash}.json`), JSON.stringify(v, null, 2) + "\n", "utf8");
+    { pin },
+  );
 }
 
 /**

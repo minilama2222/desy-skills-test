@@ -133,11 +133,16 @@ function todosLosTests(): FicheroDeTest[] {
 }
 
 /**
- * Fixture declarada: lo que vive en `test/` sin ser un test. Hoy no hay nada; si
- * algún test necesita un fichero de apoyo, se declara aquí **con su motivo**, igual
- * que los binarios exentos.
+ * Fixture declarada: lo que vive en `test/` sin ser un test. Si algún test
+ * necesita un fichero de apoyo, se declara aquí **con su motivo**, igual que los
+ * binarios exentos.
+ *
+ * - `test/fixtures/versiones.ts`: constructores y constantes compartidos por los
+ *   tests de versiones y de tasa (tickets 03–05 y 09); evita que hashes, modelos,
+ *   Pin y helpers se dupliquen y deriven entre `versiones.test.ts`,
+ *   `tasa.test.ts`, `tasa-cli.test.ts` y `diff-versiones-cli.test.ts`.
  */
-const FIXTURE_DECLARADA = new Set<string>([]);
+const FIXTURE_DECLARADA = new Set<string>(["test/fixtures/versiones.ts"]);
 
 function ficherosDeTestDir(): { path: string; esTest: boolean }[] {
   const ficheros: { path: string; esTest: boolean }[] = [];

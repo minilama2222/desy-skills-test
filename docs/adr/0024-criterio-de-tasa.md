@@ -19,8 +19,9 @@ puede afirmar ni que el skill acierte la mitad.
    skill (ADR-0007 y ADR-0014). La **tasa de entrega** = `entregas / intentos`
    se reporta al lado, porque dice el coste y el trigger, no la calidad.
 2. **Hay dos niveles, no uno.**
-   - **Chequeo rápido**: dos corridas consecutivas PASA. Es lo que ya hace el
-     gate y lo que sigue leyendo `pasaSostenido`. Barato, protege contra
+   - **Chequeo rápido**: dos corridas consecutivas PASA. Es la regla que lee
+     `pasaSostenido` y la que presenta `npm run tasa`; el gate no cambia en H1
+     y sigue bloqueando con ADR-0012 y ADR-0014. Barato, protege contra
      retrocesos, no demuestra calidad.
    - **Refinado**: cota inferior del intervalo de Wilson al 95% ≥ 0,5 con ≥10
      entregas acumuladas. Es la afirmación que el ticket 41 pedía.

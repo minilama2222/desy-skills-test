@@ -4,10 +4,11 @@ import {
   type Scorecard,
   type VeredictoCaso,
 } from "./scorecard.js";
-import type {
-  CorridaDeVersion,
-  CuentasDeCaso,
-  ScorecardDeVersion,
+import {
+  claveDeCaso,
+  type CorridaDeVersion,
+  type CuentasDeCaso,
+  type ScorecardDeVersion,
 } from "./versiones.js";
 import { intervaloDeWilson, type IntervaloDeWilson } from "./wilson.js";
 
@@ -22,11 +23,14 @@ export { Z_95, intervaloDeWilson, type IntervaloDeWilson } from "./wilson.js";
  */
 
 /**
- * Las **entregas que faltan** para que la cota inferior de Wilson al 95% llegue
- * a 0,5, suponiendo que todas las próximas son correctas. Es un número de
- * planificación, no una predicción (lo dice el texto del comando).
+ * Las **entregas que faltan** para que el Caso cumpla el listón de refinado del
+ * ADR-0024 (`estaRefinado`): al menos 10 entregas y la cota inferior de Wilson
+ * al 95% ≥ 0,5, suponiendo que todas las próximas son correctas. Es un número
+ * de planificación, no una predicción (lo dice el texto del comando).
  *
- * Con 0/0 devuelve 4: desde cero, 4 aciertos seguidos dan 4/4 (cota 51,0%).
+ * Con 0/0 devuelve 10: desde cero hacen falta 10 aciertos seguidos; 3/3
+ * devuelve 7 y 6/6 devuelve 4 para llegar a 10/10. Con 8/10 devuelve 1, que
+ * además sube la cota inferior por encima de 0,5.
  */
 export function entregasQueFaltan(correctas: number, entregas: number): number {
   if (!Number.isFinite(correctas) || !Number.isFinite(entregas)) {
@@ -38,17 +42,21 @@ export function entregasQueFaltan(correctas: number, entregas: number): number {
     );
   }
   let faltan = 0;
-  while (intervaloDeWilson(correctas + faltan, entregas + faltan).inferior < 0.5) {
+  while (
+    entregas + faltan < 10 ||
+    intervaloDeWilson(correctas + faltan, entregas + faltan).inferior < 0.5
+  ) {
     faltan += 1;
   }
   return faltan;
 }
 
 /**
- * El nivel de un Caso según el ADR-0024: `sin datos` (sin cuentas o sin
- * entregas), `refinado` (la regla de `estaRefinado`), `chequeo rápido` (la
- * regla de `pasaSostenido`) o `sin nivel` (hay dato, pero no cumple ninguno de
- * los dos niveles; no se disfraza de `sin datos` ni de `chequeo rápido`).
+ * El nivel de un Caso según el ADR-0024: `refinado` (la regla de
+ * `estaRefinado`), `chequeo rápido` (la regla de `pasaSostenido`, aunque no haya
+ * cuentas), `sin nivel` (hay dato, pero no cumple ninguno de los dos niveles; no
+ * se disfraza de `sin datos` ni de `chequeo rápido`) o `sin datos` (sin cuentas
+ * ni entregas, y sin chequeo rápido).
  */
 export type NivelDeCaso = "sin datos" | "sin nivel" | "chequeo rápido" | "refinado";
 
@@ -56,15 +64,16 @@ export type NivelDeCaso = "sin datos" | "sin nivel" | "chequeo rápido" | "refin
  * La regla de nivel de un Caso. Lee `CuentasDeCaso.entregas` —la misma
  * definición de entrega que usan el scorecard y el presupuesto— y delega cada
  * nivel en su regla (`estaRefinado` y `pasaSostenido`) para que las dos se lean
- * juntas y no puedan divergir.
+ * juntas y no puedan divergir. El chequeo rápido sólo necesita los veredictos:
+ * un histórico sin cuentas puede tenerlo aunque no haya tasa que calcular.
  */
 export function nivelDeCaso(
   cuentas: Pick<CuentasDeCaso, "correctas" | "entregas"> | undefined,
   veredictos: readonly VeredictoCaso[] = [],
 ): NivelDeCaso {
-  if (cuentas === undefined || cuentas.entregas <= 0) return "sin datos";
-  if (estaRefinado(cuentas)) return "refinado";
+  if (cuentas !== undefined && estaRefinado(cuentas)) return "refinado";
   if (pasaSostenido(veredictos).refinado) return "chequeo rápido";
+  if (cuentas === undefined || cuentas.entregas <= 0) return "sin datos";
   return "sin nivel";
 }
 
@@ -104,7 +113,8 @@ export interface CasoEnTasa {
   tasaAcierto: number | null;
   wilson: IntervaloDeWilson | null;
   tasaEntrega: number | null;
-  cobertura: boolean;
+  /** ¿Hay tasa que medir? La **cobertura** numérica es del Skill, no del Caso. */
+  tieneDato: boolean;
   nivel: NivelDeCaso;
   entregasQueFaltan: number | null;
 }
@@ -216,7 +226,7 @@ function grupoDe(
 function agregarCasosDeSkills(grupo: AcumuladorGrupo, version: ScorecardDeVersion): void {
   for (const skill of version.skills) {
     for (const caso of skill.casos) {
-      agregarCaso(grupo, `${skill.skill}/${caso.caso}`, {
+      agregarCaso(grupo, claveDeCaso(skill.skill, caso.caso), {
         skill: skill.skill,
         caso: caso.caso,
       });
@@ -311,8 +321,8 @@ export function agruparPorVersionYModelo(
     });
 }
 
-function evaluarCaso(caso: CasoAgrupado, usarCuentas: boolean): CasoEnTasa {
-  const cuentas = usarCuentas ? caso.cuentas : undefined;
+function evaluarCaso(caso: CasoAgrupado): CasoEnTasa {
+  const cuentas = caso.cuentas;
   if (cuentas === undefined) {
     return {
       caso: caso.caso,
@@ -323,8 +333,8 @@ function evaluarCaso(caso: CasoAgrupado, usarCuentas: boolean): CasoEnTasa {
       tasaAcierto: null,
       wilson: null,
       tasaEntrega: null,
-      cobertura: false,
-      nivel: "sin datos",
+      tieneDato: false,
+      nivel: nivelDeCaso(undefined, caso.veredictos),
       entregasQueFaltan: null,
     };
   }
@@ -338,16 +348,16 @@ function evaluarCaso(caso: CasoAgrupado, usarCuentas: boolean): CasoEnTasa {
     tasaAcierto: conTasa ? cuentas.correctas / cuentas.entregas : null,
     wilson: conTasa ? intervaloDeWilson(cuentas.correctas, cuentas.entregas) : null,
     tasaEntrega: cuentas.intentos > 0 ? cuentas.entregas / cuentas.intentos : null,
-    cobertura: conTasa,
+    tieneDato: conTasa,
     nivel: nivelDeCaso(cuentas, caso.veredictos),
     entregasQueFaltan: entregasQueFaltan(cuentas.correctas, cuentas.entregas),
   };
 }
 
-function evaluarGrupo(grupo: GrupoDeVersion, usarCuentas: boolean): VersionEnTasa {
+function evaluarGrupo(grupo: GrupoDeVersion): VersionEnTasa {
   const skills: SkillEnTasa[] = grupo.skills.map((skill) => {
-    const casos = skill.casos.map((caso) => evaluarCaso(caso, usarCuentas));
-    const casosConDato = casos.filter((caso) => caso.cobertura).length;
+    const casos = skill.casos.map((caso) => evaluarCaso(caso));
+    const casosConDato = casos.filter((caso) => caso.tieneDato).length;
     const totalCasos = casos.length;
     return {
       skill: skill.skill,
@@ -355,7 +365,7 @@ function evaluarGrupo(grupo: GrupoDeVersion, usarCuentas: boolean): VersionEnTas
       casosConDato,
       cobertura: totalCasos === 0 ? null : casosConDato / totalCasos,
       porDebajoDelListon: casos
-        .filter((caso) => caso.cobertura && caso.nivel !== "refinado")
+        .filter((caso) => caso.tieneDato && caso.nivel !== "refinado")
         .map((caso) => caso.caso),
       casos,
     };
@@ -373,8 +383,9 @@ function evaluarGrupo(grupo: GrupoDeVersion, usarCuentas: boolean): VersionEnTas
 /**
  * El informe de tasa para un modelo de referencia (por defecto `MODELO_FIJO`):
  * las versiones con corridas de ese modelo entran en la tasa; las corridas sin
- * modelo se enseñan aparte, fuera de la tasa; los demás modelos sólo se nombran
- * para que se pueda pedir `--modelo <id>` sin mezclar poblaciones.
+ * modelo se enseñan aparte, con sus cuentas si las traen, fuera de la tasa; los
+ * demás modelos sólo se nombran para que se pueda pedir `--modelo <id>` sin
+ * mezclar poblaciones.
  */
 export function construirInformeDeTasa(
   versiones: readonly ScorecardDeVersion[],
@@ -383,10 +394,10 @@ export function construirInformeDeTasa(
   const grupos = agruparPorVersionYModelo(versiones);
   const versionesDelModelo = grupos
     .filter((grupo) => grupo.modelo === modeloReferencia)
-    .map((grupo) => evaluarGrupo(grupo, true));
+    .map((grupo) => evaluarGrupo(grupo));
   const sinModelo = grupos
     .filter((grupo) => grupo.modelo === undefined)
-    .map((grupo) => evaluarGrupo(grupo, false));
+    .map((grupo) => evaluarGrupo(grupo));
   const otros = [
     ...new Set(
       grupos
@@ -440,7 +451,7 @@ function renderVersion(version: VersionEnTasa, encabezado: string): string[] {
           ? "ninguno"
           : skill.porDebajoDelListon.join(", ")),
       "",
-      "| Caso | Correctas/Entregas | Tasa | Wilson 95% | Intentos | Tasa de entrega | Cobertura | Nivel | Entregas que faltan |",
+      "| Caso | Correctas/Entregas | Tasa | Wilson 95% | Intentos | Tasa de entrega | Con dato | Nivel | Entregas que faltan |",
       "|---|---|---|---|---|---|---|---|---|",
     );
     for (const caso of skill.casos) {
@@ -453,7 +464,7 @@ function renderVersion(version: VersionEnTasa, encabezado: string): string[] {
           `${celdaDeWilson(caso.wilson)} | ` +
           `${caso.intentos === null ? "—" : caso.intentos} | ` +
           `${formatearPorcentaje(caso.tasaEntrega)} | ` +
-          `${caso.cobertura ? "sí" : "no"} | ${caso.nivel} | ` +
+          `${caso.tieneDato ? "sí" : "no"} | ${caso.nivel} | ` +
           `${caso.entregasQueFaltan === null ? "—" : caso.entregasQueFaltan} |`,
       );
     }
@@ -479,7 +490,9 @@ export function renderTasa(
 ): string {
   const lineas: string[] = [];
   const vacio =
-    informe.versiones.length === 0 && informe.sinModeloDeclarado.length === 0;
+    informe.versiones.length === 0 &&
+    informe.sinModeloDeclarado.length === 0 &&
+    informe.otrosModelos.length === 0;
 
   if (vacio) {
     if (opciones.versionPedida !== undefined) {
@@ -527,7 +540,8 @@ export function renderTasa(
 
   lineas.push(
     "",
-    "Las «entregas que faltan» suponen que todas las próximas son correctas: es " +
+    "Las «entregas que faltan» suponen que todas las próximas son correctas hasta " +
+      "cumplir las dos condiciones del listón (≥10 entregas y cota inferior ≥0,5): es " +
       "planificación, no una predicción.",
   );
   return lineas.join("\n");

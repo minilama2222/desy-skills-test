@@ -68,12 +68,20 @@ export interface CorridaDeVersion {
 /** Cuántas corridas se conservan por versión: la historia útil sin crecer sin fin. */
 export const CORRIDAS_QUE_SE_GUARDAN = 10;
 
+/**
+ * La clave con la que se indexa un Caso en una versión: `skill/caso`. Vive aquí
+ * para que los módulos que la construyen o la cruzan no deriven del formato.
+ */
+export function claveDeCaso(skill: string, caso: string): string {
+  return `${skill}/${caso}`;
+}
+
 /** Los veredictos de una versión, indexados como los lee `pasaSostenido`. */
 function veredictosDe(version: ScorecardDeVersion): Record<string, string> {
   const veredictos: Record<string, string> = {};
   for (const skill of version.skills) {
     for (const caso of skill.casos) {
-      veredictos[`${skill.skill}/${caso.caso}`] = caso.veredicto;
+      veredictos[claveDeCaso(skill.skill, caso.caso)] = caso.veredicto;
     }
   }
   return veredictos;
@@ -84,7 +92,7 @@ function cuentasDeSkills(skills: Scorecard["skills"]): Record<string, CuentasDeC
   const cuentas: Record<string, CuentasDeCaso> = {};
   for (const skill of skills) {
     for (const caso of skill.casos) {
-      cuentas[`${skill.skill}/${caso.caso}`] = {
+      cuentas[claveDeCaso(skill.skill, caso.caso)] = {
         correctas: caso.correctas,
         entregas: caso.entregas,
         intentos: caso.intentos,
@@ -127,28 +135,6 @@ export function agregarCorrida(
   };
   const corridas = [...previas, corridaNueva].slice(-tope);
   return { ...nueva, corridas };
-}
-
-/**
- * Las cuentas de un Caso en una corrida, o `undefined` si el fichero es
- * anterior a que el historial las guardara. No se rellenan con ceros: un cero
- * de verdad y un «no lo guardé» no son lo mismo (ADR-0024).
- */
-export function cuentasDeCorrida(
-  corrida: CorridaDeVersion,
-  clave: string,
-): CuentasDeCaso | undefined {
-  return corrida.cuentas?.[clave];
-}
-
-/**
- * Cómo se lee una cuenta ausente en el historial: `—`, nunca un cero. La tasa
- * (ticket 04) se apoya en esto para no presentar un fichero antiguo como si
- * hubiera medido cero.
- */
-export function textoDeCuentas(cuentas: CuentasDeCaso | undefined): string {
-  if (cuentas === undefined) return "—";
-  return `${cuentas.correctas}/${cuentas.entregas}`;
 }
 
 /**
@@ -207,7 +193,7 @@ function casosPorClave(version: ScorecardDeVersion) {
   const casos = new Map<string, { skill: string; caso: Scorecard["skills"][number]["casos"][number] }>();
   for (const skill of version.skills) {
     for (const caso of skill.casos) {
-      casos.set(`${skill.skill}/${caso.caso}`, { skill: skill.skill, caso });
+      casos.set(claveDeCaso(skill.skill, caso.caso), { skill: skill.skill, caso });
     }
   }
   return casos;

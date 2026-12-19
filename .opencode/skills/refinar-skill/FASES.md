@@ -100,7 +100,7 @@ Si el check falló pero el skill sí decía lo correcto: la petición estaba mal
 
 - Propón `npm run suite` con la rama puesta (lo lanza el humano, y no se toca el repo mientras corre).
 - Propón `npm run diff-versiones <base> <nuevo>`.
-- `pasaSostenido` es una regla de `src/scorecard.ts` que **todavía ningún comando lee**: el PASA sostenido se comprueba a mano sobre `corridas` en `reports/versiones/<arbolHash>.json`.
+- `pasaSostenido` es una regla de `src/scorecard.ts` que lee `npm run tasa` para presentar el nivel `chequeo rápido`; el gate no cambia en H1. El PASA sostenido de un Caso también se puede comprobar a mano sobre `corridas` en `reports/versiones/<arbolHash>.json`.
 - Rellena la sección 8 de la petición: **declaración de cierre**.
 - Recuerda que el merge del PR y el `bump-pin` los firma el humano.
 

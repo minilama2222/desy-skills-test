@@ -3,16 +3,25 @@ import type { CasoScorecard, Scorecard, SkillScorecard } from "../src/scorecard.
 import {
   CORRIDAS_QUE_SE_GUARDAN,
   agregarCorrida,
-  cuentasDeCorrida,
   diffDeVersiones,
   renderDiff,
   scorecardDeVersion,
   serializarVersion,
-  textoDeCuentas,
   validarVersion,
   type CuentasDeCaso,
   type ScorecardDeVersion,
 } from "../src/versiones.js";
+import {
+  HASH_A,
+  HASH_B,
+  MODELO_1017,
+  MODELO_1214,
+  PIN,
+  casoScorecard,
+  cuentas,
+  skillScorecard,
+  version as versionDeFixture,
+} from "./fixtures/versiones.js";
 
 /**
  * Ticket 09: la forma del scorecard de versión y el diff entre dos.
@@ -22,49 +31,12 @@ import {
  * escribir nada: la parte de rutas la cubre `test/diff-versiones-cli.test.ts`.
  */
 
-const PIN: Scorecard["pin"] = {
-  ref: "main",
-  commit: "b523ca7df8594532f5fd47376894c16bc8f1b5df",
-  fecha: "2026-10-20",
-};
-
-const HASH_A = "a".repeat(64);
-const HASH_B = "b".repeat(64);
-
-const MODELO_1017 = "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017";
-const MODELO_1214 = "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214";
-
 /** Un Caso del scorecard; sólo importan las cuentas que el diff compara. */
-const caso = (over: Partial<CasoScorecard> = {}): CasoScorecard => ({
-  caso: "boton-primario",
-  tipo: "caso-componente",
-  veredicto: "PASA",
-  entregas: 3,
-  intentos: 3,
-  alcanzaronSkill: 3,
-  conDato: 3,
-  correctas: 3,
-  entregoMal: 0,
-  sinArtefacto: 0,
-  sinMedir: 0,
-  hallazgosConArtefacto: 0,
-  fallos: [],
-  guards: { ok: 4, total: 4 },
-  gradeCalidad: "EXCELENTE",
-  encadenado: { ok: 3, total: 3 },
-  plan: { ok: 3, total: 3, desviaciones: 0, sinPlan: 0 },
-  hallazgosDeTrigger: 0,
-  triggerConEvidencia: 0,
-  contradiccionesDeclaradas: [],
-  ...over,
-});
+const caso = (over: Partial<CasoScorecard> = {}): CasoScorecard =>
+  casoScorecard("boton-primario", over);
 
 const skill = (over: Partial<SkillScorecard> = {}): SkillScorecard => ({
-  skill: "implement-component",
-  casos: [caso()],
-  pasados: 1,
-  suspendidos: 0,
-  indeterminados: 0,
+  ...skillScorecard("implement-component", [caso()]),
   ...over,
 });
 
@@ -73,7 +45,7 @@ const version = (
   arbolHash: string,
   skills: SkillScorecard[] = [skill()],
   pin: Scorecard["pin"] = PIN,
-): ScorecardDeVersion => ({ arbolHash, pin, skills });
+): ScorecardDeVersion => versionDeFixture(arbolHash, skills, { pin });
 
 describe("scorecardDeVersion: la forma de lo versionado", () => {
   const scorecard = (over: Partial<Scorecard> = {}): Scorecard => ({
@@ -333,16 +305,6 @@ describe("agregarCorrida: la versión guarda su historia (ticket 23)", () => {
  * que se midió, para poder reconstruir la tasa entre suites sin volver a correr.
  */
 describe("agregarCorrida: cuentas y modelo por corrida (ticket 03)", () => {
-  const cuentas = (over: Partial<CuentasDeCaso> = {}): CuentasDeCaso => ({
-    correctas: 3,
-    entregas: 3,
-    intentos: 3,
-    conDato: 3,
-    alcanzaronSkill: 3,
-    hallazgosDeTrigger: 0,
-    ...over,
-  });
-
   const corrida = (
     veredicto: CasoScorecard["veredicto"],
     modelo?: string,
@@ -440,7 +402,7 @@ describe("agregarCorrida: cuentas y modelo por corrida (ticket 03)", () => {
     expect(segunda.modelo).toBe(MODELO_1214);
   });
 
-  it("un fichero antiguo sin cuentas ni modelo se valida y se lee «—», no con ceros", () => {
+  it("un fichero antiguo sin cuentas ni modelo se valida sin rellenar ceros", () => {
     const antiguo = {
       arbolHash: HASH_A,
       pin: PIN,
@@ -457,9 +419,10 @@ describe("agregarCorrida: cuentas y modelo por corrida (ticket 03)", () => {
     expect(leida).not.toHaveProperty("modelo");
     expect(leida.corridas?.[0]).not.toHaveProperty("modelo");
     expect(leida.corridas?.[0]).not.toHaveProperty("cuentas");
-    const ausentes = cuentasDeCorrida(leida.corridas![0]!, "implement-component/boton-primario");
-    expect(ausentes).toBeUndefined();
-    expect(textoDeCuentas(ausentes)).toBe("—");
+    expect(leida.corridas?.[0]?.cuentas).toBeUndefined();
+    expect(leida.corridas?.[0]?.veredictos).toEqual({
+      "implement-component/boton-primario": "PASA",
+    });
   });
 
   it("abrir el historial de un legado no le inventa cuentas ni modelo a la corrida vieja", () => {
@@ -489,11 +452,9 @@ describe("agregarCorrida: cuentas y modelo por corrida (ticket 03)", () => {
     expect(leida).toEqual(original);
     expect(leida.modelo).toBe(MODELO_1214);
     expect(leida.corridas?.[0]?.modelo).toBe(MODELO_1214);
-    expect(
-      textoDeCuentas(
-        cuentasDeCorrida(leida.corridas![0]!, "implement-component/boton-primario"),
-      ),
-    ).toBe("3/3");
+    expect(leida.corridas?.[0]?.cuentas?.["implement-component/boton-primario"]).toEqual(
+      cuentas(),
+    );
   });
 
   it("el tope por defecto sigue siendo 10 corridas", () => {
@@ -515,15 +476,8 @@ describe("agregarCorrida: cuentas y modelo por corrida (ticket 03)", () => {
 
 describe("diffDeVersiones: los campos nuevos no cambian lo que compara (ticket 03)", () => {
   it("sigue leyendo veredictos y skills aunque las versiones traigan modelo y cuentas", () => {
-    const cuentas: Record<string, CuentasDeCaso> = {
-      "implement-component/boton-primario": {
-        correctas: 3,
-        entregas: 3,
-        intentos: 3,
-        conDato: 3,
-        alcanzaronSkill: 3,
-        hallazgosDeTrigger: 0,
-      },
+    const cuentasDeLaCorrida: Record<string, CuentasDeCaso> = {
+      "implement-component/boton-primario": cuentas(),
     };
     const a: ScorecardDeVersion = {
       ...version(HASH_A),
@@ -533,7 +487,7 @@ describe("diffDeVersiones: los campos nuevos no cambian lo que compara (ticket 0
           fecha: "2026-11-19T23:54:00.000Z",
           modelo: MODELO_1017,
           veredictos: { "implement-component/boton-primario": "PASA" },
-          cuentas,
+          cuentas: cuentasDeLaCorrida,
         },
       ],
     };
@@ -545,7 +499,7 @@ describe("diffDeVersiones: los campos nuevos no cambian lo que compara (ticket 0
           fecha: "2026-11-20T05:34:00.000Z",
           modelo: MODELO_1214,
           veredictos: { "implement-component/boton-primario": "PASA" },
-          cuentas,
+          cuentas: cuentasDeLaCorrida,
         },
       ],
     };
