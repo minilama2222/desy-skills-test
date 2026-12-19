@@ -31,6 +31,7 @@ npm run capturar-gold -- --skill <skill> --case <caso>  # genera/valida la Captu
 npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-decisión
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
 npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
+npm run salud     # salud de los checks: siempre-pasa / siempre-falla por Caso y Check desde las Ejecuciones (report-only)
 npm run trigger   # set de trigger de los 12 skills (debe/no debe disparar) por el SUT; JSON + markdown en reports/trigger
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
 npm run replay-grader  # ¿el grader vuelve a dar el mismo Grade sobre la Evidencia guardada? (en el precommit)
