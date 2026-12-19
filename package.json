@@ -29,6 +29,7 @@
     "verificar-captura-gold": "tsx scripts/verificar-captura-gold.ts",
     "report": "tsx src/cli.ts report",
     "tasa": "tsx src/cli.ts tasa",
+    "salud": "tsx src/cli.ts salud",
     "diff-versiones": "tsx scripts/diff-versiones.ts",
     "replay-grader": "tsx scripts/replay-grader.ts",
     "checklist-casos": "tsx scripts/checklist-casos.ts",

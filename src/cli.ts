@@ -16,6 +16,7 @@ import type { Pin } from "./pin.js";
 import { LOCAL, pinLocal, readPin, rutaEnElRepo } from "./pin.js";
 import { duracionLegible, restoEstimadoMs } from "./progreso.js";
 import {
+  directorioDeEjecuciones,
   escribirInformes,
   escribirScorecard,
   escribirVersion,
@@ -55,6 +56,7 @@ import {
   type ScorecardDeVersion,
 } from "./versiones.js";
 import { construirInformeDeTasa, renderTasa } from "./tasa.js";
+import { renderSalud, saludDeEjecuciones } from "./salud.js";
 import { readScaffoldPin } from "./scaffold-pin.js";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -83,6 +85,12 @@ function usage(): never {
       "      error de uso.",
       "      --reports <dir>: directorio de versiones (o raíz de reportes con versiones/);",
       "      por defecto reports/versiones.",
+      "  salud [--reports <dir>] [--json]",
+      "      Agrega las Ejecuciones guardadas por Skill/Caso/Check y marca los Checks",
+      "      que siempre pasan o siempre fallan, con la muestra mínima visible.",
+      "      Es report-only: sale con 0 salvo error de uso.",
+      "      --reports <dir>: raíz de reportes (o su directorio de ejecuciones);",
+      "      por defecto reports.",
       "  bump-pin <ref>  Actualiza vendor/ + pin.json al ref dado (rama, tag o SHA).",
     ].join("\n"),
   );
@@ -803,6 +811,33 @@ function runTasa(args: string[]): number {
   return 0;
 }
 
+/**
+ * `npm run salud` (ticket 14): lee las Ejecuciones guardadas y presenta, por
+ * Skill/Caso/Check, cuántas veces pasó y falló cada Check, con su origen y la
+ * señal (`siempre pasa`, `siempre falla`, `mezcla` o `muestra insuficiente`).
+ * Es report-only: sale con 0 salvo error de uso, también sin Evidencia.
+ *
+ * `--reports <dir>` acepta la raíz de reportes (`<dir>/ejecuciones`), una suite
+ * con `ejecuciones/` o el propio directorio de Ejecuciones. Por defecto lee la
+ * raíz `reports` del repo.
+ */
+function runSalud(args: string[]): number {
+  const json = args.includes("--json");
+  const reports = opcion(args, "--reports", { valorObligatorio: true });
+  const reportsDir = reports === undefined ? REPORTS_DIR : resolve(reports);
+  const dir = directorioDeEjecuciones(reportsDir);
+  const ejecuciones = dir === undefined ? [] : leerEjecuciones(dir);
+  const informe = saludDeEjecuciones(ejecuciones);
+  if (json) {
+    console.log(JSON.stringify(informe, null, 2));
+  } else {
+    console.log(
+      renderSalud(informe, { directorio: rutaRelativa(dir ?? reportsDir) }),
+    );
+  }
+  return 0;
+}
+
 function leerVersionesDe(dir: string): ScorecardDeVersion[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -866,6 +901,8 @@ async function main(): Promise<number> {
       return 0;
     case "tasa":
       return runTasa(rest);
+    case "salud":
+      return runSalud(rest);
     default:
       usage();
   }

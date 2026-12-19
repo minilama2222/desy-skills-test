@@ -4,6 +4,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -98,6 +99,27 @@ export function guardarEjecucion(dir: string, resultado: ResultadoEjecucion): st
   const path = join(carpeta, `${siguienteIndice(carpeta)}.json`);
   writeFileSync(path, JSON.stringify(resultado, null, 2) + "\n", "utf8");
   return path;
+}
+
+/**
+ * El directorio de Ejecuciones que leen los comandos report-only como `salud`:
+ * `<reportsDir>/ejecuciones` si existe (así valen `--reports reports` y
+ * `--reports reports/suite`), o `<reportsDir>` mismo si ya es un árbol de
+ * Ejecuciones (`--reports reports/ejecuciones`). Una raíz de reportes que tiene
+ * `versiones/`, `legado/` o `scorecard.json` pero no `ejecuciones/` no esconde
+ * Ejecuciones: devuelve `undefined` para no leer scorecards como Ejecuciones.
+ */
+export function directorioDeEjecuciones(reportsDir: string): string | undefined {
+  const sub = join(reportsDir, "ejecuciones");
+  if (existsSync(sub) && statSync(sub).isDirectory()) return sub;
+  if (!existsSync(reportsDir) || !statSync(reportsDir).isDirectory()) return reportsDir;
+  const esRaizDeReportes =
+    ["versiones", "legado", "informe"].some((nombre) =>
+      existsSync(join(reportsDir, nombre)),
+    ) ||
+    existsSync(join(reportsDir, "scorecard.json")) ||
+    existsSync(join(reportsDir, "scorecard.md"));
+  return esRaizDeReportes ? undefined : reportsDir;
 }
 
 /**
