@@ -19,7 +19,7 @@ El detalle de fases, fuentes, procedencia y clasificación vive en [PROTOCOLO.md
 5. **Verifica antes de proponer.** Contraste cada pista del juez con evidencia primaria (fichero, línea, Check, rúbrica, sección del `SKILL.md`) y anota el resultado. Si el juez se contradice con la fuente, es `ruido` o `limitacion`: se anota y no se convierte en propuesta.
 6. **Clasifica cada propuesta** en `skill`, `check`/`rubrica`/`caso`, `harness`/`juez`, `politica`/`gate` o `ruido`/`limitacion`, según la tabla de `PROTOCOLO.md`.
 7. **Para en el gate humano.** Antes de escribir una Petición o un ticket, muestra el borrador y espera aprobación.
-8. **Cierra con acta.** Deja el acta en `.scratch/mesa-de-reports/sesiones/<slug>.md` (el slug nombra el trabajo, no la fecha; la plantilla concreta es del ticket 02). La sesión queda `cerrada` cuando no hay acciones pendientes sin dueño.
+8. **Cierra con acta.** Deja el acta en `.scratch/mesa-de-reports/sesiones/<slug>.md` (el slug nombra el trabajo, no la fecha; usa la plantilla `.scratch/mesa-de-reports/sesiones/_plantilla.md`). La sesión queda `cerrada` cuando no hay acciones pendientes sin dueño.
 
 ## Lo que nunca haces sin permiso explícito
 

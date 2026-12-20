@@ -428,6 +428,40 @@ _Avoid_: leerlo como un Grade o veredicto; usarlo para bloquear el gate; llamarl
 juez de texto (ése es `npm run juez`); pedirlo para un Caso-componente o
 Caso-decisión.
 
+**Mesa de reports**:
+El skill manual [`mesa-de-reports`](./.opencode/skills/mesa-de-reports/SKILL.md)
+que abre una conversación guiada sobre las notas de los **Jueces ayudantes** de
+texto y de visión para convertir sus pistas en propuestas verificadas y
+clasificadas. Contrasta cada pista con evidencia primaria (Artefacto, Ejecución,
+Check, rúbrica o sección del `SKILL.md`) antes de proponerla y clasifica cada
+propuesta en `skill` (Petición del bucle), `check`/`rubrica`/`caso` o
+`harness`/`juez` (ticket/spec), `politica`/`gate` (ADR) o `ruido`/`limitacion`
+(se cierra sin cambio). Es la fase de exploración de la evidencia cualitativa y
+no sustituye a `refinar-skill`, que sigue siendo el dueño de la Petición, la
+medición y el cierre del **Bucle de refinamiento**. No ejecuta `suite` ni
+`bump-pin`, no escribe en `vendor/` ni en `desy-skills`, no toca Checks,
+rúbricas, `casos/` ni el gate, y no escribe una Petición ni un ticket sin gate
+humano. Su acta vive en `.scratch/mesa-de-reports/sesiones/`.
+_Avoid_: leerla como Grade o veredicto; sustituir con ella el bucle de
+refinamiento; usarla para escribir sin gate humano; confundirla con el juez
+ayudante (el juez opina; la mesa verifica y clasifica).
+
+**Acta de sesión**:
+El documento de una sesión de **Mesa de reports** en
+`.scratch/mesa-de-reports/sesiones/<slug>.md`, con la forma de
+[`_plantilla.md`](./.scratch/mesa-de-reports/sesiones/_plantilla.md): guarda
+estado (`abierta`/`cerrada`), ámbito e historial de cambios, fuentes con
+procedencia (modelo, Ejecución, `arbolHash` y origen de las secciones), pistas
+verificadas (hecho/opinión, fuente, verificación, resultado y clasificación),
+decisiones por clasificación con destino/enlace, evidencia citada y dudas
+abiertas/siguiente paso. Es puntero y decisión, no copia del report: cita
+ficheros, líneas, Checks y secciones, y nunca copia reports enteros ni secretos.
+Como `reports/` no se versiona, el acta es la memoria de la conversación y enlaza
+la Petición o el ticket/spec que salga de ella.
+_Avoid_: copiar el report entero o secretos en ella; leerla como veredicto o
+Grade; marcarla `cerrada` con acciones pendientes sin dueño; escribir una
+Petición o un ticket sin enlazarlo en el acta.
+
 **Ancla de skill**:
 La sección concreta de un `SKILL.md` de la que un Caso declara depender para un
 Check, escrita en su `rubric.md` bajo `## Anclaje en desy-skills` como

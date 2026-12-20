@@ -8,6 +8,7 @@ Cada **Caso** alimenta al SUT (agente `opencode run` headless) con una entrada y
 - Decisiones: [`docs/adr/`](./docs/adr/)
 - Spec y tickets: [`.scratch/desy-skills-test-harness/`](./.scratch/desy-skills-test-harness/)
 - El bucle que convierte un scorecard en un skill mejor: [El bucle de refinamiento](#el-bucle-de-refinamiento), con su spec y sus tickets en [`.scratch/bucle-de-refinamiento/`](./.scratch/bucle-de-refinamiento/)
+- Mesa de reports (exploración de las notas de los jueces): [`.opencode/skills/mesa-de-reports/SKILL.md`](./.opencode/skills/mesa-de-reports/SKILL.md), su [spec](./.scratch/mesa-de-reports/spec.md) y su [plantilla de acta](./.scratch/mesa-de-reports/sesiones/_plantilla.md)
 
 ## Uso
 
@@ -327,6 +328,15 @@ estado, están en
 [`.opencode/skills/refinar-skill/FASES.md`](./.opencode/skills/refinar-skill/FASES.md).
 Ese skill es el que conduce el bucle; esta sección es su mapa, no su copia.
 
+La mesa de reports ([`mesa-de-reports`](./.opencode/skills/mesa-de-reports/SKILL.md))
+es el skill manual de exploración que convierte los reports de los jueces en
+propuestas verificadas y clasificadas, con acta en
+`.scratch/mesa-de-reports/sesiones/` (plantilla
+[`_plantilla.md`](./.scratch/mesa-de-reports/sesiones/_plantilla.md), spec en
+[`.scratch/mesa-de-reports/spec.md`](./.scratch/mesa-de-reports/spec.md)). No
+sustituye a `refinar-skill`: éste sigue siendo el dueño de la Petición, la
+medición y el cierre del bucle; la mesa es la fase de exploración y lo alimenta.
+
 ### Paso a paso: qué hace la persona y qué el agente
 
 | # | Paso | La persona | El agente | Dónde queda |
@@ -556,6 +566,11 @@ en `suite` ni en `precommit` y no bloquea nada; sale con `0` salvo error de uso
 (falta `--skill`/`--case`, opción sin valor, Ejecución inexistente…). Necesita una
 clave de DeepInfra: la variable de entorno `DEEPINFRA_API_KEY` o la cuenta
 conectada con `opencode auth login`.
+
+Las notas de los jueces no son cambios por sí mismas: el skill manual
+[`mesa-de-reports`](./.opencode/skills/mesa-de-reports/SKILL.md) las convierte en
+una conversación de evidencia con acta en `.scratch/mesa-de-reports/sesiones/`
+(ver [El bucle de refinamiento](#el-bucle-de-refinamiento)).
 
 ## Juez ayudante de visión
 
