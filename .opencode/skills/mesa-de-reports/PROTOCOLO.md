@@ -23,7 +23,7 @@ La mesa **no** ejecuta `npm run suite` ni `npm run bump-pin`, no escribe en `ven
   - **Procedencia:** el origen de las secciones (de la Ejecución, del árbol del Pin o de `--skills-local` verificado por `arbolHash`) y el `arbolHash` de la Ejecución, abreviado o completo.
 
 - **Si no hay reports:** dilo con claridad y ofrece generarlos con `npm run juez -- --skill <skill> --case <caso>` (texto) o `npm run juez-visual -- --skill <skill> --case <caso>` (visión, sólo Caso-página). Espera la decisión del humano; **no inventes una sesión, una nota ni una Ejecución**.
-- **El acta se abre cuando el ámbito se acepta.** Su ruta es `.scratch/mesa-de-reports/sesiones/<slug>.md`; el slug nombra el trabajo, no la fecha. La plantilla concreta es del ticket 02 (`.scratch/mesa-de-reports/sesiones/_plantilla.md`); mientras no exista, abre el acta con los campos mínimos de la sección 4 y anota que la plantilla está pendiente.
+- **El acta se abre cuando el ámbito se acepta.** Su ruta es `.scratch/mesa-de-reports/sesiones/<slug>.md`; el slug nombra el trabajo, no la fecha. La plantilla vive en `.scratch/mesa-de-reports/sesiones/_plantilla.md`.
 - **El ámbito se puede ampliar o cambiar después**, pero siempre de forma explícita: anota en el acta el ámbito anterior, el nuevo y el motivo. No lo cambies en silencio.
 
 ---
@@ -110,7 +110,7 @@ Cada propuesta que sobreviva a la verificación se clasifica de forma explícita
 
 ### Fase 4 — Cierre y acta
 
-El acta vive en `.scratch/mesa-de-reports/sesiones/<slug>.md`; el slug nombra el trabajo, no la fecha. La plantilla concreta es del ticket 02 (`.scratch/mesa-de-reports/sesiones/_plantilla.md`); hasta que exista, usa los campos mínimos de la spec:
+El acta vive en `.scratch/mesa-de-reports/sesiones/<slug>.md`; el slug nombra el trabajo, no la fecha. Usa la plantilla `.scratch/mesa-de-reports/sesiones/_plantilla.md`, que recoge al menos:
 
 - **Estado:** `abierta` o `cerrada`.
 - **Ámbito:** el aceptado y, si cambió, el historial explícito de ampliaciones o cambios.
