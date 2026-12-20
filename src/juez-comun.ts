@@ -10,19 +10,25 @@ export interface OpcionesJuez {
   caso: string;
   ejecucion?: number;
   reports?: string;
+  skillsLocal?: string;
 }
-
-const OPCIONES_CONOCIDAS = new Set(["--skill", "--case", "--ejecucion", "--reports"]);
 
 /**
  * Lee las opciones comunes a `juez` y `juez-visual`. Rechaza opciones
  * desconocidas, opciones sin valor y `--ejecucion` que no sea un entero ≥ 1.
+ * `--skills-local` sólo se admite en el juez que lee secciones del skill
+ * (`permitirSkillsLocal`).
  */
-export function leerOpcionesJuez(args: string[]): OpcionesJuez {
+export function leerOpcionesJuez(
+  args: string[],
+  opciones: { permitirSkillsLocal?: boolean } = {},
+): OpcionesJuez {
+  const conocidas = new Set(["--skill", "--case", "--ejecucion", "--reports"]);
+  if (opciones.permitirSkillsLocal === true) conocidas.add("--skills-local");
   const valores = new Map<string, string>();
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    if (!OPCIONES_CONOCIDAS.has(arg)) {
+    if (!conocidas.has(arg)) {
       throw new Error(`Opción desconocida para el juez: "${arg}"`);
     }
     const valor = args[i + 1];
@@ -52,11 +58,13 @@ export function leerOpcionesJuez(args: string[]): OpcionesJuez {
     ejecucion = n;
   }
   const reports = valores.get("--reports");
+  const skillsLocal = valores.get("--skills-local");
   return {
     skill,
     caso,
     ...(ejecucion === undefined ? {} : { ejecucion }),
     ...(reports === undefined ? {} : { reports }),
+    ...(skillsLocal === undefined ? {} : { skillsLocal }),
   };
 }
 

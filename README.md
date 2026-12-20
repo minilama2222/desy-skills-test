@@ -33,7 +33,7 @@ npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-deci
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
 npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
 npm run salud     # salud de los checks: siempre-pasa / siempre-falla por Caso y Check desde las Ejecuciones (report-only)
-npm run juez -- --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>]  # nota de opinión del juez ayudante (report-only, sin Grade ni Scorecard)
+npm run juez -- --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>] [--skills-local <ruta>]  # nota de opinión del juez ayudante (report-only, sin Grade ni Scorecard)
 npm run trigger   # set de trigger de los 12 skills (debe/no debe disparar) por el SUT; JSON + markdown en reports/trigger
 npm run juez-visual -- --skill <skill> --case <caso>  # juez ayudante de visión: captura la página generada y la compara con el Gold-imagen (sólo Caso-página; report-only)
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
@@ -536,6 +536,13 @@ la fecha, y un aviso de que es una opinión: **no** es un Grade, un veredicto ni
 una puntuación numérica. Tiene exactamente tres secciones —«Lo que veo», «Lo que
 me chirría» (con la línea citada) y «Lo que no puedo saber»— y siempre las
 conserva, aunque el modelo no devuelva el JSON pedido.
+
+Las secciones del skill ancladas por los Checks se guardan en la propia Ejecución
+(`seccionesCitadas`) al medir, así que el juez las usa aunque el checkout local
+haya desaparecido. Si la Ejecución es antigua y no las trae, lee el árbol del Pin
+(`vendor/` o `<checkout>/skills`); para un Pin local cuyo checkout ya no está,
+`--skills-local <ruta>` aporta el checkout y se exige que su `arbolHash` coincida
+con el de la Ejecución (si no, error: otro árbol falsearía el juicio).
 
 No escribe el Scorecard ni toca `reports/suite` ni `reports/ejecuciones`, no entra
 en `suite` ni en `precommit` y no bloquea nada; sale con `0` salvo error de uso

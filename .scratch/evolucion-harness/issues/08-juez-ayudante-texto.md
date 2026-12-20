@@ -70,3 +70,15 @@ La revisión de H3 movió lo compartido con el juez visual a `src/juez-comun.ts`
 término de glosario usado en código y tests es **Juez ayudante**. El test de CLI
 ya no depende del Caso real `implement-component/boton-primario`. `npm test`
 (1271 tests), `npm run typecheck` y `npm run precommit` en verde.
+
+### 20/12/2026 — Secciones citadas persistidas y `--skills-local`
+
+Las Ejecuciones guardan ahora `seccionesCitadas`: las secciones de los `SKILL.md`
+ancladas por los Checks, copiadas del árbol medido antes de destruir el sandbox
+(`runCaso` / `ejecutarCaso`). El juez las usa aunque el checkout local haya
+desaparecido. Si una Ejecución antigua no las trae, cae al árbol del Pin; para un
+Pin local cuyo checkout falta, `--skills-local <ruta>` aporta el checkout y se
+exige que su `arbolHash` coincida con el de la Ejecución (si no, error). La nota
+indica en la cabecera de dónde salieron las secciones. Tests nuevos en
+`test/ejecutar.test.ts`, `test/juez.test.ts` y `test/juez-comun.test.ts`;
+README y GLOSARIO actualizados.

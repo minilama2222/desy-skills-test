@@ -55,6 +55,22 @@ describe("leerOpcionesJuez", () => {
       ).toThrow(/--ejecucion inválido/);
     }
   });
+
+  it("sólo admite --skills-local cuando el juez lo pide", () => {
+    expect(() =>
+      leerOpcionesJuez(["--skill", "s", "--case", "c", "--skills-local", "checkout"]),
+    ).toThrow(/Opción desconocida/);
+    expect(
+      leerOpcionesJuez(
+        ["--skill", "s", "--case", "c", "--skills-local", "checkout"],
+        { permitirSkillsLocal: true },
+      ),
+    ).toEqual({
+      skill: "s",
+      caso: "c",
+      skillsLocal: "checkout",
+    });
+  });
 });
 
 describe("extraerObjetoJson", () => {

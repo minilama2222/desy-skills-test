@@ -398,6 +398,15 @@ escribe el Scorecard, no entra en `suite` ni en `precommit` y no toca
 _Avoid_: leerlo como un Grade o un veredicto; meterlo en el gate; cambiarlo de
 modelo sin anotarlo (cambiar la cabecera invalida comparar notas).
 
+**Secciones citadas** (de una Ejecución):
+Las secciones de los `SKILL.md` que anclan los Checks de un Caso, copiadas del
+árbol medido al ejecutar (`seccionesCitadas` en la Ejecución). El juez ayudante
+las usa para citar la sección aunque el checkout local haya desaparecido; si una
+Ejecución antigua no las trae, cae al árbol del Pin o a `--skills-local <ruta>`,
+que sólo se acepta si su `arbolHash` coincide con el de la Ejecución.
+_Avoid_: leerlas como un Grade o como una sección de `vendor/` cuando el árbol
+medido era otro.
+
 **Juez ayudante de visión**:
 Un ayudante a demanda (`npm run juez-visual`) que captura la página generada de
 una Ejecución de un **Caso-página** a la anchura del Gold (`gold.captura.json`),

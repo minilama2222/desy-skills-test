@@ -19,6 +19,7 @@ import { hashDelArbol, rutaDeSkill, skillsDeCheckout } from "./guardarrail-pin.j
 import type { Pin } from "./pin.js";
 import { esPinLocal } from "./pin.js";
 import { REPO_ROOT } from "./repo.js";
+import { leerSeccionesCitadas, type SeccionCitada } from "./seccion-skill.js";
 
 export const VENDOR_SKILLS_DIR = join(REPO_ROOT, "vendor", "desy-skills", "skills");
 
@@ -325,6 +326,13 @@ export interface Evidencia {
    * (ticket 05), así que el hash es la **única** identidad en ese caso.
    */
   arbolHash: string;
+  /**
+   * Las secciones de los `SKILL.md` que anclan los Checks del Caso, copiadas del
+   * árbol medido antes de destruir el sandbox (H3). El juez ayudante las cita
+   * aunque el checkout local haya desaparecido; ausente si no hay anclas o en
+   * las Ejecuciones antiguas.
+   */
+  seccionesCitadas?: SeccionCitada[];
 }
 
 export interface CommandResult {
@@ -590,6 +598,12 @@ export async function runCaso(
       .filter((parte) => parte.length > 0)
       .join("\n");
     const transcript = mergeTranscript(stdout, salidaStderr);
+    // Las secciones ancladas por los Checks se copian del árbol que el SUT vio
+    // en el sandbox, antes de que `cleanup()` lo borre: así el juez puede citar
+    // la sección aunque el checkout local desaparezca después.
+    const seccionesCitadas = control
+      ? []
+      : leerSeccionesCitadas(caso.checks, sandbox.skillsDir);
     return {
       artefactos: {
         files:
@@ -610,6 +624,7 @@ export async function runCaso(
       arbolHash: hashDelArbolDeSkills(
         control ? (origenSkills ?? VENDOR_SKILLS_DIR) : sandbox.skillsDir,
       ),
+      ...(seccionesCitadas.length === 0 ? {} : { seccionesCitadas }),
       ...(plan === undefined ? {} : { plan }),
     };
   } finally {

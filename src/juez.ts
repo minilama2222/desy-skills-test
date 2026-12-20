@@ -6,10 +6,11 @@ import type { ResultadoEjecucion } from "./ejecutar.js";
 import type { DetalleCheck } from "./grader.js";
 import type { ClienteDeChat } from "./juez-cliente.js";
 import { extraerObjetoJson, leerOpcionesJuez } from "./juez-comun.js";
+import { skillsDeCheckout } from "./guardarrail-pin.js";
 import { LOCAL } from "./pin.js";
 import { leerEjecucionDeCaso, REPORTS_DIR, rutaRelativa } from "./reportes.js";
 import { REPO_ROOT } from "./repo.js";
-import { VENDOR_SKILLS_DIR } from "./runner.js";
+import { hashDelArbolDeSkills, VENDOR_SKILLS_DIR } from "./runner.js";
 import { lectorDeSecciones } from "./seccion-skill.js";
 
 /**
@@ -73,11 +74,31 @@ function anclasRelevantes(ejecucion: ResultadoEjecucion, caso: Caso): AnclaDeSki
   return anclas;
 }
 
-/** Árbol de skills del Pin de la Ejecución: vendor/ o `<repo>/skills` local. */
+function claveDeSeccion(skill: string, seccion: string): string {
+  return `${skill}\u0000${seccion}`;
+}
+
+/**
+ * Árbol de skills del Pin de la Ejecución: vendor/ o `<repo>/skills` local.
+ * Con `--skills-local`, usa ese checkout sólo si su `arbolHash` es el mismo que
+ * el de la Ejecución: un árbol distinto falsearía el juicio.
+ */
 function arbolDeSkillsDe(
   ejecucion: ResultadoEjecucion,
   repoRoot: string,
+  skillsLocal: string | undefined,
 ): string | undefined {
+  if (skillsLocal !== undefined) {
+    const skills = skillsDeCheckout(resolve(skillsLocal));
+    const hash = hashDelArbolDeSkills(skills);
+    if (hash !== ejecucion.arbolHash) {
+      throw new Error(
+        `El árbol de --skills-local no corresponde a la Ejecución: arbolHash esperado ` +
+          `${ejecucion.arbolHash}, obtenido ${hash} (${skills}).`,
+      );
+    }
+    return skills;
+  }
   if (ejecucion.pin !== LOCAL) return VENDOR_SKILLS_DIR;
   const ruta = ejecucion.pinRepo;
   if (ruta === undefined) return undefined;
@@ -85,24 +106,47 @@ function arbolDeSkillsDe(
   return existsSync(skills) ? skills : undefined;
 }
 
+type OrigenDeSeccion = "ejecucion" | "arbol" | "skills-local";
+
 interface SeccionResuelta extends AnclaDeSkill {
   texto?: string;
   noLeida?: string;
+  origen?: OrigenDeSeccion;
+}
+
+function seccionesPersistidas(ejecucion: ResultadoEjecucion): Map<string, string> {
+  const mapa = new Map<string, string>();
+  for (const seccion of ejecucion.seccionesCitadas ?? []) {
+    mapa.set(claveDeSeccion(seccion.skill, seccion.seccion), seccion.texto);
+  }
+  return mapa;
+}
+
+function mensajeSinArbol(ejecucion: ResultadoEjecucion): string {
+  return (
+    `no hay un árbol de skills legible para el Pin de la Ejecución ` +
+    `(arbolHash ${ejecucion.arbolHash}) y la Ejecución no trae la sección ` +
+    "persistida; si conservas el checkout, pásalo con --skills-local <ruta>"
+  );
 }
 
 function resolverSecciones(
   anclas: AnclaDeSkill[],
+  ejecucion: ResultadoEjecucion,
   arbol: string | undefined,
+  skillsLocal: string | undefined,
 ): SeccionResuelta[] {
   if (anclas.length === 0) return [];
-  if (arbol === undefined) {
-    return anclas.map((ancla) => ({
-      ...ancla,
-      noLeida: "no hay un árbol de skills legible para el Pin de la Ejecución",
-    }));
-  }
-  const leer = lectorDeSecciones(arbol);
+  const persistidas = seccionesPersistidas(ejecucion);
+  const leer = arbol === undefined ? undefined : lectorDeSecciones(arbol);
   return anclas.map((ancla) => {
+    const textoPersistido = persistidas.get(claveDeSeccion(ancla.skill, ancla.seccion));
+    if (textoPersistido !== undefined) {
+      return { ...ancla, texto: textoPersistido, origen: "ejecucion" };
+    }
+    if (arbol === undefined || leer === undefined) {
+      return { ...ancla, noLeida: mensajeSinArbol(ejecucion) };
+    }
     const texto = leer(ancla);
     if (texto === undefined) {
       return {
@@ -112,8 +156,24 @@ function resolverSecciones(
           `árbol de skills medido (${arbol})`,
       };
     }
-    return { ...ancla, texto };
+    return {
+      ...ancla,
+      texto,
+      origen: skillsLocal === undefined ? "arbol" : "skills-local",
+    };
   });
+}
+
+function origenDeLasSecciones(secciones: SeccionResuelta[]): string | undefined {
+  const origenes = new Set(
+    secciones.flatMap((seccion) => (seccion.origen === undefined ? [] : [seccion.origen])),
+  );
+  if (origenes.size === 0) return undefined;
+  if (origenes.size > 1) return "de la Ejecución y del árbol de skills";
+  const origen = [...origenes][0]!;
+  if (origen === "ejecucion") return "de la Ejecución (secciones medidas al ejecutar)";
+  if (origen === "skills-local") return "de --skills-local (verificado por arbolHash)";
+  return "del árbol del Pin";
 }
 
 function conNumerosDeLinea(texto: string): string {
@@ -304,6 +364,7 @@ function renderNota(entorno: {
   fechaNota: string;
   respuesta: RespuestaJuez;
   seccionesNoLeidas: string[];
+  origenSecciones?: string;
 }): string {
   const veo = neutralizarEncabezados(entorno.respuesta.loQueVeo) || "Sin contenido.";
   const chirria =
@@ -333,6 +394,9 @@ function renderNota(entorno: {
     `- **Skill / Caso:** \`${entorno.skill}/${entorno.caso}\``,
     `- **Ejecución:** \`${entorno.rutaEjecucion}\` (fecha \`${entorno.fechaEjecucion}\`)`,
     `- **Fecha de la nota:** \`${entorno.fechaNota}\``,
+    ...(entorno.origenSecciones === undefined
+      ? []
+      : [`- **Secciones del skill:** ${entorno.origenSecciones}`]),
     "",
     "> **Aviso:** esta nota es una **opinión** de un modelo ayudante, no un Grade,",
     "> un veredicto ni una puntuación numérica. No escribe el Scorecard, no entra en",
@@ -359,7 +423,7 @@ function renderNota(entorno: {
  * salvo error (que lanza con un mensaje claro para stderr).
  */
 export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
-  const opciones = leerOpcionesJuez(args);
+  const opciones = leerOpcionesJuez(args, { permitirSkillsLocal: true });
   const casosDir = deps.casosDir ?? CASOS_DIR;
   const reportsDir = resolve(deps.reportsDir ?? REPORTS_DIR);
   const repoRoot = deps.repoRoot ?? REPO_ROOT;
@@ -377,10 +441,14 @@ export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
   );
 
   const anclas = anclasRelevantes(ejecucion, caso);
+  const arbol = arbolDeSkillsDe(ejecucion, repoRoot, opciones.skillsLocal);
   const secciones = resolverSecciones(
     anclas,
-    arbolDeSkillsDe(ejecucion, repoRoot),
+    ejecucion,
+    arbol,
+    opciones.skillsLocal,
   );
+  const origenSecciones = origenDeLasSecciones(secciones);
   const seccionesNoLeidas = secciones
     .filter((s) => s.noLeida !== undefined)
     .map(
@@ -412,6 +480,7 @@ export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
     fechaNota,
     respuesta,
     seccionesNoLeidas,
+    ...(origenSecciones === undefined ? {} : { origenSecciones }),
   });
 
   const notaPath = join(reportsPedido, "juez", opciones.skill, `${opciones.caso}.md`);

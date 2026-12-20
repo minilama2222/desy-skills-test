@@ -15,6 +15,7 @@ import { MODELO_JUEZ, runJuez } from "../src/juez.js";
 import type { ClienteDeChat, PeticionDeChat } from "../src/juez-cliente.js";
 import { LOCAL } from "../src/pin.js";
 import { REPO_ROOT } from "../src/repo.js";
+import { hashDelArbolDeSkills } from "../src/runner.js";
 
 /**
  * Juez ayudante (ticket 08). Todo corre sobre fixtures temporales y un cliente
@@ -398,6 +399,147 @@ describe("runJuez: nota de opinión del juez ayudante", () => {
     const textoSeccion = "Usa `componentButton` con la variante primaria.";
     expect(usuario.split(textoSeccion).length - 1).toBe(1);
     expect(usuario).not.toContain("La variante primaria es `c-button--primary`.");
+  });
+
+  it("usa las secciones persistidas en la Ejecución aunque el checkout local ya no exista", async () => {
+    const entorno = prepararEntorno();
+    rmSync(join(entorno.root, "checkout"), { recursive: true, force: true });
+    escribirEjecucion(
+      entorno,
+      ejecucionBase({
+        seccionesCitadas: [
+          {
+            skill: "skill-demo",
+            seccion: "Variantes",
+            texto: "SECCIÓN PERSISTIDA EN LA EJECUCIÓN.",
+          },
+        ],
+      }),
+      1,
+    );
+    const { cliente, peticiones } = clienteDoble(RESPUESTA_JSON);
+
+    await runJuez(["--skill", "skill-demo", "--case", "caso-demo"], {
+      cliente,
+      casosDir: entorno.casosDir,
+      reportsDir: entorno.reportsDir,
+      repoRoot: entorno.root,
+      fecha: "2026-12-19",
+      stderr: () => {},
+    });
+
+    expect(peticiones[0]!.usuario).toContain("SECCIÓN PERSISTIDA EN LA EJECUCIÓN.");
+    expect(peticiones[0]!.usuario).not.toContain("No se pudo leer");
+    const nota = readFileSync(
+      join(entorno.reportsDir, "juez", "skill-demo", "caso-demo.md"),
+      "utf8",
+    );
+    expect(nota).toContain("de la Ejecución (secciones medidas al ejecutar)");
+    expect(nota).not.toContain("Secciones del skill que no se pudieron leer");
+  });
+
+  it("--skills-local usa el checkout si su arbolHash coincide y falla si no coincide", async () => {
+    const entorno = prepararEntorno();
+    const otroCheckout = join(entorno.root, "otro-checkout");
+    const otroSkill = join(otroCheckout, "skills", "skill-demo");
+    mkdirSync(otroSkill, { recursive: true });
+    writeFileSync(
+      join(otroSkill, "SKILL.md"),
+      [
+        "# Skill de otro checkout",
+        "",
+        "## Variantes",
+        "",
+        "SECCIÓN DEL CHECKOUT PASADO POR --skills-local.",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    const arbolHash = hashDelArbolDeSkills(join(otroCheckout, "skills"));
+    rmSync(join(entorno.root, "checkout"), { recursive: true, force: true });
+    escribirEjecucion(entorno, ejecucionBase({ arbolHash }), 1);
+    const { cliente, peticiones } = clienteDoble(RESPUESTA_JSON);
+
+    await runJuez(
+      [
+        "--skill",
+        "skill-demo",
+        "--case",
+        "caso-demo",
+        "--skills-local",
+        otroCheckout,
+      ],
+      {
+        cliente,
+        casosDir: entorno.casosDir,
+        reportsDir: entorno.reportsDir,
+        repoRoot: entorno.root,
+        fecha: "2026-12-19",
+        stderr: () => {},
+      },
+    );
+
+    expect(peticiones[0]!.usuario).toContain(
+      "SECCIÓN DEL CHECKOUT PASADO POR --skills-local.",
+    );
+    const nota = readFileSync(
+      join(entorno.reportsDir, "juez", "skill-demo", "caso-demo.md"),
+      "utf8",
+    );
+    expect(nota).toContain("de --skills-local (verificado por arbolHash)");
+
+    escribirEjecucion(
+      entorno,
+      ejecucionBase({ arbolHash: "b".repeat(64) }),
+      2,
+    );
+    await expect(
+      runJuez(
+        [
+          "--skill",
+          "skill-demo",
+          "--case",
+          "caso-demo",
+          "--ejecucion",
+          "2",
+          "--skills-local",
+          otroCheckout,
+        ],
+        {
+          cliente,
+          casosDir: entorno.casosDir,
+          reportsDir: entorno.reportsDir,
+          repoRoot: entorno.root,
+          fecha: "2026-12-19",
+          stderr: () => {},
+        },
+      ),
+    ).rejects.toThrow(/arbolHash/);
+    expect(peticiones).toHaveLength(1);
+  });
+
+  it("si no hay árbol ni sección persistida, lo dice y sugiere --skills-local", async () => {
+    const entorno = prepararEntorno();
+    rmSync(join(entorno.root, "checkout"), { recursive: true, force: true });
+    escribirEjecucion(entorno, ejecucionBase(), 1);
+    const { cliente, peticiones } = clienteDoble(RESPUESTA_JSON);
+
+    await runJuez(["--skill", "skill-demo", "--case", "caso-demo"], {
+      cliente,
+      casosDir: entorno.casosDir,
+      reportsDir: entorno.reportsDir,
+      repoRoot: entorno.root,
+      fecha: "2026-12-19",
+      stderr: () => {},
+    });
+
+    expect(peticiones[0]!.usuario).toContain("No se pudo leer");
+    const nota = readFileSync(
+      join(entorno.reportsDir, "juez", "skill-demo", "caso-demo.md"),
+      "utf8",
+    );
+    expect(nota).toContain("no hay un árbol de skills legible");
+    expect(nota).toContain("--skills-local");
   });
 
   it("si una sección no se puede leer lo dice en el contexto y en «Lo que no puedo saber»", async () => {
