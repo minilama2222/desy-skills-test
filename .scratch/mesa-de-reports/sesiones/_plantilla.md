@@ -48,14 +48,8 @@ y aserción, rúbrica o sección del `SKILL.md` por su título.>
 |---|---|---|---|
 | 1 | … | … | <Petición / ticket / ADR / se cierra sin cambio> |
 
-<Puente con los flujos existentes:
-- `skill` → borrador de Petición con
-  `.scratch/bucle-de-refinamiento/peticiones/_plantilla.md` tras el gate humano;
-  `refinar-skill` sigue siendo dueño de la Petición, la medición y el cierre.
-- `check` / `rubrica` / `caso` → ticket/spec en `.scratch/` (el que corresponda).
-- `harness` / `juez` → ticket/spec en `.scratch/`.
-- `politica` / `gate` → ADR en `docs/adr/`; la mesa no lo decide.
-- `ruido` / `limitacion` → se anota y se cierra sin cambio.
+<Destinos por clasificación: los define `PROTOCOLO.md` → «Fase 3 —
+Clasificación de propuestas» (§4); no los repitas aquí.
 Ninguna Petición ni ticket se escribe sin gate humano; no marques una Petición o
 un ticket como creado si no existe.>
 

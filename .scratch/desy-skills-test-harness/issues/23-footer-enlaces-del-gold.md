@@ -42,10 +42,13 @@ rúbricas, `vendor/`, `desy-skills`, `reports/suite` ni `reports/ejecuciones`.
   `reports/ejecuciones/implement-pattern/patron-pagina-paso-1-nombre-nif/107.json`
   (fecha `2026-12-16`, `arbolHash` `e438c867…`) es `EXCELENTE`; los Checks
   `footer-feder` y `footer-sin-plurifondo` pasan. Ningún Check mide esos cuatro
-  enlaces y `casos/implement-pattern/pagina/patron-pagina-paso-1-nombre-nif/rubric.md`
-  solo tiene guards de Framework y financiación, y qualities de campos, casilla y
-  acciones; su «Fuera de alcance de este Caso» solo excluye la comparación pixel a
-  pixel.
+  enlaces. La
+  `casos/implement-pattern/pagina/patron-pagina-paso-1-nombre-nif/rubric.md`
+  tiene guards del Framework (a11y, fidelidad y tokens), el guard propio
+  `encadenado-canonico` (proceso) y los guards propios `footer-feder` y
+  `footer-sin-plurifondo`, y qualities de campos, casilla y acciones; su «Fuera
+  de alcance de este Caso» excluye la comparación pixel a pixel y añadir el
+  scorecard (ticket 12).
 - **Limitación de procedencia:** la Ejecución 107 no trae
   `seccionesCitadas`/`skillsCitados`, y el `vendor/desy-skills` actual tiene
   `arbolHash`

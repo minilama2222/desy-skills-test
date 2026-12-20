@@ -438,8 +438,9 @@ propuesta en `skill` (Petición del bucle), `check`/`rubrica`/`caso` o
 `harness`/`juez` (ticket/spec), `politica`/`gate` (ADR) o `ruido`/`limitacion`
 (se cierra sin cambio). Es la fase de exploración de la evidencia cualitativa y
 no sustituye a `refinar-skill`, que sigue siendo el dueño de la Petición, la
-medición y el cierre del **Bucle de refinamiento**. No ejecuta `suite` ni
-`bump-pin`, no escribe en `vendor/` ni en `desy-skills`, no toca Checks,
+medición y el cierre del **Bucle de refinamiento**. No ejecuta `suite`,
+`bump-pin` ni `run` (si hace falta medir, lo propone `refinar-skill` y lo lanza
+el humano), no escribe en `vendor/` ni en `desy-skills`, no toca Checks,
 rúbricas, `casos/` ni el gate, y no escribe una Petición ni un ticket sin gate
 humano. Su acta vive en `.scratch/mesa-de-reports/sesiones/`.
 _Avoid_: leerla como Grade o veredicto; sustituir con ella el bucle de
