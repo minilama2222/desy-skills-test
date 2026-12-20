@@ -11,6 +11,7 @@ skills, Checks ni el gate.
 
 - [ ] Existe `.opencode/skills/mesa-de-reports/SKILL.md` y `PROTOCOLO.md`, manuales (`disable-model-invocation: true`), con la forma de `refinar-skill`
 - [ ] El protocolo carga reports de texto y visión, informes, Ejecuciones, Casos y `SKILL.md` con su procedencia (modelo, Ejecución, `arbolHash`, secciones citadas/Pin/`--skills-local`)
+- [ ] Antes de opinar, el protocolo fija el ámbito con el humano: si no lo da, lista los reports disponibles (fecha, tipo, skill/Caso, modelo, Ejecución y procedencia) y pregunta; si no hay reports lo dice y ofrece generarlos; el ámbito se puede ampliar o cambiar de forma explícita y queda en el acta
 - [ ] El protocolo conversa con 1–3 preguntas por turno y verifica cada pista contra la evidencia primaria antes de proponerla
 - [ ] Clasifica cada propuesta en skill / Check-rúbrica-Caso / harness-juez / política-ADR / ruido y para en un gate humano antes de escribir una Petición o un ticket
 - [ ] La mesa no ejecuta `suite`, `bump-pin`, no escribe en `vendor/` ni en `desy-skills`, y no cambia Checks, rúbricas ni el gate

@@ -94,8 +94,13 @@ del `SKILL.md` antes de proponer un cambio.
 
 ### Protocolo de conversación
 
-1. **Ámbito**: el humano elige skill, Caso, versión o «los reports de hoy».
-   Si no hay reports, se dice y no se inventa una sesión.
+1. **Ámbito (primer gate)**: el humano elige skill, Caso, versión, tema o «los
+   reports de hoy». Si no lo da, el agente **no opina todavía**: inventaría las
+   fuentes disponibles en una tabla (fecha, tipo, skill/Caso, modelo, Ejecución
+   y procedencia) y pide elegir el recorte. Si no hay reports, lo dice y ofrece
+   generarlos con `npm run juez` / `npm run juez-visual`; no inventa una sesión.
+   El acta se abre cuando el ámbito se acepta, y el ámbito puede ampliarse o
+   cambiarse después de forma explícita, dejándolo anotado.
 2. **Carga y resumen**: listar fuentes con modelo, Ejecución, `arbolHash` y
    origen de secciones; separar hechos de opiniones del juez en una tabla de
    pistas.
