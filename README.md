@@ -616,6 +616,11 @@ npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nom
   desktop (varias anchuras por Caso) queda fuera hasta que exista un Gold
   multi-viewport.
 
+H3 se cerró el 20/12/2026 con los dos jueces y la mesa de reports; lo que queda
+fuera de ese cierre (`fallo real → Caso`, nightly y comparación multi-viewport)
+está en el [ticket de cierre de
+H3](./.scratch/evolucion-harness/issues/16-cierre-h3.md).
+
 ## Pin
 
 El commit de `desy-skills` bajo test se registra en [`pin.json`](./pin.json) y se copia a `vendor/desy-skills/`. Cada reporte declara el Pin testeado, pero su identidad real es el `arbolHash` de lo que se copió al sandbox: el commit no verifica que `vendor/` coincida con él.

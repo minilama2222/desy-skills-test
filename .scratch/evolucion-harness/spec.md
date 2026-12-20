@@ -44,6 +44,10 @@ no con fechas.
   opinan; no puntúan, no entran en el gate). Entra cuando H2 esté cerrado; sus
   primeros tickets son el 08 (texto) y el 09 (visión). **Abierto el 19/12/2026:**
   el mantenedor aprueba H3 y sus dos primeros tickets, el 08 y el 09.
+  **Cerrado el 20/12/2026** con los jueces ayudantes y `mesa-de-reports`; quedan
+  fuera de este cierre el pipeline de `fallo real → Caso`, el nightly acotado
+  (ticket 14 de `desy-skills-test-harness`, aún pendiente) y la comparación
+  visual multi-viewport.
 
 Fuera del plan: **matriz de modelos**. No hay presupuesto ni tiempo; un solo SUT
 y un solo modelo. El **juez LLM como tercera capa** también queda fuera: no
