@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AnclaDeSkill } from "./caso.js";
+import type { AnclaDeSkill, Check } from "./caso.js";
 
 /**
  * El adaptador que el informe por Caso usa para citar la sección del skill
@@ -85,4 +85,74 @@ export function lectorDeSecciones(
     if (skillMd === undefined) return undefined;
     return seccionDeSkill(skillMd, ancla.seccion);
   };
+}
+
+/**
+ * Una sección de skill anclada por un Check, con el texto que se leyó del árbol
+ * medido. Se persiste en la Ejecución (campo `seccionesCitadas`) para que el
+ * juez ayudante pueda citarla aunque el checkout local haya desaparecido.
+ */
+export interface SeccionCitada {
+  skill: string;
+  seccion: string;
+  texto: string;
+}
+
+/**
+ * Lee las secciones únicas que anclan los Checks de un Caso desde el árbol de
+ * skills que se midió. Las secciones que no existen en el árbol se omiten: el
+ * juez las declarará ilegibles si las necesita. El orden es el de los Checks.
+ */
+export function leerSeccionesCitadas(
+  checks: readonly Pick<Check, "ancla">[],
+  arbolDeSkills: string | undefined,
+): SeccionCitada[] {
+  if (arbolDeSkills === undefined) return [];
+  const leer = lectorDeSecciones(arbolDeSkills);
+  const vistas = new Set<string>();
+  const secciones: SeccionCitada[] = [];
+  for (const check of checks) {
+    const ancla = check.ancla;
+    if (ancla === undefined) continue;
+    const clave = `${ancla.skill}\u0000${ancla.seccion}`;
+    if (vistas.has(clave)) continue;
+    vistas.add(clave);
+    const texto = leer(ancla);
+    if (texto === undefined) continue;
+    secciones.push({ skill: ancla.skill, seccion: ancla.seccion, texto });
+  }
+  return secciones;
+}
+
+/**
+ * El `SKILL.md` completo de un skill citado por los Checks del Caso. Se
+ * persiste en la Ejecución (`skillsCitados`) para que el juez ayudante tenga el
+ * documento entero aunque el checkout local desaparezca.
+ */
+export interface SkillCitado {
+  skill: string;
+  texto: string;
+}
+
+/**
+ * Lee el `SKILL.md` completo de cada skill distinto que anclan los Checks del
+ * Caso, en orden de primera aparición. Los skills sin `SKILL.md` en el árbol se
+ * omiten; el juez declarará que no pudo leerlos si los necesita.
+ */
+export function leerSkillsCitados(
+  checks: readonly Pick<Check, "ancla">[],
+  arbolDeSkills: string | undefined,
+): SkillCitado[] {
+  if (arbolDeSkills === undefined) return [];
+  const vistas = new Set<string>();
+  const skills: SkillCitado[] = [];
+  for (const check of checks) {
+    const skill = check.ancla?.skill;
+    if (skill === undefined || vistas.has(skill)) continue;
+    vistas.add(skill);
+    const path = join(arbolDeSkills, skill, "SKILL.md");
+    if (!existsSync(path)) continue;
+    skills.push({ skill, texto: readFileSync(path, "utf8") });
+  }
+  return skills;
 }

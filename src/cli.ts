@@ -3,12 +3,15 @@ import {
   ANCHO_CAPTURA,
   asegurarCaptura,
   capturarConAgentBrowser,
+  capturarPaginaConAgentBrowser,
   leerManifiestoCaptura,
 } from "./captura-gold.js";
-import { CASOS_DIR, cargarCaso, cargarCasos } from "./caso-loader.js";
+import { CASOS_DIR, cargarCaso, cargarCasos, localizarCasoEn } from "./caso-loader.js";
 import type { AnclaDeSkill, Assert, Caso, Check, ContradiccionDeSkill, TipoCaso } from "./caso.js";
 import { cuentaComoEntrega, ejecutarCaso, type ResultadoEjecucion } from "./ejecutar.js";
 import { grado } from "./grader.js";
+import { crearClienteDeepInfra } from "./juez-cliente.js";
+import { ejecutarJuezVisual } from "./juez-visual.js";
 import {
   problemasDeArbolLocalSucio,
   problemasDeVendorSucio,
@@ -60,6 +63,7 @@ import {
 } from "./versiones.js";
 import { construirInformeDeTasa, renderTasa } from "./tasa.js";
 import { renderSalud, saludDeEjecuciones } from "./salud.js";
+import { runJuez } from "./juez.js";
 import {
   cargarSetsDeTrigger,
   correrSetsDeTrigger,
@@ -90,6 +94,11 @@ function usage(): never {
       "  grade <id> <severity> <assert> [weight]  Puntúa un Check sobre Evidencia vacía.",
       "  load <ruta>  Carga un Caso desde su carpeta y muestra su JSON.",
       "  capturar-gold --skill <skill> --case <caso> [--url <url>]  Genera/valida la Captura de Gold (Gold-imagen) del Caso-página desde la URL viva.",
+      "  juez-visual --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>]",
+      "      Juez ayudante de visión (sólo Caso-página): captura la página generada a la",
+      "      anchura de gold.captura.json, la compara con el Gold-imagen y escribe una nota",
+      "      en <reports>/juez/<skill>/<caso>-visual.md junto a la captura. No puntúa ni",
+      "      entra en el gate; sale con 0 salvo error de uso.",
       "  report [--reports <dir>]  Agrega las Ejecuciones en JSON y renderiza el Scorecard.",
       "  tasa [--version <hash>] [--reports <dir>] [--modelo <id>] [--json]",
       "      Lee los scorecards de versión y da, por Caso, tasa de acierto, Wilson 95%,",
@@ -104,6 +113,15 @@ function usage(): never {
       "      Es report-only: sale con 0 salvo error de uso.",
       "      --reports <dir>: raíz de reportes (o su directorio de ejecuciones);",
       "      por defecto reports.",
+      "  juez --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>] [--skills-local <ruta>]",
+      "      Lee la última Ejecución (o la n indicada), sus Checks fallidos, la rúbrica",
+      "      y la sección del skill citada (persistida en la Ejecución o leída del árbol",
+      "      del Pin), y escribe una nota de opinión en reports/juez/<skill>/<caso>.md",
+      "      con el modelo fijado Qwen/Qwen3-235B-A22B-Instruct-2507.",
+      "      --skills-local <ruta>: plan B si el checkout local ya no está; exige que su",
+      "      arbolHash coincida con el de la Ejecución. No devuelve Grade ni veredicto",
+      "      ni nota numérica, no escribe el Scorecard y no bloquea: sale con 0 salvo",
+      "      error de uso.",
       "  trigger [--skill <skill>] [--reports <dir>] [--triggers <dir>] [--skills-local <ruta>]",
       "      Corre los sets de trigger (triggers/<skill>.json) por el SUT y mira si el",
       "      Flujo observado invoca el skill esperado. Escribe JSON + markdown por skill",
@@ -141,22 +159,6 @@ function opcion(
   return valor;
 }
 
-/** Localiza la carpeta del Caso dentro de CASOS_DIR: <skill>/<tipo>/<id>. */
-function localizarCaso(skill: string, id: string): string {
-  const skillDir = join(CASOS_DIR, skill);
-  if (!existsSync(skillDir)) {
-    throw new Error(`No existe el skill "${skill}" en el árbol de Casos (${skillDir})`);
-  }
-  for (const tipo of readdirSync(skillDir, { withFileTypes: true })) {
-    if (!tipo.isDirectory()) continue;
-    const candidato = join(skillDir, tipo.name, id);
-    if (existsSync(candidato)) return candidato;
-  }
-  throw new Error(
-    `No se encontró el Caso "${id}" para el skill "${skill}" bajo ${skillDir}`,
-  );
-}
-
 /**
  * La carpeta de un Caso del árbol canónico, si sigue ahí. El informe por Caso se
  * puede pedir sobre Ejecuciones que nombran un Caso ya movido o borrado: entonces
@@ -164,7 +166,7 @@ function localizarCaso(skill: string, id: string): string {
  */
 function carpetaDeCaso(skill: string, caso: string): string | undefined {
   try {
-    return localizarCaso(skill, caso);
+    return localizarCasoEn(CASOS_DIR, skill, caso);
   } catch {
     return undefined;
   }
@@ -456,7 +458,7 @@ async function runCasos(args: string[]): Promise<number> {
   const id = opcion(args, "--case");
   if (!skill || !id) usage();
 
-  const caso = cargarCaso(localizarCaso(skill!, id!));
+  const caso = cargarCaso(localizarCasoEn(CASOS_DIR, skill!, id!));
   const control = args.includes("--control");
   const { pin, hallazgos } = resolverPin(args);
   if (hallazgos.length > 0) {
@@ -925,7 +927,7 @@ function runCapturarGold(args: string[]): void {
   const id = opcion(args, "--case");
   if (!skill || !id) usage();
 
-  const caso = cargarCaso(localizarCaso(skill!, id!));
+  const caso = cargarCaso(localizarCasoEn(CASOS_DIR, skill!, id!));
   if (caso.tipo !== "caso-pagina") {
     throw new Error(
       `El Caso ${skill}/${id} es ${caso.tipo}: sólo un Caso-página lleva Captura de Gold.`,
@@ -970,6 +972,13 @@ async function main(): Promise<number> {
     case "capturar-gold":
       runCapturarGold(rest);
       return 0;
+    case "juez-visual":
+      return ejecutarJuezVisual(rest, {
+        casosDir: CASOS_DIR,
+        reportsDir: REPORTS_DIR,
+        capturar: capturarPaginaConAgentBrowser,
+        cliente: crearClienteDeepInfra(),
+      });
     case "report":
       runReport(rest);
       return 0;
@@ -977,6 +986,13 @@ async function main(): Promise<number> {
       return runTasa(rest);
     case "salud":
       return runSalud(rest);
+    case "juez":
+      return runJuez(rest, {
+        cliente: crearClienteDeepInfra(),
+        casosDir: CASOS_DIR,
+        reportsDir: REPORTS_DIR,
+        repoRoot: REPO_ROOT,
+      });
     case "trigger":
       return runTrigger(rest);
     default:

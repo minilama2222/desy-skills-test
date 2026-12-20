@@ -8,6 +8,7 @@ Cada **Caso** alimenta al SUT (agente `opencode run` headless) con una entrada y
 - Decisiones: [`docs/adr/`](./docs/adr/)
 - Spec y tickets: [`.scratch/desy-skills-test-harness/`](./.scratch/desy-skills-test-harness/)
 - El bucle que convierte un scorecard en un skill mejor: [El bucle de refinamiento](#el-bucle-de-refinamiento), con su spec y sus tickets en [`.scratch/bucle-de-refinamiento/`](./.scratch/bucle-de-refinamiento/)
+- Mesa de reports (exploración de las notas de los jueces): [`.opencode/skills/mesa-de-reports/SKILL.md`](./.opencode/skills/mesa-de-reports/SKILL.md), su [spec](./.scratch/mesa-de-reports/spec.md) y su [plantilla de acta](./.scratch/mesa-de-reports/sesiones/_plantilla.md)
 
 ## Uso
 
@@ -28,11 +29,14 @@ npm run verificar-paths-v2  # guardarraíl: opencode V2 resuelve su config en la
 npm run verificar-acentos  # guardarraíl: la prosa del repo no lleva palabras españolas sin tilde
 npm run verificar-mockup  # valida los mockup.png commiteados (sin navegador; --recapturar sí abre)
 npm run capturar-gold -- --skill <skill> --case <caso>  # genera/valida la Captura de Gold
+npm run verificar-juez-visual  # verifica el adaptador real de captura del juez visual con agent-browser (fuera de la suite)
 npm run capturar-mockup  # genera el mockup (input/mockup.png) de los Casos-decisión
 npm run report    # agrega las Ejecuciones de `run` y renderiza el Scorecard (JSON + markdown)
 npm run tasa      # tasa de acierto, Wilson 95%, nivel y lift (con skill vs control) por Caso desde los scorecards de versión (report-only)
 npm run salud     # salud de los checks: siempre-pasa / siempre-falla por Caso y Check desde las Ejecuciones (report-only)
+npm run juez -- --skill <skill> --case <caso> [--ejecucion <n>] [--reports <dir>] [--skills-local <ruta>]  # nota de opinión del juez ayudante (report-only, sin Grade ni Scorecard)
 npm run trigger   # set de trigger de los 12 skills (debe/no debe disparar) por el SUT; JSON + markdown en reports/trigger
+npm run juez-visual -- --skill <skill> --case <caso>  # juez ayudante de visión: captura la página generada y la compara con el Gold-imagen (sólo Caso-página; report-only)
 npm run diff-versiones  # diff entre las dos versiones más recientes (o `-- <a> <b>`)
 npm run replay-grader  # ¿el grader vuelve a dar el mismo Grade sobre la Evidencia guardada? (en el precommit)
 npm run checklist-casos  # qué Casos re-correr tras editar una sección de un SKILL.md (no es un gate)
@@ -324,6 +328,15 @@ estado, están en
 [`.opencode/skills/refinar-skill/FASES.md`](./.opencode/skills/refinar-skill/FASES.md).
 Ese skill es el que conduce el bucle; esta sección es su mapa, no su copia.
 
+La mesa de reports ([`mesa-de-reports`](./.opencode/skills/mesa-de-reports/SKILL.md))
+es el skill manual de exploración que convierte los reports de los jueces en
+propuestas verificadas y clasificadas, con acta en
+`.scratch/mesa-de-reports/sesiones/` (plantilla
+[`_plantilla.md`](./.scratch/mesa-de-reports/sesiones/_plantilla.md), spec en
+[`.scratch/mesa-de-reports/spec.md`](./.scratch/mesa-de-reports/spec.md)). No
+sustituye a `refinar-skill`: éste sigue siendo el dueño de la Petición, la
+medición y el cierre del bucle; la mesa es la fase de exploración y lo alimenta.
+
 ### Paso a paso: qué hace la persona y qué el agente
 
 | # | Paso | La persona | El agente | Dónde queda |
@@ -517,6 +530,96 @@ anclaje por Check se anclaron en el ticket 12. Se conserva porque `verificar-cas
 sigue enumerando lo que hubiera en ella y falla si nombra un Caso que no existe o
 que ya está anclado: si alguien la usa, no puede quedarse desactualizada en silencio.
 
+
+## Juez ayudante
+
+`npm run juez -- --skill <skill> --case <caso>` es un comando **a demanda** que
+lee la última Ejecución del Caso (o la que se pida con `--ejecucion <n>`), su
+Artefacto, los Checks fallidos, la rúbrica y las secciones del skill que anclan
+esos Checks, y pide a un modelo una nota de opinión. Por defecto lee
+`reports/ejecuciones/<skill>/<caso>/` y escribe
+`reports/juez/<skill>/<caso>.md`; `--reports <dir>` cambia la raíz de reportes.
+
+La nota lleva en la cabecera el modelo fijado
+(`Qwen/Qwen3-235B-A22B-Instruct-2507`), el skill/Caso, la ruta de la Ejecución y
+la fecha, y un aviso de que es una opinión: **no** es un Grade, un veredicto ni
+una puntuación numérica. Tiene exactamente tres secciones —«Lo que veo», «Lo que
+me chirría» (con la línea citada) y «Lo que no puedo saber»— y siempre las
+conserva, aunque el modelo no devuelva el JSON pedido.
+
+El contexto que recibe el juez es amplio: la **petición** del Caso, la rúbrica,
+**todos los Checks** (con su estado PASA/FALLA y su aserción), el Artefacto, las
+secciones ancladas por los Checks relevantes, el **`SKILL.md` completo** de los
+skills citados y, en un Caso-página, el **Gold-HTML**. El prompt le exige usar
+ese contexto y no afirmar que le falta una definición que sí está en él.
+
+Las secciones del skill ancladas por los Checks y el `SKILL.md` completo de los
+skills citados se guardan en la propia Ejecución (`seccionesCitadas` y
+`skillsCitados`) al medir, así que el juez los usa aunque el checkout local haya
+desaparecido. Si la Ejecución es antigua y no los trae, lee el árbol del Pin
+(`vendor/` o `<checkout>/skills`); para un Pin local cuyo checkout ya no está,
+`--skills-local <ruta>` aporta el checkout y se exige que su `arbolHash` coincida
+con el de la Ejecución (si no, error: otro árbol falsearía el juicio).
+
+No escribe el Scorecard ni toca `reports/suite` ni `reports/ejecuciones`, no entra
+en `suite` ni en `precommit` y no bloquea nada; sale con `0` salvo error de uso
+(falta `--skill`/`--case`, opción sin valor, Ejecución inexistente…). Necesita una
+clave de DeepInfra: la variable de entorno `DEEPINFRA_API_KEY` o la cuenta
+conectada con `opencode auth login`.
+
+Las notas de los jueces no son cambios por sí mismas: el skill manual
+[`mesa-de-reports`](./.opencode/skills/mesa-de-reports/SKILL.md) las convierte en
+una conversación de evidencia con acta en `.scratch/mesa-de-reports/sesiones/`
+(ver [El bucle de refinamiento](#el-bucle-de-refinamiento)).
+
+## Juez ayudante de visión
+
+`npm run juez-visual` es un ayudante **a demanda** para un Caso-página: captura
+la página generada de una Ejecución a la misma anchura que el Gold
+(`gold.captura.json`), la compara con el Gold-imagen mediante el modelo fijado
+`Qwen/Qwen3-VL-235B-A22B-Instruct` y escribe una nota de opinión en
+`reports/juez/<skill>/<caso>-visual.md`, con la captura guardada junto a ella en
+`reports/juez/<skill>/<caso>-visual/`.
+
+```bash
+npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif
+npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif --ejecucion 2
+npm run juez-visual -- --skill implement-pattern --case patron-pagina-paso-1-nombre-nif --reports reports/suite
+```
+
+- Lee la última Ejecución de `<reports>/ejecuciones/<skill>/<caso>/` (por índice
+  numérico) o la que diga `--ejecucion <n>`; por defecto usa la raíz de reportes
+  del repo (`reports`), como `juez`, y `--reports <dir>` la sobrescribe.
+- La nota lleva cabecera con el modelo, la anchura de captura, las rutas de la
+  captura, el Gold-imagen y la Ejecución, y un aviso de que no sustituye a los
+  Checks de fidelidad estructural ni entra en el gate. Tiene tres secciones: «Lo
+  que coincide», «Lo que difiere» (por región: cabecera, rejilla, card, pie) y
+  «Lo que no puedo saber».
+- **Sólo Caso-página**: un Caso-componente necesitaría un render que hoy no
+  existe, y un Caso-decisión no produce página. Se rechazan antes de abrir el
+  navegador o llamar al modelo.
+- No puntúa, no escribe el Scorecard, no toca `reports/suite` ni
+  `reports/ejecuciones`, y no entra en `suite` ni en `precommit`. Complementa a
+  los Checks de fidelidad estructural; no los sustituye. El humano sigue
+  decidiendo.
+- Necesita la clave de DeepInfra (`DEEPINFRA_API_KEY` o la cuenta conectada con
+  `opencode auth login`), `agent-browser` y el scaffold cacheado
+  (`scripts/preparar-scaffold.*`) para la captura. Antes de capturar prepara una
+  página renderizable: copia el starter (sin `node_modules`, `dist` ni `.git`),
+  enlaza su `node_modules`, escribe el HTML del Artefacto en
+  `src/juez-visual-pagina.html` y lo compila con el build del starter, de modo que
+  la captura usa el CSS y las fuentes cargadas. El HTML original del Artefacto se
+  conserva en `reports/juez/<skill>/<caso>-visual/artefacto.html` para
+  trazabilidad. `npm run verificar-juez-visual` prueba el adaptador real de
+  captura fuera de la suite.
+- En H3 sólo se compara la anchura única del manifiesto del Gold; mobile y
+  desktop (varias anchuras por Caso) queda fuera hasta que exista un Gold
+  multi-viewport.
+
+H3 se cerró el 20/12/2026 con los dos jueces y la mesa de reports; lo que queda
+fuera de ese cierre (`fallo real → Caso`, nightly y comparación multi-viewport)
+está en el [ticket de cierre de
+H3](./.scratch/evolucion-harness/issues/16-cierre-h3.md).
 
 ## Pin
 

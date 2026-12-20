@@ -186,6 +186,17 @@ export function hojasDeEstiloLocales(html: string): string[] {
 }
 
 /**
+ * Las hojas de estilo locales que enlaza un HTML y que no existen junto a él.
+ * Compartido por la Captura de Gold local y el juez visual: capturar sin ellas
+ * daría un PNG sin CSS.
+ */
+export function hojasDeEstiloFaltantes(htmlPath: string): string[] {
+  const html = readFileSync(htmlPath, "utf8");
+  const dir = dirname(htmlPath);
+  return hojasDeEstiloLocales(html).filter((href) => !existsSync(resolve(dir, href)));
+}
+
+/**
  * Tolerancia del scrollbar vertical: el viewport declarado incluye la barra de
  * desplazamiento, así que una captura de página completa sale hasta ~20px más
  * estrecha (1900 → 1885 en el Gold de `implement-pattern`). Es una diferencia
@@ -249,11 +260,7 @@ export function capturarConAgentBrowser(
   return (destino: string): void => {
     let url = urlViva;
     if (url === undefined) {
-      const html = readFileSync(goldHtml, "utf8");
-      const dir = dirname(goldHtml);
-      const faltan = hojasDeEstiloLocales(html).filter(
-        (href) => !existsSync(resolve(dir, href)),
-      );
+      const faltan = hojasDeEstiloFaltantes(goldHtml);
       if (faltan.length > 0) {
         throw new Error(
           `El Gold local ${goldHtml} enlaza hojas de estilo que no existen ` +
@@ -269,6 +276,35 @@ export function capturarConAgentBrowser(
     correr("screenshot", "--full", destino);
     correr("close");
   };
+}
+
+/**
+ * Captura un HTML local a `ancho` px con `agent-browser`. Es el adaptador real
+ * del juez visual (ticket 09): valida que las hojas de estilo locales existan,
+ * espera a que las fuentes estén cargadas y toma el screenshot de página
+ * completa. Sigue la misma secuencia que la Captura de Gold, más la espera de
+ * fuentes.
+ */
+export function capturarPaginaConAgentBrowser(
+  htmlPath: string,
+  ancho: number,
+  destino: string,
+): void {
+  const proposito = "capturar la página generada del juez visual (ticket 09)";
+  const faltan = hojasDeEstiloFaltantes(htmlPath);
+  if (faltan.length > 0) {
+    throw new Error(
+      `La página ${htmlPath} enlaza hojas de estilo locales que no existen ` +
+        `(${faltan.join(", ")}): capturarla así daría una página sin CSS. ` +
+        "Prepara la página con el build del starter antes de capturarla.",
+    );
+  }
+  const url = pathToFileURL(resolve(htmlPath)).href;
+  correrPara(proposito, "set", "viewport", String(ancho), "1080");
+  correrPara(proposito, "open", url);
+  correrPara(proposito, "wait", "--fn", "document.fonts.status === 'loaded'");
+  correrPara(proposito, "screenshot", "--full", destino);
+  correrPara(proposito, "close");
 }
 
 /**
@@ -312,6 +348,10 @@ export function problemaDePng(
 }
 
 function correr(...args: string[]): void {
+  correrPara("generar la Captura de Gold (ver el ticket 06)", ...args);
+}
+
+function correrPara(proposito: string, ...args: string[]): void {
   // En Windows `agent-browser` se instala como shim .cmd/.ps1, no como .exe, y
   // spawnSync no lo resuelve para subcomandos (da ENOENT o cuelga). Vía
   // `cmd.exe /c` sí. `opencode` sí es un .exe y no lo necesita; aquí sí.
@@ -321,8 +361,7 @@ function correr(...args: string[]): void {
   const r = spawnSync(bin, argv, { encoding: "utf8" });
   if (r.error && (r.error as NodeJS.ErrnoException).code === "ENOENT") {
     throw new Error(
-      "No se encontró el binario `agent-browser`. Es necesario para generar la " +
-        "Captura de Gold (ver el ticket 06).",
+      `No se encontró el binario \`agent-browser\`. Es necesario para ${proposito}.`,
     );
   }
   if (r.status !== 0) {

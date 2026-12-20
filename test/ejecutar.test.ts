@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -77,6 +77,85 @@ describe("ejecutarCaso", () => {
     expect(resultado.detalle.map((d) => d.id)).toEqual(
       expect.arrayContaining(["usa-macro-boton", "variante-primaria"]),
     );
+  });
+
+  it("persiste en la Ejecución las secciones del skill ancladas por los Checks", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "secciones-ejecucion-"));
+    try {
+      const skillsDir = join(dir, "skills");
+      const skillDir = join(skillsDir, "desy-implement-component");
+      mkdirSync(skillDir, { recursive: true });
+      writeFileSync(
+        join(skillDir, "SKILL.md"),
+        [
+          "# Skill de prueba",
+          "",
+          "## Uso del macro",
+          "",
+          "Usa `componentButton`.",
+          "",
+          "## Otra",
+          "",
+          "No la ancla ningún Check.",
+          "",
+        ].join("\n"),
+        "utf8",
+      );
+      const casoConAncla: CasoComponente = {
+        ...caso,
+        checks: [
+          {
+            ...caso.checks[0]!,
+            ancla: {
+              skill: "desy-implement-component",
+              seccion: "Uso del macro",
+            },
+          },
+          {
+            ...caso.checks[1]!,
+            ancla: {
+              skill: "desy-implement-component",
+              seccion: "Uso del macro",
+            },
+          },
+        ],
+      };
+      const sb: Sandbox = {
+        ...sandbox([
+          {
+            path: "index.njk",
+            contenido: '{{ componentButton({ "classes": "c-button--primary" }) }}',
+          },
+        ]),
+        skillsDir,
+      };
+      const resultado = await ejecutarCaso(casoConAncla, pin, {
+        sandbox: { create: () => sb },
+        command: {
+          run: () => ({
+            stdout: "» skill: implement-component\n",
+            stderr: "",
+            code: 0,
+          }),
+        },
+      });
+
+      expect(resultado.seccionesCitadas).toEqual([
+        {
+          skill: "desy-implement-component",
+          seccion: "Uso del macro",
+          texto: "## Uso del macro\n\nUsa `componentButton`.",
+        },
+      ]);
+      expect(resultado.skillsCitados).toEqual([
+        {
+          skill: "desy-implement-component",
+          texto: readFileSync(join(skillDir, "SKILL.md"), "utf8"),
+        },
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("reporta el Flujo observado y el Pin testeado junto al Grade", async () => {

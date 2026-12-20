@@ -150,9 +150,65 @@ function ficherosJson(dir: string): string[] {
   return paths;
 }
 
-/** Ruta relativa al repo, para mensajes. */
-export function rutaRelativa(path: string): string {
-  return relative(REPO_ROOT, path).split("\\").join("/");
+/**
+ * Ruta relativa a una base (por defecto, la raíz del repo) para mensajes. Si la
+ * ruta cae fuera de la base, se devuelve la ruta tal cual: «../../tmp/…» no es
+ * más legible que la absoluta.
+ */
+export function rutaRelativa(path: string, base: string = REPO_ROOT): string {
+  const rel = relative(base, path);
+  if (rel.length === 0) return ".";
+  return (rel.startsWith("..") ? path : rel).split("\\").join("/");
+}
+
+/**
+ * Lee la Ejecución guardada de un Caso en `<reportsDir>/ejecuciones/<skill>/<caso>/`:
+ * la última por índice numérico o la pedida con `--ejecucion`. Compartido por
+ * los dos jueces ayudantes (tickets 08 y 09).
+ */
+export function leerEjecucionDeCaso(
+  reportsDir: string,
+  skill: string,
+  caso: string,
+  pedida?: number,
+): { path: string; ejecucion: ResultadoEjecucion } {
+  const dir = join(reportsDir, "ejecuciones", skill, caso);
+  if (!existsSync(dir)) {
+    throw new Error(`No hay Ejecuciones para ${skill}/${caso} en ${dir}`);
+  }
+  let indice: number;
+  if (pedida !== undefined) {
+    if (!existsSync(join(dir, `${pedida}.json`))) {
+      throw new Error(`No existe la Ejecución ${pedida} de ${skill}/${caso} en ${dir}`);
+    }
+    indice = pedida;
+  } else {
+    const indices = readdirSync(dir, { withFileTypes: true })
+      .filter((entrada) => entrada.isFile() && /^\d+\.json$/.test(entrada.name))
+      .map((entrada) => Number(entrada.name.slice(0, -".json".length)));
+    if (indices.length === 0) {
+      throw new Error(`No hay Ejecuciones para ${skill}/${caso} en ${dir}`);
+    }
+    indice = Math.max(...indices);
+  }
+  const path = join(dir, `${indice}.json`);
+  let datos: unknown;
+  try {
+    datos = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  } catch (error) {
+    const motivo = error instanceof Error ? error.message : String(error);
+    throw new Error(`Ejecución inválida en ${path}: ${motivo}`);
+  }
+  if (
+    typeof datos !== "object" ||
+    datos === null ||
+    !Array.isArray((datos as ResultadoEjecucion).detalle) ||
+    typeof (datos as ResultadoEjecucion).artefactos !== "object" ||
+    (datos as ResultadoEjecucion).artefactos === null
+  ) {
+    throw new Error(`Ejecución inválida en ${path}: faltan "detalle" o "artefactos"`);
+  }
+  return { path, ejecucion: datos as ResultadoEjecucion };
 }
 
 /**

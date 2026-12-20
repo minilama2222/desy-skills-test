@@ -385,6 +385,84 @@ decide quien lo lee. Ver `src/informe.ts` y el ticket 06 del bucle de refinamien
 _Avoid_: llamarlo «scorecard» (el Scorecard es el agregado por Skill, no el
 detalle por Check); leerlo como un juicio del Skill.
 
+**Juez ayudante**:
+El comando a demanda `npm run juez -- --skill <skill> --case <caso>` (ticket 08 de
+H3): lee el Artefacto de una Ejecución, todos los Checks (PASA/FALLA y aserción),
+la petición y la rúbrica del Caso, las secciones del skill ancladas, el
+`SKILL.md` completo de los skills citados y el Gold-HTML en un Caso-página, y
+escribe una nota de opinión en `reports/juez/<skill>/<caso>.md` con el modelo
+fijado en la cabecera (`Qwen/Qwen3-235B-A22B-Instruct-2507`). Devuelve tres
+secciones —«Lo que veo», «Lo que me chirría» con la línea citada y «Lo que no
+puedo saber»— y **no** devuelve Grade, veredicto ni nota numérica. **Opina, no
+puntúa ni bloquea**: no escribe el Scorecard, no entra en `suite` ni en
+`precommit` y no toca `reports/suite` ni `reports/ejecuciones`.
+_Avoid_: leerlo como un Grade o un veredicto; meterlo en el gate; cambiarlo de
+modelo sin anotarlo (cambiar la cabecera invalida comparar notas).
+
+**Secciones citadas** (de una Ejecución):
+Las secciones de los `SKILL.md` que anclan los Checks de un Caso, copiadas del
+árbol medido al ejecutar (`seccionesCitadas` en la Ejecución). El juez ayudante
+las usa para citar la sección aunque el checkout local haya desaparecido; si una
+Ejecución antigua no las trae, cae al árbol del Pin o a `--skills-local <ruta>`,
+que sólo se acepta si su `arbolHash` coincide con el de la Ejecución. La
+Ejecución guarda además el `SKILL.md` completo de los skills citados
+(`skillsCitados`), que es el contexto ampliado del juez.
+_Avoid_: leerlas como un Grade o como una sección de `vendor/` cuando el árbol
+medido era otro.
+
+**Juez ayudante de visión**:
+Un ayudante a demanda (`npm run juez-visual`) que captura la página generada de
+una Ejecución de un **Caso-página** a la anchura del Gold (`gold.captura.json`),
+la compara con el **Gold-imagen** mediante el modelo fijado
+`Qwen/Qwen3-VL-235B-A22B-Instruct` y escribe una nota de opinión en
+`reports/juez/<skill>/<caso>-visual.md` con la captura junto a ella. Devuelve «lo
+que coincide», «lo que difiere» (por región: cabecera, rejilla, card, pie) y «lo
+que no puedo saber»; el modelo y la anchura van en la cabecera. **No** puntúa, no
+escribe el Scorecard, no bloquea ni entra en `suite` o `precommit`, y **no
+sustituye** a los Checks de fidelidad estructural: los complementa. Sólo admite
+Caso-página; un Caso-componente necesitaría un render que hoy no existe. La
+captura se hace sobre la página preparada con el build del starter (con su CSS y
+fuentes cargadas), no sobre el HTML suelto del Artefacto. Comparar mobile y
+desktop queda fuera hasta que haya un Gold multi-viewport.
+_Avoid_: leerlo como un Grade o veredicto; usarlo para bloquear el gate; llamarlo
+juez de texto (ése es `npm run juez`); pedirlo para un Caso-componente o
+Caso-decisión.
+
+**Mesa de reports**:
+El skill manual [`mesa-de-reports`](./.opencode/skills/mesa-de-reports/SKILL.md)
+que abre una conversación guiada sobre las notas de los **Jueces ayudantes** de
+texto y de visión para convertir sus pistas en propuestas verificadas y
+clasificadas. Contrasta cada pista con evidencia primaria (Artefacto, Ejecución,
+Check, rúbrica o sección del `SKILL.md`) antes de proponerla y clasifica cada
+propuesta en `skill` (Petición del bucle), `check`/`rubrica`/`caso` o
+`harness`/`juez` (ticket/spec), `politica`/`gate` (ADR) o `ruido`/`limitacion`
+(se cierra sin cambio). Es la fase de exploración de la evidencia cualitativa y
+no sustituye a `refinar-skill`, que sigue siendo el dueño de la Petición, la
+medición y el cierre del **Bucle de refinamiento**. No ejecuta `suite`,
+`bump-pin` ni `run` (si hace falta medir, lo propone `refinar-skill` y lo lanza
+el humano), no escribe en `vendor/` ni en `desy-skills`, no toca Checks,
+rúbricas, `casos/` ni el gate, y no escribe una Petición ni un ticket sin gate
+humano. Su acta vive en `.scratch/mesa-de-reports/sesiones/`.
+_Avoid_: leerla como Grade o veredicto; sustituir con ella el bucle de
+refinamiento; usarla para escribir sin gate humano; confundirla con el juez
+ayudante (el juez opina; la mesa verifica y clasifica).
+
+**Acta de sesión**:
+El documento de una sesión de **Mesa de reports** en
+`.scratch/mesa-de-reports/sesiones/<slug>.md`, con la forma de
+[`_plantilla.md`](./.scratch/mesa-de-reports/sesiones/_plantilla.md): guarda
+estado (`abierta`/`cerrada`), ámbito e historial de cambios, fuentes con
+procedencia (modelo, Ejecución, `arbolHash` y origen de las secciones), pistas
+verificadas (hecho/opinión, fuente, verificación, resultado y clasificación),
+decisiones por clasificación con destino/enlace, evidencia citada y dudas
+abiertas/siguiente paso. Es puntero y decisión, no copia del report: cita
+ficheros, líneas, Checks y secciones, y nunca copia reports enteros ni secretos.
+Como `reports/` no se versiona, el acta es la memoria de la conversación y enlaza
+la Petición o el ticket/spec que salga de ella.
+_Avoid_: copiar el report entero o secretos en ella; leerla como veredicto o
+Grade; marcarla `cerrada` con acciones pendientes sin dueño; escribir una
+Petición o un ticket sin enlazarlo en el acta.
+
 **Ancla de skill**:
 La sección concreta de un `SKILL.md` de la que un Caso declara depender para un
 Check, escrita en su `rubric.md` bajo `## Anclaje en desy-skills` como

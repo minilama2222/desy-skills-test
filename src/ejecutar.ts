@@ -8,6 +8,7 @@ import type { RunDeps } from "./runner.js";
 import { runCaso } from "./runner.js";
 import type { Evidencia } from "./runner.js";
 import { evaluarPlan, type ResultadoPlan } from "./plan.js";
+import type { SeccionCitada, SkillCitado } from "./seccion-skill.js";
 import { readFileSync } from "node:fs";
 
 export interface ResultadoEjecucion {
@@ -54,6 +55,17 @@ export interface ResultadoEjecucion {
   ultimoPasoDelFlujo: string | null;
   /** Hash del árbol de skills medido (ticket 04): la identidad de la versión. */
   arbolHash: string;
+  /**
+   * Secciones de los `SKILL.md` ancladas por los Checks, copiadas del árbol
+   * medido (H3). Permiten al juez citar la sección aunque el checkout local ya
+   * no exista; ausente en Ejecuciones antiguas y cuando no hay anclas.
+   */
+  seccionesCitadas?: SeccionCitada[];
+  /**
+   * El `SKILL.md` completo de los skills anclados por los Checks, copiado del
+   * árbol medido (H3); ausente en Ejecuciones antiguas y sin anclas.
+   */
+  skillsCitados?: SkillCitado[];
   /** Lo que el SUT escribió por cada canal, sin fusionar (ver `Evidencia.salida`). */
   salida: { stdout: string; stderr: string };
   /**
@@ -256,6 +268,12 @@ export async function ejecutarCaso(
     ultimoPasoDelFlujo: ultimoPasoDelFlujo(evidencia.transcript.invocaciones),
     salida: evidencia.salida,
     arbolHash: evidencia.arbolHash,
+    ...(evidencia.seccionesCitadas === undefined
+      ? {}
+      : { seccionesCitadas: evidencia.seccionesCitadas }),
+    ...(evidencia.skillsCitados === undefined
+      ? {}
+      : { skillsCitados: evidencia.skillsCitados }),
     ...(plan.total === 0 ? {} : { plan }),
   };
 }

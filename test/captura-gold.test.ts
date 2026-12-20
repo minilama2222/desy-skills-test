@@ -9,6 +9,7 @@ import {
   claveDeCaptura,
   dimensionesDePng,
   leerManifiestoCaptura,
+  hojasDeEstiloFaltantes,
   hojasDeEstiloLocales,
   problemaDeCapturaDesactualizada,
   problemaDeDimensionesDeLaCaptura,
@@ -313,6 +314,41 @@ describe("hojasDeEstiloLocales (ticket 22)", () => {
       '<link rel="preconnect" href="https://fonts.googleapis.com">',
     ].join("\n");
     expect(hojasDeEstiloLocales(html)).toEqual([]);
+  });
+});
+
+describe("hojasDeEstiloFaltantes (compartido por Gold y juez visual)", () => {
+  let dir: string | undefined;
+
+  afterEach(() => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    dir = undefined;
+  });
+
+  it("devuelve sólo las hojas locales que no existen junto al HTML", () => {
+    dir = mkdtempSync(join(tmpdir(), "hojas-"));
+    mkdirSync(join(dir, "css"), { recursive: true });
+    writeFileSync(join(dir, "css", "existe.css"), "body{}\n");
+    const htmlPath = join(dir, "pagina.html");
+    writeFileSync(
+      htmlPath,
+      [
+        '<link rel="stylesheet" href="css/existe.css">',
+        '<link rel="stylesheet" href="css/falta.css">',
+        '<link rel="stylesheet" href="https://ejemplo.test/remota.css">',
+      ].join("\n"),
+    );
+
+    expect(hojasDeEstiloFaltantes(htmlPath)).toEqual(["css/falta.css"]);
+  });
+
+  it("no devuelve nada si todas las hojas locales existen", () => {
+    dir = mkdtempSync(join(tmpdir(), "hojas-"));
+    writeFileSync(join(dir, "estilos.css"), "body{}\n");
+    const htmlPath = join(dir, "pagina.html");
+    writeFileSync(htmlPath, '<link rel="stylesheet" href="estilos.css">\n');
+
+    expect(hojasDeEstiloFaltantes(htmlPath)).toEqual([]);
   });
 });
 
