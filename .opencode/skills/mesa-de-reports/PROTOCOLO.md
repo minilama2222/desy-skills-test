@@ -56,10 +56,10 @@ Cada nota y cada pista deben poder rastrearse hasta su origen. Registra siempre:
 - **`arbolHash`:** el de la Ejecución (identidad de la Versión de skills medida), no el SHA de git ni el `arbolHash` de otra corrida.
 - **Origen de las secciones y de los `SKILL.md` citados**, por este orden:
   1. **De la Ejecución:** si trae `seccionesCitadas` y `skillsCitados`, se usan esos textos (se midieron al ejecutar). Anota «de la Ejecución (secciones medidas al ejecutar)».
-  2. **Del árbol del Pin:** si la Ejecución es antigua y no los trae, usa el árbol del Pin (`vendor/desy-skills/` para un Pin remoto, o `<pinRepo>/skills` para un Pin local cuyo checkout exista). Anota «del árbol del Pin».
+  2. **Del árbol del Pin:** si la Ejecución es antigua y no los trae, usa el árbol del Pin (`vendor/desy-skills/` para un Pin remoto, o `<pinRepo>/skills` para un Pin local cuyo checkout exista), pero **sólo si** el `arbolHash` de ese árbol coincide con el de la Ejecución. Anota «del árbol del Pin (verificado por `arbolHash`)».
   3. **De `--skills-local <ruta>`:** como plan B, calcula el `arbolHash` del árbol `<ruta>/skills` y acéptalo **sólo si coincide** con el `arbolHash` de la Ejecución. Anota «de `--skills-local` (verificado por `arbolHash`)».
 
-Si el `arbolHash` de `--skills-local` **no coincide** con el de la Ejecución, dilo como **limitación** (con el hash esperado y el obtenido) y **no presentes ese árbol como el árbol medido**. Si no hay ninguna fuente legible para una sección o un `SKILL.md`, dilo y no la sustituyas por una suposición.
+Si el `arbolHash` del árbol del Pin o de `--skills-local` **no coincide** con el de la Ejecución (por ejemplo, porque `vendor/desy-skills` es de otro Pin), dilo como **limitación** con el hash esperado y el obtenido y **no presentes ese árbol como el árbol medido**. Si no se puede verificar la coincidencia (no hay forma de calcular o leer el `arbolHash` del árbol candidato), también se declara la **limitación** y no se usa ese árbol como medido. Si no hay ninguna fuente legible para una sección o un `SKILL.md`, dilo y no la sustituyas por una suposición.
 
 Distingue siempre lo que **dice la nota** de lo que **confirma la Ejecución o el Artefacto**: la nota es la opinión; la Ejecución, el informe, el Caso y el `SKILL.md` son la evidencia primaria.
 
