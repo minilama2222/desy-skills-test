@@ -2,7 +2,7 @@
 
 La mesa es **de evidencia, no de veredictos**. Los jueces ayudantes —de texto y de visión— escriben notas de opinión; este protocolo las convierte en una conversación que verifica cada pista contra la fuente primaria y clasifica lo que sobrevive antes de proponer un cambio.
 
-La mesa **no** ejecuta `npm run suite` ni `npm run bump-pin`, no escribe en `vendor/desy-skills/` ni en el repo `desy-skills`, y no modifica Checks, rúbricas, `casos/` ni el gate. Propone y espera aprobación humana.
+La mesa **no** ejecuta `npm run suite`, `npm run bump-pin` ni `npm run run`, no escribe en `vendor/desy-skills/` ni en el repo `desy-skills`, y no modifica Checks, rúbricas, `casos/` ni el gate. Propone y espera aprobación humana.
 
 ---
 
@@ -39,7 +39,7 @@ Lee sólo lo necesario para el ámbito, siempre en lectura, y registra de cada f
 | Informes por Caso | `reports/suite/informe/**/*.md` (`reports/suite/informe/<skill>/<caso>.md`; y `reports/informe/<skill>/<caso>.md` si existe, de `npm run report`) | Evidencia primaria: Checks, líneas que los tumban y secciones ancladas. |
 | Ejecuciones | `reports/ejecuciones/**/*.json` y `reports/suite/ejecuciones/**/*.json`: `reports/ejecuciones/<skill>/<caso>/<n>.json` y `reports/suite/ejecuciones/<skill>/<caso>/<n>.json` | Hechos medidos: Grade, Entrega, Checks, Artefacto, `arbolHash`, `seccionesCitadas` y `skillsCitados`. |
 | Versiones y agregados | `reports/versiones/*.json`, `reports/suite/scorecard.json` (y `reports/scorecard.json` si existe) | Modelo del SUT, Pin, veredictos y cuentas por Caso. |
-| Salidas de tasa, salud y trigger | Las que existan (por ejemplo `reports/trigger/<skill>.json` y `.md`) y las de `npm run tasa`, `npm run salud` y `npm run trigger` cuando el humano las aporte | Contexto de tasa, salud de Checks y trigger; son report-only. No lances `npm run suite` ni `npm run bump-pin`. |
+| Salidas de tasa, salud y trigger | Las que existan (por ejemplo `reports/trigger/<skill>.json` y `.md`) y las de `npm run tasa`, `npm run salud` y `npm run trigger` cuando el humano las aporte | Contexto de tasa, salud de Checks y trigger; son report-only. No lances `npm run suite`, `npm run bump-pin` ni `npm run run`. |
 | El Caso | `casos/<skill>/<tipo>/<caso>/`: `input/prompt.md`, `expected/checks.json`, `rubric.md` y `input/gold.html` si es Caso-página (además de `gold.png` y `gold.captura.json` para visión) | Qué se pidió, qué Check mide qué y qué ancla o contradicción declara la rúbrica. |
 | Los skills citados | El `SKILL.md` de cada skill citado, según la procedencia de la sección 3 | Texto literal de las secciones ancladas y del contexto que el juez recibió. |
 
@@ -126,7 +126,7 @@ La sesión queda **`cerrada`** cuando no hay acciones pendientes sin dueño. Si 
 
 ## 5. Límites de la mesa
 
-- No ejecuta `npm run suite` ni `npm run bump-pin`.
+- No ejecuta `npm run suite`, `npm run bump-pin` ni `npm run run`.
 - No escribe en `vendor/desy-skills/` ni en el repo `desy-skills`.
 - No modifica `expected/checks.json`, `rubric.md`, `casos/` ni el gate.
 - No escribe una Petición ni un ticket sin el gate humano.

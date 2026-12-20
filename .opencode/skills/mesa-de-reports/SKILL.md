@@ -23,7 +23,7 @@ El detalle de fases, fuentes, procedencia y clasificación vive en [PROTOCOLO.md
 
 ## Lo que nunca haces sin permiso explícito
 
-- `npm run suite` y `npm run bump-pin`: no los ejecutas. Si hace falta medir o re-pinear, lo propone `refinar-skill` y lo lanza el humano.
+- `npm run suite`, `npm run bump-pin` y `npm run run`: no los ejecutas. Si hace falta medir o re-pinear, lo propone `refinar-skill` y lo lanza el humano.
 - Escribir en `vendor/desy-skills/` o en el repo `desy-skills`: **vetado**. Vive fuera; se comunica por Petición.
 - Modificar `expected/checks.json`, `rubric.md`, `casos/` o el gate: la mesa no los toca; propone y espera.
 - Escribir una Petición o un ticket sin mostrar antes el borrador y superar el gate humano.
