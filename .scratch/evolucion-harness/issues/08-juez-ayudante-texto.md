@@ -82,3 +82,12 @@ exige que su `arbolHash` coincida con el de la Ejecución (si no, error). La not
 indica en la cabecera de dónde salieron las secciones. Tests nuevos en
 `test/ejecutar.test.ts`, `test/juez.test.ts` y `test/juez-comun.test.ts`;
 README y GLOSARIO actualizados.
+
+### 20/12/2026 — Contexto ampliado del juez
+
+El juez recibe ahora la petición del Caso, todos los Checks con su estado
+PASA/FALLA y su aserción, el `SKILL.md` completo de los skills citados (también
+persistido en la Ejecución como `skillsCitados`) y el Gold-HTML en un
+Caso-página. El prompt le exige usar ese contexto y no afirmar que le falta una
+definición que sí está en él. Tests actualizados en `test/juez.test.ts` y
+`test/ejecutar.test.ts`.

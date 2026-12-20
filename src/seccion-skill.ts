@@ -123,3 +123,36 @@ export function leerSeccionesCitadas(
   }
   return secciones;
 }
+
+/**
+ * El `SKILL.md` completo de un skill citado por los Checks del Caso. Se
+ * persiste en la Ejecución (`skillsCitados`) para que el juez ayudante tenga el
+ * documento entero aunque el checkout local desaparezca.
+ */
+export interface SkillCitado {
+  skill: string;
+  texto: string;
+}
+
+/**
+ * Lee el `SKILL.md` completo de cada skill distinto que anclan los Checks del
+ * Caso, en orden de primera aparición. Los skills sin `SKILL.md` en el árbol se
+ * omiten; el juez declarará que no pudo leerlos si los necesita.
+ */
+export function leerSkillsCitados(
+  checks: readonly Pick<Check, "ancla">[],
+  arbolDeSkills: string | undefined,
+): SkillCitado[] {
+  if (arbolDeSkills === undefined) return [];
+  const vistas = new Set<string>();
+  const skills: SkillCitado[] = [];
+  for (const check of checks) {
+    const skill = check.ancla?.skill;
+    if (skill === undefined || vistas.has(skill)) continue;
+    vistas.add(skill);
+    const path = join(arbolDeSkills, skill, "SKILL.md");
+    if (!existsSync(path)) continue;
+    skills.push({ skill, texto: readFileSync(path, "utf8") });
+  }
+  return skills;
+}

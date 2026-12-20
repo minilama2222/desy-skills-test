@@ -537,9 +537,16 @@ una puntuación numérica. Tiene exactamente tres secciones —«Lo que veo», �
 me chirría» (con la línea citada) y «Lo que no puedo saber»— y siempre las
 conserva, aunque el modelo no devuelva el JSON pedido.
 
-Las secciones del skill ancladas por los Checks se guardan en la propia Ejecución
-(`seccionesCitadas`) al medir, así que el juez las usa aunque el checkout local
-haya desaparecido. Si la Ejecución es antigua y no las trae, lee el árbol del Pin
+El contexto que recibe el juez es amplio: la **petición** del Caso, la rúbrica,
+**todos los Checks** (con su estado PASA/FALLA y su aserción), el Artefacto, las
+secciones ancladas por los Checks relevantes, el **`SKILL.md` completo** de los
+skills citados y, en un Caso-página, el **Gold-HTML**. El prompt le exige usar
+ese contexto y no afirmar que le falta una definición que sí está en él.
+
+Las secciones del skill ancladas por los Checks y el `SKILL.md` completo de los
+skills citados se guardan en la propia Ejecución (`seccionesCitadas` y
+`skillsCitados`) al medir, así que el juez los usa aunque el checkout local haya
+desaparecido. Si la Ejecución es antigua y no los trae, lee el árbol del Pin
 (`vendor/` o `<checkout>/skills`); para un Pin local cuyo checkout ya no está,
 `--skills-local <ruta>` aporta el checkout y se exige que su `arbolHash` coincida
 con el de la Ejecución (si no, error: otro árbol falsearía el juicio).

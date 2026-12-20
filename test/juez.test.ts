@@ -93,15 +93,29 @@ interface Entorno {
 }
 
 function prepararEntorno(
-  opciones: { skillMd?: string; rubric?: string; checks?: unknown } = {},
+  opciones: {
+    skillMd?: string;
+    rubric?: string;
+    checks?: unknown;
+    tipo?: "componente" | "pagina";
+    goldHtml?: string;
+  } = {},
 ): Entorno {
   const root = tempDir();
   const casosDir = join(root, "casos");
   const reportsDir = join(root, "reports");
-  const casoDir = join(casosDir, "skill-demo", "componente", "caso-demo");
+  const tipo = opciones.tipo ?? "componente";
+  const casoDir = join(casosDir, "skill-demo", tipo, "caso-demo");
   mkdirSync(join(casoDir, "input"), { recursive: true });
   mkdirSync(join(casoDir, "expected"), { recursive: true });
   writeFileSync(join(casoDir, "input", "prompt.md"), "Haz un botón primario.\n", "utf8");
+  if (tipo === "pagina") {
+    writeFileSync(
+      join(casoDir, "input", "gold.html"),
+      opciones.goldHtml ?? "<main>Gold de fixture</main>\n",
+      "utf8",
+    );
+  }
   writeFileSync(
     join(casoDir, "expected", "checks.json"),
     JSON.stringify(opciones.checks ?? CHECKS, null, 2) + "\n",
@@ -279,9 +293,22 @@ describe("runJuez: nota de opinión del juez ayudante", () => {
     expect(peticion.usuario).toContain("c-button--secondary");
     expect(peticion.usuario).toContain("variante-primaria");
     expect(peticion.usuario).toContain("Mide que el botón use el macro");
-    // Sólo la sección anclada por el Check fallido, no la del Check que pasó.
-    expect(peticion.usuario).toContain("La variante primaria es `c-button--primary`.");
-    expect(peticion.usuario).not.toContain("Usa `componentButton` con la variante primaria.");
+    expect(peticion.usuario).toContain("## Petición del Caso");
+    expect(peticion.usuario).toContain("Haz un botón primario.");
+    expect(peticion.usuario).toContain("## Checks del Caso");
+    expect(peticion.usuario).toMatch(/`usa-macro`.*PASA/);
+    expect(peticion.usuario).toMatch(/`variante-primaria`.*FALLA/);
+    expect(peticion.sistema).toContain("no afirmes que no la tienes");
+    // En «Secciones del skill citadas» sólo va la sección anclada por el Check
+    // fallido; el SKILL.md completo viaja aparte como contexto ampliado.
+    const bloqueSecciones =
+      peticion.usuario
+        .split("## Secciones del skill citadas")[1]
+        ?.split("## Skills citados")[0] ?? "";
+    expect(bloqueSecciones).toContain("La variante primaria es `c-button--primary`.");
+    expect(bloqueSecciones).not.toContain("Usa `componentButton` con la variante primaria.");
+    expect(peticion.usuario).toContain("## Skills citados (SKILL.md completo)");
+    expect(peticion.usuario).toContain("## Otra sección");
 
     // No se escribe Scorecard ni se tocan los árboles prohibidos.
     expect(existsSync(join(entorno.reportsDir, "scorecard.json"))).toBe(false);
@@ -397,8 +424,16 @@ describe("runJuez: nota de opinión del juez ayudante", () => {
     });
     const usuario = peticiones[0]!.usuario;
     const textoSeccion = "Usa `componentButton` con la variante primaria.";
-    expect(usuario.split(textoSeccion).length - 1).toBe(1);
-    expect(usuario).not.toContain("La variante primaria es `c-button--primary`.");
+    const bloqueSecciones =
+      usuario
+        .split("## Secciones del skill citadas")[1]
+        ?.split("## Skills citados")[0] ?? "";
+    expect(bloqueSecciones.split(textoSeccion).length - 1).toBe(1);
+    expect(bloqueSecciones).not.toContain("La variante primaria es `c-button--primary`.");
+    const bloqueSkills =
+      usuario.split("## Skills citados (SKILL.md completo)")[1] ?? "";
+    expect(bloqueSkills).toContain(textoSeccion);
+    expect(bloqueSkills).toContain("La variante primaria es `c-button--primary`.");
   });
 
   it("usa las secciones persistidas en la Ejecución aunque el checkout local ya no exista", async () => {
@@ -412,6 +447,12 @@ describe("runJuez: nota de opinión del juez ayudante", () => {
             skill: "skill-demo",
             seccion: "Variantes",
             texto: "SECCIÓN PERSISTIDA EN LA EJECUCIÓN.",
+          },
+        ],
+        skillsCitados: [
+          {
+            skill: "skill-demo",
+            texto: "# Skill persistido\n\n## Variantes\n\nSKILL COMPLETO PERSISTIDO.\n",
           },
         ],
       }),
@@ -429,6 +470,7 @@ describe("runJuez: nota de opinión del juez ayudante", () => {
     });
 
     expect(peticiones[0]!.usuario).toContain("SECCIÓN PERSISTIDA EN LA EJECUCIÓN.");
+    expect(peticiones[0]!.usuario).toContain("SKILL COMPLETO PERSISTIDO.");
     expect(peticiones[0]!.usuario).not.toContain("No se pudo leer");
     const nota = readFileSync(
       join(entorno.reportsDir, "juez", "skill-demo", "caso-demo.md"),
@@ -534,12 +576,41 @@ describe("runJuez: nota de opinión del juez ayudante", () => {
     });
 
     expect(peticiones[0]!.usuario).toContain("No se pudo leer");
+    expect(peticiones[0]!.usuario).toContain("SKILL.md completo");
     const nota = readFileSync(
       join(entorno.reportsDir, "juez", "skill-demo", "caso-demo.md"),
       "utf8",
     );
     expect(nota).toContain("no hay un árbol de skills legible");
     expect(nota).toContain("--skills-local");
+  });
+
+  it("incluye el Gold-HTML del Caso-página en el contexto", async () => {
+    const entorno = prepararEntorno({
+      tipo: "pagina",
+      goldHtml: "<main>MARCA-GOLD-HTML</main>\n",
+    });
+    escribirEjecucion(
+      entorno,
+      ejecucionBase({
+        tipo: "caso-pagina",
+        artefactos: { "dist/pagina.html": "<h1>Generada</h1>" },
+      }),
+      1,
+    );
+    const { cliente, peticiones } = clienteDoble(RESPUESTA_JSON);
+
+    await runJuez(["--skill", "skill-demo", "--case", "caso-demo"], {
+      cliente,
+      casosDir: entorno.casosDir,
+      reportsDir: entorno.reportsDir,
+      repoRoot: entorno.root,
+      fecha: "2026-12-19",
+      stderr: () => {},
+    });
+
+    expect(peticiones[0]!.usuario).toContain("## Gold-HTML del Caso");
+    expect(peticiones[0]!.usuario).toContain("MARCA-GOLD-HTML");
   });
 
   it("si una sección no se puede leer lo dice en el contexto y en «Lo que no puedo saber»", async () => {

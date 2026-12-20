@@ -19,7 +19,12 @@ import { hashDelArbol, rutaDeSkill, skillsDeCheckout } from "./guardarrail-pin.j
 import type { Pin } from "./pin.js";
 import { esPinLocal } from "./pin.js";
 import { REPO_ROOT } from "./repo.js";
-import { leerSeccionesCitadas, type SeccionCitada } from "./seccion-skill.js";
+import {
+  leerSeccionesCitadas,
+  leerSkillsCitados,
+  type SeccionCitada,
+  type SkillCitado,
+} from "./seccion-skill.js";
 
 export const VENDOR_SKILLS_DIR = join(REPO_ROOT, "vendor", "desy-skills", "skills");
 
@@ -333,6 +338,12 @@ export interface Evidencia {
    * las Ejecuciones antiguas.
    */
   seccionesCitadas?: SeccionCitada[];
+  /**
+   * El `SKILL.md` completo de los skills anclados por los Checks del Caso,
+   * copiado del árbol medido (H3). El juez lo usa como contexto ampliado; ausente
+   * en Ejecuciones antiguas y cuando no hay anclas.
+   */
+  skillsCitados?: SkillCitado[];
 }
 
 export interface CommandResult {
@@ -604,6 +615,9 @@ export async function runCaso(
     const seccionesCitadas = control
       ? []
       : leerSeccionesCitadas(caso.checks, sandbox.skillsDir);
+    const skillsCitados = control
+      ? []
+      : leerSkillsCitados(caso.checks, sandbox.skillsDir);
     return {
       artefactos: {
         files:
@@ -625,6 +639,7 @@ export async function runCaso(
         control ? (origenSkills ?? VENDOR_SKILLS_DIR) : sandbox.skillsDir,
       ),
       ...(seccionesCitadas.length === 0 ? {} : { seccionesCitadas }),
+      ...(skillsCitados.length === 0 ? {} : { skillsCitados }),
       ...(plan === undefined ? {} : { plan }),
     };
   } finally {

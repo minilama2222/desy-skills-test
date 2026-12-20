@@ -387,14 +387,15 @@ detalle por Check); leerlo como un juicio del Skill.
 
 **Juez ayudante**:
 El comando a demanda `npm run juez -- --skill <skill> --case <caso>` (ticket 08 de
-H3): lee el Artefacto de una Ejecución, los Checks fallidos, la rúbrica y las
-secciones del skill ancladas, y escribe una nota de opinión en
-`reports/juez/<skill>/<caso>.md` con el modelo fijado en la cabecera
-(`Qwen/Qwen3-235B-A22B-Instruct-2507`). Devuelve tres secciones —«Lo que veo»,
-«Lo que me chirría» con la línea citada y «Lo que no puedo saber»— y **no**
-devuelve Grade, veredicto ni nota numérica. **Opina, no puntúa ni bloquea**: no
-escribe el Scorecard, no entra en `suite` ni en `precommit` y no toca
-`reports/suite` ni `reports/ejecuciones`.
+H3): lee el Artefacto de una Ejecución, todos los Checks (PASA/FALLA y aserción),
+la petición y la rúbrica del Caso, las secciones del skill ancladas, el
+`SKILL.md` completo de los skills citados y el Gold-HTML en un Caso-página, y
+escribe una nota de opinión en `reports/juez/<skill>/<caso>.md` con el modelo
+fijado en la cabecera (`Qwen/Qwen3-235B-A22B-Instruct-2507`). Devuelve tres
+secciones —«Lo que veo», «Lo que me chirría» con la línea citada y «Lo que no
+puedo saber»— y **no** devuelve Grade, veredicto ni nota numérica. **Opina, no
+puntúa ni bloquea**: no escribe el Scorecard, no entra en `suite` ni en
+`precommit` y no toca `reports/suite` ni `reports/ejecuciones`.
 _Avoid_: leerlo como un Grade o un veredicto; meterlo en el gate; cambiarlo de
 modelo sin anotarlo (cambiar la cabecera invalida comparar notas).
 
@@ -403,7 +404,9 @@ Las secciones de los `SKILL.md` que anclan los Checks de un Caso, copiadas del
 árbol medido al ejecutar (`seccionesCitadas` en la Ejecución). El juez ayudante
 las usa para citar la sección aunque el checkout local haya desaparecido; si una
 Ejecución antigua no las trae, cae al árbol del Pin o a `--skills-local <ruta>`,
-que sólo se acepta si su `arbolHash` coincide con el de la Ejecución.
+que sólo se acepta si su `arbolHash` coincide con el de la Ejecución. La
+Ejecución guarda además el `SKILL.md` completo de los skills citados
+(`skillsCitados`), que es el contexto ampliado del juez.
 _Avoid_: leerlas como un Grade o como una sección de `vendor/` cuando el árbol
 medido era otro.
 

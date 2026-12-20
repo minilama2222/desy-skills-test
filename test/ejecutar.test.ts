@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -145,6 +145,12 @@ describe("ejecutarCaso", () => {
           skill: "desy-implement-component",
           seccion: "Uso del macro",
           texto: "## Uso del macro\n\nUsa `componentButton`.",
+        },
+      ]);
+      expect(resultado.skillsCitados).toEqual([
+        {
+          skill: "desy-implement-component",
+          texto: readFileSync(join(skillDir, "SKILL.md"), "utf8"),
         },
       ]);
     } finally {

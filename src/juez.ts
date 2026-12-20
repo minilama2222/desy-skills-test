@@ -11,7 +11,7 @@ import { LOCAL } from "./pin.js";
 import { leerEjecucionDeCaso, REPORTS_DIR, rutaRelativa } from "./reportes.js";
 import { REPO_ROOT } from "./repo.js";
 import { hashDelArbolDeSkills, VENDOR_SKILLS_DIR } from "./runner.js";
-import { lectorDeSecciones } from "./seccion-skill.js";
+import { lectorDeSecciones, type SkillCitado } from "./seccion-skill.js";
 
 /**
  * Juez ayudante (ticket 08, H3). Lee una Ejecución —su Artefacto, los Checks
@@ -176,6 +176,62 @@ function origenDeLasSecciones(secciones: SeccionResuelta[]): string | undefined 
   return "del árbol del Pin";
 }
 
+function skillsCitadosDe(caso: Caso, ejecucion: ResultadoEjecucion): string[] {
+  const skills = new Set<string>();
+  for (const check of caso.checks) {
+    if (check.ancla !== undefined) skills.add(check.ancla.skill);
+  }
+  for (const check of ejecucion.detalle) {
+    if (check.ancla !== undefined) skills.add(check.ancla.skill);
+  }
+  return [...skills];
+}
+
+interface SkillResuelto {
+  skill: string;
+  texto?: string;
+  origen?: OrigenDeSeccion;
+  noLeido?: string;
+}
+
+function resolverSkillsCitados(
+  ejecucion: ResultadoEjecucion,
+  arbol: string | undefined,
+  nombres: string[],
+  skillsLocal: string | undefined,
+): SkillResuelto[] {
+  if (nombres.length === 0) return [];
+  const persistidos = new Map<string, string>(
+    (ejecucion.skillsCitados ?? []).map((skill: SkillCitado) => [skill.skill, skill.texto]),
+  );
+  return nombres.map((skill) => {
+    const textoPersistido = persistidos.get(skill);
+    if (textoPersistido !== undefined) {
+      return { skill, texto: textoPersistido, origen: "ejecucion" };
+    }
+    if (arbol === undefined) {
+      return {
+        skill,
+        noLeido:
+          `no hay un árbol de skills legible para el Pin de la Ejecución ` +
+          `(arbolHash ${ejecucion.arbolHash}); usa --skills-local <ruta> con el mismo árbol`,
+      };
+    }
+    const path = join(arbol, skill, "SKILL.md");
+    if (!existsSync(path)) {
+      return {
+        skill,
+        noLeido: `el SKILL.md de \`${skill}\` no está en el árbol de skills medido (${arbol})`,
+      };
+    }
+    return {
+      skill,
+      texto: readFileSync(path, "utf8"),
+      origen: skillsLocal === undefined ? "arbol" : "skills-local",
+    };
+  });
+}
+
 function conNumerosDeLinea(texto: string): string {
   return texto
     .split(/\r?\n/)
@@ -185,30 +241,38 @@ function conNumerosDeLinea(texto: string): string {
 
 function construirPromptUsuario(entorno: {
   skill: string;
-  caso: string;
+  caso: Caso;
   rutaEjecucion: string;
   ejecucion: ResultadoEjecucion;
   rubric: string;
   secciones: SeccionResuelta[];
+  skills: SkillResuelto[];
+  goldHtml?: string;
 }): string {
-  const { ejecucion } = entorno;
+  const { ejecucion, caso } = entorno;
   const lineas: string[] = [
     `Skill: ${entorno.skill}`,
-    `Caso: ${entorno.caso}`,
+    `Caso: ${caso.id}`,
     `Ejecución: ${entorno.rutaEjecucion} (fecha ${ejecucion.fecha})`,
+    "",
+    "## Petición del Caso",
+    caso.prompt.trim(),
     "",
     "## Rúbrica del Caso",
     entorno.rubric.trim(),
     "",
-    "## Checks fallidos",
+    "## Checks del Caso",
   ];
-  const fallidos = ejecucion.detalle.filter((d) => !d.passed);
-  if (fallidos.length === 0) {
-    lineas.push("Ninguno: todos los Checks pasaron.");
+  const pesos = new Map(caso.checks.map((check) => [check.id, check.weight]));
+  if (ejecucion.detalle.length === 0) {
+    lineas.push("Sin detalle de Checks en la Ejecución.");
   } else {
-    for (const check of fallidos) {
+    for (const check of ejecucion.detalle) {
+      const peso = pesos.get(check.id);
+      const sufijoPeso = peso !== undefined && peso > 0 ? `, peso ${peso}` : "";
       lineas.push(
-        `- \`${check.id}\` (${check.severity}): ` +
+        `- \`${check.id}\` (${check.severity}${sufijoPeso}) — ` +
+          `${check.passed ? "PASA" : "FALLA"} — ` +
           `${check.assert === undefined ? "sin aserción declarada" : JSON.stringify(check.assert)}`,
       );
     }
@@ -241,6 +305,32 @@ function construirPromptUsuario(entorno: {
       lineas.push("");
     }
   }
+
+  lineas.push("", "## Skills citados (SKILL.md completo)");
+  if (entorno.skills.length === 0) {
+    lineas.push("Ninguno: los Checks no anclan ningún skill.");
+  } else {
+    for (const skill of entorno.skills) {
+      lineas.push(`### \`${skill.skill}\``);
+      if (skill.noLeido !== undefined) {
+        lineas.push(`No se pudo leer: ${skill.noLeido}`);
+      } else {
+        lineas.push("", skill.texto ?? "");
+      }
+      lineas.push("");
+    }
+  }
+
+  if (entorno.goldHtml !== undefined) {
+    lineas.push(
+      "## Gold-HTML del Caso",
+      "",
+      "```html",
+      conNumerosDeLinea(entorno.goldHtml),
+      "```",
+      "",
+    );
+  }
   return lineas.join("\n");
 }
 
@@ -261,7 +351,10 @@ const SISTEMA_DEL_JUEZ = [
   "- En \"loQueNoPuedoSaber\" di lo que no puedes comprobar con el contexto dado",
   "  (por ejemplo, lo que depende de ejecutar el navegador, del Gold-imagen o de",
   "  información ausente). Si una sección del skill no se pudo leer, dilo ahí.",
-  "- No inventes contenido que no esté en el contexto.",
+  "- Usa sólo el contexto proporcionado. Si una definición, token o regla aparece",
+  "  en la rúbrica, los Checks, las secciones citadas o el SKILL.md completo, úsala",
+  "  y cita de dónde sale; no afirmes que no la tienes si está en el contexto.",
+  "- Si de verdad falta un dato, dilo en \"loQueNoPuedoSaber\" sin inventarlo.",
 ].join("\n");
 
 interface RespuestaJuez {
@@ -449,6 +542,14 @@ export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
     opciones.skillsLocal,
   );
   const origenSecciones = origenDeLasSecciones(secciones);
+  const skills = resolverSkillsCitados(
+    ejecucion,
+    arbol,
+    skillsCitadosDe(caso, ejecucion),
+    opciones.skillsLocal,
+  );
+  const goldHtml =
+    caso.tipo === "caso-pagina" ? readFileSync(caso.goldPath, "utf8") : undefined;
   const seccionesNoLeidas = secciones
     .filter((s) => s.noLeida !== undefined)
     .map(
@@ -463,11 +564,13 @@ export async function runJuez(args: string[], deps: JuezDeps): Promise<number> {
     sistema: SISTEMA_DEL_JUEZ,
     usuario: construirPromptUsuario({
       skill: opciones.skill,
-      caso: opciones.caso,
+      caso,
       rutaEjecucion: rutaEjecucionLegible,
       ejecucion,
       rubric,
       secciones,
+      skills,
+      ...(goldHtml === undefined ? {} : { goldHtml }),
     }),
   });
 
