@@ -255,7 +255,7 @@ En la tabla de salida: `toggle | 2 iconos | sm | main, sobre el listado | "Mostr
 
 ## Limitaciones conocidas
 
-- **El catálogo es de `desy-html` (v16.x).** Los componentes de `desy-angular` o `desy-ionic` no están catalogados. Si el mockup usa Ionic (mobile-first, gesture-driven) o Angular Material, NO uses este skill.
+- **El catálogo se generó a partir de `desy-html`; consulta la versión instalada en el proyecto (`node_modules/desy-html/package.json`) para saber si coincide.** Los componentes de `desy-angular` o `desy-ionic` no están catalogados. Si el mockup usa Ionic (mobile-first, gesture-driven) o Angular Material, NO uses este skill.
 - **El catálogo no incluye patrones compuestos** (header + nav + dropdown + button = "header con menú de usuario"). El skill identifica los componentes individuales, tú los describes como "patrón compuesto" en las notas.
 - **El skill no genera código.** Solo identifica. Para implementar lo identificado, usa `desy-implement-component`.
 - **Estados hover/active/focus NO se ven en screenshots estáticos.** Si el screenshot NO simula estos estados, no los infieras — marca como "no visible" o "no verificable".

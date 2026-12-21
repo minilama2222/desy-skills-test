@@ -75,7 +75,7 @@ Los Casos viven en `casos/<skill>/<tipo>/<id>/`, con `input/prompt.md`,
 `decision`) determina el Framework de checks base que el grader combina con los
 checks del Caso.
 
-Hay **19** Casos:
+Hay **20** Casos:
 
 - `casos/implement-component/componente/boton-primario/` (**Caso-componente**,
   Slice 1): un botón primario de tamaño estándar. Sus guards cubren el uso del
@@ -104,14 +104,17 @@ Hay **19** Casos:
   Gold oficial (`input/gold.html` + `input/gold.png`). A los guards de a11y y de
   tokens se suman los de **fidelidad estructural** (container, escala del `h1`,
   gap de la rejilla, contra el Gold) y el del **encadenado** de skills.
-- Tres **Casos-decisión** (Slice 3, Bloque A — reconocimiento y elección):
+- Cuatro **Casos-decisión** (Slice 3, Bloque A — reconocimiento y elección):
   `casos/component-recognizer/decision/reconocimiento-perfil/` (identifica los
   componentes de la página oficial de perfil de usuario/a contra el catálogo),
   `casos/choose-page-template/decision/404-portal-publico/` (elige la familia
-  portal para un 404) y `casos/choose-library/decision/portal-turistico/`
-  (recomienda `desy-html` para un portal público). No producen HTML: su artefacto
-  es el texto de la decisión del SUT y sus checks son de **decisión**
-  (`declara_decision` / `no_declara_decision` / `reconoce_componente`).
+  portal para un 404), `casos/choose-page-template/decision/portal-vivienda-cabecera/`
+  (elige la plantilla de portal y explica cómo personalizar la cabecera de
+  `with-header-advanced` para un portal que no es el Portal de Salud) y
+  `casos/choose-library/decision/portal-turistico/` (recomienda `desy-html` para
+  un portal público). No producen HTML: su artefacto es el texto de la decisión
+  del SUT y sus checks son de **decisión** (`declara_decision` /
+  `no_declara_decision` / `reconoce_componente`).
 - Un **Caso-decisión** (Bloque D — elección de componente):
   `casos/implement-component/decision/eleccion-de-componente/` (cuatro
   elecciones: subtítulo vs migas, panel de tabs, footer por defecto y clase

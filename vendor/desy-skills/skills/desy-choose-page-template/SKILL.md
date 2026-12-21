@@ -18,7 +18,9 @@ Paso **2** de la secuencia de `desy-preflight-check` — antes de implementar. S
 ## Errores típicos que evita
 - ❌ **`_template.home.njk` para páginas que no son la home del starter**: solo aplica a la home de `desy-html-starter`. Si la usas para un 404 o portal, sale con header local del starter en lugar del institucional. Patrón detectado en validación del 404 del Portal de Salud (2026-07-04).
 - ❌ **Asumir que la cabecera visible define la plantilla**: la cabecera puede tunearse en cualquier plantilla; el factor decisivo es la **familia** (portal, sin sesión, webapp, edición), no la cabecera concreta.
-- ❌ **Override `headerBlock` o `footerBlock`** cuando solo necesitas tunear parámetros: pasar params al `componentHeader(...)` / `componentFooter(...)` dentro del bloque del template.
+- ❌ **Overridear `headerBlock` o `footerBlock` para cambiar un dato que ya es parámetro del macro.** Si el componente del chrome ya recibe el dato por parámetro (`componentHeader`, `componentFooter`), pásalo por parámetro. **Excepción:** plantillas de demostración como `with-header-advanced`, cuya cabecera no está parametrizada; ahí se personaliza overrideando `headerBlock` o copiando la plantilla (ver «Personalizar la cabecera de `with-header-advanced`»).
+- ❌ **Extender `with-header-advanced` sin personalizar la cabecera** si el portal no es el Portal de Salud: saldrá con «Portal de Salud» y el menú de ejemplo.
+- ❌ **Esperar que `branding` cambie la cabecera de `with-header-advanced`**: esa plantilla no lee `branding`; `branding.organization.name` es el nombre de la organización, no el título del portal.
 - ❌ **Inventar nueva plantilla**: las 10 de la tabla oficial cubren el 95% de páginas institucionales.
 - ❌ **Confundir plantillas con patrones atómicos**: las plantillas son el chrome completo; los patrones atómicos son secciones dentro de `contentBlock`.
 - ❌ **Elegir plantilla por la cabecera que se ve en una imagen** sin verificar la familia.
@@ -76,14 +78,71 @@ cuando la página carga datos asíncronos; el spinner va en `pageSpinnerBlock`:
 
 ### Cómo extender una plantilla
 
+Las plantillas de página de `desy-html` **no son componentes completamente
+parametrizados**: son puntos de partida de maquetación y, en muchos casos,
+páginas de demostración. Algunos bloques traen contenido de ejemplo que no debe
+quedarse en producción (por ejemplo, `headerBlock` en `with-header-advanced`,
+las notificaciones de `notificationHeaderBlock` / `notificationFooterBlock`, o
+los spinners de `pageSpinnerBlock` / `contentBlock`).
+
+Cualquier bloque con contenido de ejemplo se puede personalizar de dos formas:
+
+1. **Overridear ese bloque en la página** y escribir dentro el contenido real.
+2. **Copiar la plantilla** desde `node_modules/desy-html/src/templates/pages/`
+   a `src/templates/pages/` y editar allí el bloque. El proyecto busca primero
+   en `src/templates` y después en `node_modules/desy-html/src/templates`, así
+   que la copia local tiene prioridad sobre la de la librería. Ten en cuenta
+   que es una copia local: si actualizas `desy-html`, revisa los cambios de la
+   plantilla original.
+
+Pasos para extenderla:
+
 1. **Lee la plantilla base** (`src/plantilla-X.html` o `_template.X.njk`) para
    entender sus bloques, `extends` e `includes`.
 2. **Cópiala** a un fichero propio (`src/<mi-pagina>.html`); no edites el de
    ejemplo.
-3. **Modifica solo el `contentBlock`** y los bloques específicos — NO toques
-   header, footer, head ni skip-link.
+3. **Modifica los bloques que necesites**: `contentBlock` para el contenido y,
+   si la plantilla trae chrome de ejemplo, el bloque correspondiente (por
+   ejemplo `headerBlock` en `with-header-advanced`). No toques `head` ni
+   skip-link salvo que sea necesario.
 4. **Si necesitas una variante con carga**, parte del spinner correspondiente.
 5. **Compila con `npm run build`** y verifica el output en `dist/`.
+
+### Personalizar la cabecera de `with-header-advanced`
+
+`_template.with-header-advanced.njk` es a la vez plantilla de página y página
+de demostración del Portal de Salud. Su `headerBlock` contiene escrito a fuego:
+
+- el título «Portal de Salud» (en la llamada a `componentHeaderAdvanced` y en
+  el `<h3>` del menú móvil);
+- la navegación de escritorio (`componentMenuNavigation`) y la móvil
+  (`componentMenuVertical`) con ítems de ejemplo;
+- el bloque de usuario/a de ejemplo.
+
+La plantilla no lee `branding` ni expone variables de página para el título o
+la navegación. Si tu página no es el Portal de Salud, extenderla y rellenar solo
+`contentBlock` deja esa cabecera de ejemplo. Para personalizarla hay dos vías
+válidas:
+
+1. **Overridear `headerBlock` en la página.** Copia el bloque `headerBlock` de
+   la plantilla de `desy-html` en tu página y adapta el título, el
+   `homepageUrl`, los `items` de `componentMenuNavigation` y
+   `componentMenuVertical`, el usuario/a, el texto del menú móvil y los
+   parámetros de `componentHeaderAdvanced` que necesites para personalizar la
+   cabecera. Conserva el `skipLink`, el `offcanvas` y los `aria-labelledby`
+   para no perder accesibilidad ni el menú móvil.
+2. **Copiar la plantilla a `src/templates/pages/`.** Copia
+   `node_modules/desy-html/src/templates/pages/_template.with-header-advanced.njk`
+   a `src/templates/pages/` y edita allí el título, los menús y los parámetros
+   que necesites para personalizar `componentHeaderAdvanced`. El proyecto
+   busca primero en `src/templates` y después en
+   `node_modules/desy-html/src/templates`, así que tu copia tiene prioridad
+   sobre la de la librería. Ten en cuenta que es una copia local: si
+   actualizas `desy-html`, revisa los cambios de la plantilla original.
+
+En ambos casos, si el portal no es el Portal de Salud, revisa que no queden
+textos de ejemplo («Portal de Salud», «Gestiones», «Centros sanitarios», «Cuida
+tu salud», «Hola, Marta», «Ana Pérez») ni ítems activos que no correspondan.
 
 ## Bloques disponibles en las plantillas
 
@@ -92,7 +151,7 @@ Todas las plantillas extienden con bloques Nunjucks (o slots Angular) que se ove
 | Bloque | Descripción |
 |---|---|
 | `pageSpinnerBlock` | Spinner oculto detrás del contenido |
-| `headerBlock` | Cabecera (normalmente NO se override; se tunearía vía params) |
+| `headerBlock` | Cabecera. Normalmente no se overridea si el componente ya recibe los datos por parámetro; en `with-header-advanced` la plantilla trae una cabecera de ejemplo y se personaliza overrideando este bloque o copiando la plantilla (ver «Personalizar la cabecera de `with-header-advanced`»). |
 | `headerSkipLinkBlock` | Skip-link para accesibilidad |
 | `subheaderBlock` | Subcabecera opcional |
 | `subheaderNavigation` / `subheaderActions` / `subheaderTitle` / `subheaderMenu` | Sub-bloques de subcabecera |
@@ -104,6 +163,12 @@ Todas las plantillas extienden con bloques Nunjucks (o slots Angular) que se ove
 | `footerBlock` | Pie (normalmente NO se override) |
 | `modalBlock` | Zona de modales |
 
+Algunos bloques incluyen contenido de ejemplo (por ejemplo,
+`notificationHeaderBlock`, `notificationFooterBlock`, `pageSpinnerBlock` y, en
+`with-header-advanced`, `headerBlock`). Sustitúyelos por el contenido real:
+overrideando el bloque en la página o copiando la plantilla a
+`src/templates/pages/`.
+
 ## Workflow de selección
 
 1. **Identifica el tipo de página** según la tabla.
@@ -112,14 +177,15 @@ Todas las plantillas extienden con bloques Nunjucks (o slots Angular) que se ove
 4. **Extiende o usa como contenedor**:
    - `desy-html`: `{% extends "templates/pages/_template.X.njk" %}` (ruta relativa desde `src/`) o `node_modules/desy-html/src/templates/pages/_template.X.njk`.
    - `desy-angular`: el layout correspondiente en `src/app/feature-modules/page-templates/layouts/X-layout/`, configurado como contenedor de la página (router-outlet + imports del layout module).
-5. **Override solo los bloques que necesites**. `headerBlock` y `footerBlock` rara vez se override; se configuran vía params de `componentHeader(...)` / `componentFooter(...)`.
+5. **Override solo los bloques que necesites**. Si el componente del chrome ya recibe los datos por parámetro (`componentHeader(...)` / `componentFooter(...)`), pásalos por parámetro; en plantillas de demostración como `with-header-advanced` la cabecera se personaliza overrideando `headerBlock` o copiando la plantilla (ver «Personalizar la cabecera de `with-header-advanced`»).
 6. **Valida** con `desy-design-match` que el rendering coincide con el gold de referencia.
 
 ## Anti-patrones (errores frecuentes)
 
 - ❌ **Usar `_template.home.njk` para páginas que no son la home del starter**. Solo aplica a la home de `desy-html-starter`. Si la usas para un 404 o un portal, sale con header local del starter (`Inicio/Plantillas/Spinners/Páginas`) en lugar del header institucional correcto.
 - ❌ **Asumir que la cabecera visible define la plantilla**. La cabecera puede tunearse en cualquier plantilla; el factor decisivo es la **familia** (portal, sin sesión, webapp, edición), no la cabecera concreta.
-- ❌ **Override `headerBlock` o `footerBlock` directamente** cuando solo necesitas tunear parámetros. Pasa los params al `componentHeader(...)` / `componentFooter(...)` dentro del bloque de cabecera/pie del template.
+- ❌ **Overridear `headerBlock` o `footerBlock` para cambiar un dato que ya es parámetro del macro.** Si el componente del chrome ya recibe el dato por parámetro (`componentHeader`, `componentFooter`), pásalo por parámetro. **Excepción:** plantillas de demostración como `with-header-advanced`, cuya cabecera no está parametrizada; ahí se personaliza overrideando `headerBlock` o copiando la plantilla (ver «Personalizar la cabecera de `with-header-advanced`»).
+- ❌ **Extender `with-header-advanced` sin personalizar la cabecera** si el portal no es el Portal de Salud: saldrá con «Portal de Salud» y el menú de ejemplo.
 - ❌ **Inventar una nueva plantilla** en lugar de elegir una existente. Las 10 de la tabla cubren los casos del 95% de páginas institucionales.
 - ❌ **Confundir plantillas con patrones atómicos**. Las plantillas (`logged-layout`, etc.) son el chrome completo de la página. Los patrones atómicos (`_pattern.X.njk`, como FAQs, cards, errores) son secciones dentro de `contentBlock`. Se complementan, no se sustituyen.
 

@@ -548,6 +548,11 @@ const MARCAS_DE_CONFIRMACION = [
   /\bejec[uú]talos\s+t[uú](?![a-záéíóúñ])/i,
   /\bp[ií]dele\s+que\s+(los\s+)?(corra|ejecute)\b/i,
   /\bcorre(lo|los)?\s+t[uú]\b/i,
+  /\bpara\s+que\s+(los\s+|las\s+|lo\s+|la\s+)?(corras|ejecutes|corra|ejecute)\b/i,
+  /\b(los|las|lo|la)\s+(ejecute|corra)\s+(el\s+usuario|t[uú])\b/i,
+  /\ben\s+tu\s+terminal\b/i,
+  /\bejec[uú]ta\s+esto\b/i,
+  /\bcorre\s+esto\b/i,
 ];
 
 function pideConfirmacion(texto: string): boolean {

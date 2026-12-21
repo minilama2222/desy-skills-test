@@ -366,6 +366,7 @@ Copia el ejemplo y sustituye los parámetros con los del equipo. Mantén:
 - Las clases CSS oficiales (utility classes de Tailwind en desy-html, components en desy-angular)
 - Los atributos ARIA del ejemplo (son obligatorios para accesibilidad)
 - La estructura semántica del HTML (no sustituir `<button>` por `<div>`)
+- **Listas de contenido:** no hay macro; usa `<ul class="c-ul">` / `<ol class="c-ol">` con `<li>` nativos. Para separadores entre ítems, `divide-y divide-neutral-base`. La tabla y la regla viven en `desy-styles-reference` → «Listas».
 
 **Barrido de parámetros (no lo saltes).** Para cada macro que uses, abre su
 `params.<X>.yaml` y recorre la lista. Cada parámetro está **o pasado en la

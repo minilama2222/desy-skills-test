@@ -61,6 +61,8 @@ Antes de aplicar el skill, confirma con el equipo:
 
 **Stack:** Vite + Tailwind CSS + Nunjucks + Open Sans (Google Fonts)
 
+**Tailwind 4:** la configuración va en `src/css/styles.css` con `@theme` / `@source`; el proyecto no usa `tailwind.config.js`.
+
 **Comandos:**
 
 ```bash
@@ -83,20 +85,28 @@ cd mi-proyecto
 # 5. Instalar dependencias
 npm install
 
-# 6. Arrancar dev server
+# 6. (Opcional) Copiar el branding de la librería al proyecto
+# Copia node_modules/desy-html/branding a branding/
+npm run init:branding
+
+# 7. Arrancar dev server
 npm run dev
 # Por defecto arranca en http://localhost:5173 (Vite)
 # Verás la página de inicio del starter
 
-# 7. Verificación rápida
+# 8. Verificación rápida
 curl -sI http://localhost:5173/ | head -3
 # Espera: HTTP/1.1 200 OK
 
-# 8. Build de producción (opcional)
+# 9. Build de producción (opcional)
 npm run build
 ls dist/  # debería tener los HTML compilados
 
-# 9. Commit inicial
+# 10. Previsualizar el build (opcional)
+npm run preview
+# Sirve dist/
+
+# 11. Commit inicial
 git add . && git commit -m "feat: scaffold from desy-html-starter"
 ```
 
@@ -294,7 +304,7 @@ Implicación operativa para benchmarks o generación con IA: el output correcto 
 
 **Diferencia crítica librería vs starter vs build (lección del benchmark 2026-06-07):**
 
-- **`desy-html`** es un **paquete npm** (`desy-html@16.x`, 4.7MB) que contiene los macros, los SVGs de la librería y los source CSS. Se instala como `devDependency`.
+- **`desy-html`** es un paquete npm que contiene los macros, los SVGs de la librería y los source CSS. El starter lo instala como `devDependency`; para consultar la última versión publicada: `npm view desy-html version`.
 - **`desy-html-starter`** es un **proyecto scaffolded** que importa la librería, compila Tailwind con las clases que USA el proyecto, y genera el sitio estático con Vite.
 - **El CSS que el navegador recibe** (`dist/assets/*.css` en producción, `src/css/styles.css` en dev) **es CSS compilado del proyecto**, no el CSS completo de la librería. Tailwind 4 escanea el proyecto y solo incluye las clases que aparecen en el código del proyecto. Si una clase no se usa, no está en el CSS compilado.
 
@@ -383,6 +393,8 @@ desy-ionic/
 
 ## Gotchas
 
+- **`EBADENGINE` al instalar.** El starter declara un rango de Node en `engines`; si tu Node queda fuera, npm puede avisar `EBADENGINE` aunque instale y compile. Para evitarlo, usa una versión dentro del rango que declare el `package.json`.
+- **No reutilizar un clon local antiguo del starter.** Clona de nuevo o comprueba la rama publicada con `git ls-remote --symref <url> HEAD` (la rama publicada es `master`; `develop` y `develop-github` pueden estar atrasadas). Un clon viejo puede traer una versión antigua de la librería y otra cabecera.
 - **No olvidar `.nvmrc`.** Sin él, cada dev instalará una versión distinta de Node y eso rompe builds.
 - **No saltarse `--legacy-peer-deps` en desy-angular.** Las peer dependencies de Angular 19 + algunas librerías de terceros entran en conflicto y la install falla sin esa flag.
 - **No renombrar antes de instalar.** `npm install` corre scripts post-install que asumen el nombre original. Renombra PRIMERO, luego instala.

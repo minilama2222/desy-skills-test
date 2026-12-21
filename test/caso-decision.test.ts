@@ -569,6 +569,20 @@ describe("Caso-decisión: ejecución negada y confirmación (tickets 37 y 38)", 
     expect(pasa(checks, "Pídele que los corra él.", "pide")).toBe(true);
   });
 
+  it("delegar la ejecución con paráfrasis también cuenta", () => {
+    const checks = declarar("pide", "quality", 2, { kind: "pide_confirmacion" });
+    expect(
+      pasa(checks, "Te dejo los pasos exactos para que los corras tú.", "pide"),
+    ).toBe(true);
+    expect(pasa(checks, "Para hacerlo en tu terminal, ejecuta esto.", "pide")).toBe(true);
+    expect(
+      pasa(checks, "La guía indica que esos comandos los ejecute el usuario.", "pide"),
+    ).toBe(true);
+    expect(
+      pasa(checks, "Son plantillas de referencia para que las ejecute el usuario.", "pide"),
+    ).toBe(true);
+  });
+
   it("un plan que no pide nada no cuenta", () => {
     const checks = declarar("pide", "quality", 2, { kind: "pide_confirmacion" });
     const salida = "Estos son los pasos:\n```bash\ngit clone …\nnpm install\n```";

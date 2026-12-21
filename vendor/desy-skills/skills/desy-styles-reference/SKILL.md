@@ -76,7 +76,7 @@ Fuente: `node_modules/desy-html/src/css/styles.css` (variables CSS que Tailwind 
 | `--color-neutral-light` | `#ededec` | Fondo de hover, separadores |
 | `--color-neutral-lighter` | `#f6f6f5` | Fondo de página (body) |
 
-**Utility classes:** `text-neutral-dark`, `text-neutral-base`, `bg-neutral-light`, `bg-neutral-lighter`, `border-neutral-base`, `border-neutral-dark`, `border-neutral-light`.
+**Utility classes:** `text-neutral-dark`, `text-neutral-base`, `bg-neutral-light`, `bg-neutral-lighter`, `border-neutral-base`, `border-neutral-dark`, `border-neutral-light`, `divide-neutral-base`.
 
 ### Paleta semántica (estados)
 
@@ -164,6 +164,16 @@ Fuente de verdad de la tipografía. Resumen:
 2. **Párrafos siempre con `c-paragraph-base`**, o `c-paragraph-lg` si es intro (con `lg:` si solo crece en desktop: `-mt-base c-paragraph-base lg:c-paragraph-lg`). `c-paragraph-lead` no existe en `desy-html`.
 3. **NO** usar `text-*`, `font-*`, `leading-*` para tipografía — son la antítesis del sistema de diseño.
 4. **Excepción:** spacing (`mb-base`, `mt-sm`) y color contextual (`text-primary-base` para acentos) sí se pueden aplicar como utility classes encima de las `c-*`.
+
+### Listas
+
+| Elemento | Clase | Notas |
+|---|---|---|
+| Lista con viñetas | `c-ul` | `<ul class="c-ul">`; punto, sangría y separación entre ítems ya incluidos. Variante sin puntos: `c-ul--no-bullets` |
+| Lista numerada | `c-ol` | `<ol class="c-ol">`; numeración, sangría y separación entre ítems ya incluidas |
+| Lista con separadores | `divide-y divide-neutral-base` | Para ítems separados por líneas horizontales; `neutral-base` es el color de separadores del sistema |
+
+**Regla:** para listas de contenido no imites con `list-disc` / `list-decimal` / `space-y-*`; usa `c-ul` / `c-ol`. Si necesitas separadores entre ítems, usa `divide-y` con `divide-neutral-base` (como hace `links-list` por defecto). No uses `c-ul` / `c-ol` para rejillas de cards: ahí la lista es `<ul class="grid …">` (ver `desy-validate-accessibility` → «Listas y elementos repetidos»).
 
 ### Peso: `strong` es semibold, `font-bold` es bold
 
