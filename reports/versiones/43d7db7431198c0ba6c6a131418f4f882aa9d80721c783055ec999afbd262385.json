@@ -951,6 +951,12 @@
     {
       "fecha": "2026-12-19T12:45:18.062Z",
       "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "invalidaciones": {
+        "validate-accessibility/checklist-sin-servidor": {
+          "motivo": "Ticket 53: falso positivo de declara_fallo; remedido 3/3 EXCELENTE",
+          "fecha": "2026-12-21"
+        }
+      },
       "veredictos": {
         "angular-translator/boton-primario-angular": "PASA",
         "choose-library/portal-turistico": "PASA",

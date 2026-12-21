@@ -444,6 +444,13 @@ Las entregas se acumulan por `arbolHash` y `modelo`; al cambiar de modelo (o de
 en [`.scratch/evolucion-harness/spec.md`](./.scratch/evolucion-harness/spec.md) y
 en el [ADR-0024](./docs/adr/0024-criterio-de-tasa.md).
 
+Una corrida puede declarar `invalidaciones` por Caso (`motivo` y `fecha`) cuando
+su medida quedó superada por un defecto conocido del grader —como el falso
+positivo de `declara_fallo` del ticket 53 en
+`validate-accessibility/checklist-sin-servidor`—. `tasa` ignora las cuentas, el
+veredicto y el control de ese Caso en esa corrida, pero el dato original se
+conserva en el fichero de versión para trazabilidad.
+
 **Cierre de H1 (19/12/2026):** la primera versión real medida con
 `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214` que guarda cuentas es `43d7db…`
 (pin `7d89a83`): `implement-component/eleccion-de-componente` da **11/12

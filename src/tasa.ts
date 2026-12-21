@@ -300,6 +300,14 @@ function esCorridaSoloControl(corrida: CorridaDeVersion): boolean {
   return tieneControl && sinCuentasNormales && sinVeredictos;
 }
 
+/** ¿La corrida declara invalidada la medida de este Caso? */
+function esCasoInvalidado(corrida: CorridaDeVersion, clave: string): boolean {
+  return (
+    corrida.invalidaciones !== undefined &&
+    Object.prototype.hasOwnProperty.call(corrida.invalidaciones, clave)
+  );
+}
+
 function agregarCorrida(grupo: AcumuladorGrupo, corrida: CorridaDeVersion): void {
   if (esCorridaSoloControl(corrida)) {
     // Fuera de `corridasConCuentas` y de `corridasSinCuentas`: sólo alimenta el
@@ -309,14 +317,23 @@ function agregarCorrida(grupo: AcumuladorGrupo, corrida: CorridaDeVersion): void
   } else {
     grupo.corridasConCuentas += 1;
     for (const [clave, cuenta] of Object.entries(corrida.cuentas)) {
+      // Una invalidación explícita conserva el dato en el fichero pero lo saca
+      // de la tasa: no se suma ni como cuenta ni como veredicto.
+      if (esCasoInvalidado(corrida, clave)) continue;
       const caso = agregarCaso(grupo, clave);
       caso.cuentas =
         caso.cuentas === undefined ? { ...cuenta } : sumarCuentas(caso.cuentas, cuenta);
     }
   }
-  if (corrida.control !== undefined) agregarControl(grupo, corrida.control);
+  if (corrida.control !== undefined) {
+    const controlVigente: Record<string, CuentasDeControl> = {};
+    for (const [clave, cuenta] of Object.entries(corrida.control)) {
+      if (!esCasoInvalidado(corrida, clave)) controlVigente[clave] = cuenta;
+    }
+    if (Object.keys(controlVigente).length > 0) agregarControl(grupo, controlVigente);
+  }
   for (const [clave, veredicto] of Object.entries(corrida.veredictos ?? {})) {
-    if (!esVeredicto(veredicto)) continue;
+    if (!esVeredicto(veredicto) || esCasoInvalidado(corrida, clave)) continue;
     agregarCaso(grupo, clave).veredictos.push(veredicto);
   }
 }

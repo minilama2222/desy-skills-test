@@ -69,6 +69,18 @@ export interface CuentasDeControl {
   intentos: number;
 }
 
+/**
+ * Invalidación explícita de la medida de un Caso en una corrida: el dato se
+ * conserva para trazabilidad, pero `tasa` no lo suma ni lo cuenta para el
+ * chequeo rápido. Es para medidas que quedaron superadas por un defecto
+ * conocido del grader (p. ej. un falso positivo corregido después), sin
+ * reescribir ni borrar la historia.
+ */
+export interface InvalidacionDeCaso {
+  motivo: string;
+  fecha: string;
+}
+
 /** Lo que se guarda de una corrida: cuándo fue, con qué modelo y cómo salió cada Caso. */
 export interface CorridaDeVersion {
   /** ISO-8601. En un legado sin historial se usa la fecha del Pin, que es lo único que hay. */
@@ -87,6 +99,13 @@ export interface CorridaDeVersion {
    * aparte de `veredictos` y `cuentas`: control no contamina la tasa normal.
    */
   control?: Record<string, CuentasDeControl>;
+  /**
+   * `skill/caso` → invalidación explícita de esa medida en esta corrida.
+   * Opcional: las corridas normales no lo traen. `tasa` ignora las cuentas, el
+   * veredicto y el control de ese Caso en esta corrida, pero el dato original
+   * sigue en el fichero para poder auditarlo.
+   */
+  invalidaciones?: Record<string, InvalidacionDeCaso>;
 }
 
 /** Cuántas corridas se conservan por versión: la historia útil sin crecer sin fin. */
@@ -227,6 +246,34 @@ export function validarVersion(raw: unknown): ScorecardDeVersion {
   }
   if (version.corridas !== undefined && !Array.isArray(version.corridas)) {
     throw new Error('scorecard de versión inválido: "corridas" tiene que ser una lista');
+  }
+  for (const corrida of version.corridas ?? []) {
+    if (typeof corrida !== "object" || corrida === null) {
+      throw new Error("scorecard de versión inválido: cada corrida tiene que ser un objeto");
+    }
+    const invalidaciones = (corrida as Partial<CorridaDeVersion>).invalidaciones;
+    if (invalidaciones === undefined) continue;
+    if (
+      typeof invalidaciones !== "object" ||
+      invalidaciones === null ||
+      Array.isArray(invalidaciones)
+    ) {
+      throw new Error(
+        'scorecard de versión inválido: "invalidaciones" tiene que ser un objeto',
+      );
+    }
+    for (const [clave, invalidacion] of Object.entries(invalidaciones)) {
+      if (
+        typeof invalidacion !== "object" ||
+        invalidacion === null ||
+        typeof invalidacion.motivo !== "string" ||
+        typeof invalidacion.fecha !== "string"
+      ) {
+        throw new Error(
+          `scorecard de versión inválido: invalidación inválida en "${clave}"`,
+        );
+      }
+    }
   }
   if (
     version.control !== undefined &&

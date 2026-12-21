@@ -264,6 +264,103 @@ describe("agrupación por arbolHash y modelo", () => {
     expect(grupos[0]!.skills[0]!.casos[0]!.cuentas).toBeUndefined();
   });
 
+  it("una invalidación explícita saca el Caso de esa corrida: ni cuentas ni veredicto", () => {
+    const CLAVE_B = "implement-component/boton-secundario";
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", ["boton-primario", "boton-secundario"])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          {
+            ...corrida(MODELO_1214, CLAVE, "SUSPENDE", cuentas({ correctas: 0, entregas: 3 })),
+            veredictos: { [CLAVE]: "SUSPENDE", [CLAVE_B]: "PASA" },
+            cuentas: {
+              [CLAVE]: cuentas({ correctas: 0, entregas: 3 }),
+              [CLAVE_B]: cuentas(),
+            },
+            invalidaciones: {
+              [CLAVE]: { motivo: "Falso positivo corregido", fecha: "2026-12-21" },
+            },
+          },
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas()),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+    const casos = grupos[0]!.skills[0]!.casos;
+    const primario = casos.find((c) => c.caso === "boton-primario")!;
+    const secundario = casos.find((c) => c.caso === "boton-secundario")!;
+
+    // El Caso invalidado solo conserva la corrida válida; el otro Caso de la
+    // misma corrida sigue contando.
+    expect(primario.cuentas).toEqual(cuentas());
+    expect(primario.veredictos).toEqual(["PASA"]);
+    expect(secundario.cuentas).toEqual(cuentas());
+    expect(secundario.veredictos).toEqual(["PASA"]);
+  });
+
+  it("el veredicto invalidado no cuenta para el chequeo rápido", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          {
+            ...corrida(MODELO_1214, CLAVE, "SUSPENDE", cuentas({ correctas: 0, entregas: 3 })),
+            invalidaciones: {
+              [CLAVE]: { motivo: "Falso positivo corregido", fecha: "2026-12-21" },
+            },
+          },
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas()),
+        ],
+      },
+    );
+
+    const informe = construirInformeDeTasa([v], MODELO_1214);
+    const caso = informe.versiones[0]!.skills[0]!.casos[0]!;
+
+    expect(caso.correctas).toBe(3);
+    expect(caso.entregas).toBe(3);
+    expect(caso.nivel).toBe("sin nivel");
+  });
+
+  it("una invalidación también ignora el control de ese Caso en la corrida", () => {
+    const v = version(
+      HASH_A,
+      [skillScorecard("implement-component", [casoScorecard("boton-primario")])],
+      {
+        modelo: MODELO_1214,
+        corridas: [
+          corrida(MODELO_1214, CLAVE, "PASA", cuentas()),
+          {
+            ...corridaDeControl(
+              MODELO_1214,
+              CLAVE,
+              cuentasControl({ correctas: 0, entregas: 3, intentos: 3 }),
+            ),
+            invalidaciones: {
+              [CLAVE]: { motivo: "Control con el grader defectuoso", fecha: "2026-12-21" },
+            },
+          },
+          corridaDeControl(
+            MODELO_1214,
+            CLAVE,
+            cuentasControl({ correctas: 1, entregas: 3, intentos: 3 }),
+          ),
+        ],
+      },
+    );
+
+    const grupos = agruparPorVersionYModelo([v]);
+
+    expect(grupos[0]!.skills[0]!.casos[0]!.control).toEqual(
+      cuentasControl({ correctas: 1, entregas: 3, intentos: 3 }),
+    );
+  });
+
   it("un fichero antiguo sin historial se lee igual: casos sin cuentas, no con ceros", () => {
     const v = version(
       HASH_A,

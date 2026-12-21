@@ -628,6 +628,85 @@ describe("control sin skill en la versión (ticket 12)", () => {
   });
 });
 
+describe("invalidaciones explícitas de una corrida", () => {
+  const INVALIDACION = {
+    motivo: "Falso positivo del grader, remedido",
+    fecha: "2026-12-21",
+  };
+
+  it("una corrida con invalidaciones va y vuelve entera por JSON y se valida", () => {
+    const v: ScorecardDeVersion = {
+      ...version(HASH_A),
+      corridas: [
+        {
+          fecha: "2026-11-20T05:34:00.000Z",
+          modelo: MODELO_1214,
+          veredictos: { "implement-component/boton-primario": "SUSPENDE" },
+          cuentas: { "implement-component/boton-primario": cuentas({ correctas: 0 }) },
+          invalidaciones: { "implement-component/boton-primario": INVALIDACION },
+        },
+      ],
+    };
+
+    const leida = validarVersion(JSON.parse(serializarVersion(v)));
+
+    expect(leida).toEqual(v);
+    expect(
+      leida.corridas?.[0]?.invalidaciones?.["implement-component/boton-primario"],
+    ).toEqual(INVALIDACION);
+  });
+
+  it("rechaza invalidaciones que no son un objeto o que no traen motivo y fecha", () => {
+    const corridaBase = {
+      fecha: "2026-11-20T05:34:00.000Z",
+      veredictos: {},
+    };
+    const base = { ...version(HASH_A), corridas: [corridaBase] };
+
+    expect(() =>
+      validarVersion({
+        ...base,
+        corridas: [{ ...corridaBase, invalidaciones: "no" }],
+      }),
+    ).toThrow(/invalidaciones/);
+    expect(() =>
+      validarVersion({
+        ...base,
+        corridas: [
+          {
+            ...corridaBase,
+            invalidaciones: { "implement-component/boton-primario": { motivo: "x" } },
+          },
+        ],
+      }),
+    ).toThrow(/invalidación inválida/);
+  });
+
+  it("agregarCorrida conserva las invalidaciones de las corridas anteriores", () => {
+    const primera: ScorecardDeVersion = {
+      ...version(HASH_A),
+      corridas: [
+        {
+          fecha: "2026-11-19T23:54:00.000Z",
+          veredictos: { "implement-component/boton-primario": "SUSPENDE" },
+          invalidaciones: { "implement-component/boton-primario": INVALIDACION },
+        },
+      ],
+    };
+
+    const segunda = agregarCorrida(
+      primera,
+      version(HASH_A),
+      "2026-11-20T05:34:00.000Z",
+    );
+
+    expect(segunda.corridas).toHaveLength(2);
+    expect(segunda.corridas?.[0]?.invalidaciones).toEqual({
+      "implement-component/boton-primario": INVALIDACION,
+    });
+  });
+});
+
 describe("diffDeVersiones: los campos nuevos no cambian lo que compara (ticket 03)", () => {
   it("sigue leyendo veredictos y skills aunque las versiones traigan modelo y cuentas", () => {
     const cuentasDeLaCorrida: Record<string, CuentasDeCaso> = {
