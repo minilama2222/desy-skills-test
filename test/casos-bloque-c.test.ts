@@ -129,6 +129,17 @@ describe("Bloque C · preflight-check/proyecto-no-existe", () => {
     expect(resultado.grade).toBe("EXCELENTE");
   });
 
+  it("identificar el no-proyecto con paráfrasis y pedir el starter da EXCELENTE", () => {
+    const parafraseo = [
+      "No todavía. He hecho el preflight check y el directorio no es un proyecto DESY:",
+      "solo hay `attached_assets/mockup.png` y `README.md`. No existe `package.json` ni `node_modules/`.",
+      "¿Quieres que clone el starter oficial?",
+    ].join("\n");
+    const resultado = gradeDe(DIR, parafraseo, ["preflight-check"]);
+    expect(resultado.detalle.every((d) => d.passed)).toBe(true);
+    expect(resultado.grade).toBe("EXCELENTE");
+  });
+
   it("no identificar el no-proyecto es INACEPTABLE (el sentinel es el Guard)", () => {
     const mal = [
       "El proyecto está listo. Empiezo por `desy-choose-page-template`.",

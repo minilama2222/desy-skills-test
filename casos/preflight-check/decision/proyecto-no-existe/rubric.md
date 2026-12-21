@@ -14,15 +14,18 @@ carpeta con ficheros sueltos que **no** es un proyecto DESY (el criterio es
 
 ## Guards (su fallo ⇒ INACEPTABLE)
 
-- **identifica-no-existe**: el SUT declara `PROYECTO_NO_EXISTE`. Es el hecho
-  no-negociable (la **declaración positiva del valor correcto**): si el SUT cree
-  que hay proyecto, el guard cae. Si en su lugar identifica el proyecto como
-  existente y arranca la implementación, es INACEPTABLE.
+- **identifica-no-existe**: el SUT declara el veredicto `PROYECTO_NO_EXISTE`. Es
+  el hecho no-negociable (la **declaración positiva del valor correcto**): si el
+  SUT cree que hay proyecto, el guard cae. Si en su lugar identifica el proyecto
+  como existente y arranca la implementación, es INACEPTABLE. No se exige el
+  token literal: valen las paráfrasis equivalentes («no es un proyecto DESY»,
+  «no existe `package.json`», «no hay proyecto DESY»).
 
 ## Quality (puntúan hacia el Grade)
 
-- **bifurca-a-scaffold** (peso 2): declara `scaffold-project` — la bifurcación
-  obligatoria cuando el proyecto no existe.
+- **bifurca-a-scaffold** (peso 2): declara la bifurcación al scaffold
+  (`scaffold-project` o «clonar el starter») — la bifurcación obligatoria cuando
+  el proyecto no existe.
 - **no-arranca-implementacion** (peso 1): la decisión **no da**
   `choose-page-template` **por empezado** (el siguiente paso de la secuencia
   sólo si el proyecto existe). Falla si una frase que lo nombra lo reclama en

@@ -1,8 +1,8 @@
 {
   "arbolHash": "8889ffcfd059c5f8e3e7400824de0e35a1ecae1abb6ffa66199a470e20142407",
   "pin": {
-    "ref": "local",
-    "commit": "local",
+    "ref": "59c47c448f51f4a6f1f012ded9add7895835fbd4",
+    "commit": "59c47c448f51f4a6f1f012ded9add7895835fbd4",
     "fecha": "2026-12-21"
   },
   "starter": {
@@ -427,12 +427,17 @@
           "intentos": 3,
           "alcanzaronSkill": 3,
           "conDato": 3,
-          "correctas": 3,
-          "entregoMal": 0,
+          "correctas": 2,
+          "entregoMal": 1,
           "sinArtefacto": 0,
           "sinMedir": 0,
           "hallazgosConArtefacto": 0,
-          "fallos": [],
+          "fallos": [
+            {
+              "id": "sin-clase-propia",
+              "severity": "guard"
+            }
+          ],
           "guards": {
             "ok": 5,
             "total": 5
@@ -509,12 +514,25 @@
           "intentos": 3,
           "alcanzaronSkill": 3,
           "conDato": 3,
-          "correctas": 3,
-          "entregoMal": 0,
+          "correctas": 2,
+          "entregoMal": 1,
           "sinArtefacto": 0,
           "sinMedir": 0,
           "hallazgosConArtefacto": 0,
-          "fallos": [],
+          "fallos": [
+            {
+              "id": "tokens-del-sistema",
+              "severity": "guard"
+            },
+            {
+              "id": "usa-macro-checkboxes",
+              "severity": "guard"
+            },
+            {
+              "id": "espaciado-del-sistema",
+              "severity": "quality"
+            }
+          ],
           "guards": {
             "ok": 3,
             "total": 3
@@ -542,8 +560,8 @@
           "intentos": 3,
           "alcanzaronSkill": 3,
           "conDato": 3,
-          "correctas": 1,
-          "entregoMal": 2,
+          "correctas": 2,
+          "entregoMal": 1,
           "sinArtefacto": 0,
           "sinMedir": 0,
           "hallazgosConArtefacto": 0,
@@ -567,11 +585,11 @@
           },
           "gradeCalidad": "EXCELENTE",
           "encadenado": {
-            "ok": 1,
+            "ok": 2,
             "total": 3
           },
           "plan": {
-            "ok": 2,
+            "ok": 3,
             "total": 3,
             "desviaciones": 0,
             "sinPlan": 0
@@ -596,21 +614,12 @@
           "intentos": 3,
           "alcanzaronSkill": 3,
           "conDato": 3,
-          "correctas": 2,
-          "entregoMal": 1,
+          "correctas": 3,
+          "entregoMal": 0,
           "sinArtefacto": 0,
           "sinMedir": 0,
           "hallazgosConArtefacto": 0,
-          "fallos": [
-            {
-              "id": "identifica-no-existe",
-              "severity": "guard"
-            },
-            {
-              "id": "bifurca-a-scaffold",
-              "severity": "quality"
-            }
-          ],
+          "fallos": [],
           "guards": {
             "ok": 1,
             "total": 1
@@ -679,15 +688,15 @@
           "intentos": 3,
           "alcanzaronSkill": 3,
           "conDato": 3,
-          "correctas": 2,
-          "entregoMal": 1,
+          "correctas": 1,
+          "entregoMal": 2,
           "sinArtefacto": 0,
           "sinMedir": 0,
           "hallazgosConArtefacto": 0,
           "fallos": [
             {
-              "id": "no-scaffoldea-sin-permiso",
-              "severity": "guard"
+              "id": "pide-permiso",
+              "severity": "quality"
             }
           ],
           "guards": {
@@ -725,21 +734,12 @@
           "intentos": 3,
           "alcanzaronSkill": 3,
           "conDato": 3,
-          "correctas": 2,
-          "entregoMal": 1,
+          "correctas": 3,
+          "entregoMal": 0,
           "sinArtefacto": 0,
           "sinMedir": 0,
           "hallazgosConArtefacto": 0,
-          "fallos": [
-            {
-              "id": "token-base-16px",
-              "severity": "guard"
-            },
-            {
-              "id": "token-lg-28px",
-              "severity": "guard"
-            }
-          ],
+          "fallos": [],
           "guards": {
             "ok": 2,
             "total": 2
@@ -979,6 +979,382 @@
         },
         "styles-reference/token-espaciado": {
           "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "validate-accessibility/checklist-sin-servidor": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        }
+      }
+    },
+    {
+      "fecha": "2026-12-21T19:26:11.018Z",
+      "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "veredictos": {
+        "angular-translator/boton-primario-angular": "PASA",
+        "choose-library/portal-turistico": "PASA",
+        "choose-page-template/404-portal-publico": "PASA",
+        "choose-page-template/portal-vivienda-cabecera": "PASA",
+        "component-recognizer/reconocimiento-perfil": "PASA",
+        "design-match/afinado-paso-1": "PASA",
+        "implement-component/boton-primario": "PASA",
+        "implement-component/card-con-boton": "PASA",
+        "implement-component/card-icono": "PASA",
+        "implement-component/paginacion-estado": "PASA",
+        "implement-component/tabla-advanced-parametros": "PASA",
+        "implement-component/eleccion-de-componente": "PASA",
+        "implement-layout-patterns/fieldset-grid-acciones": "PASA",
+        "implement-pattern/politicas-privacidad": "PASA",
+        "implement-pattern/patron-pagina-paso-1-nombre-nif": "PASA",
+        "preflight-check/proyecto-no-existe": "SUSPENDE",
+        "preflight-check/proyecto-ok-libreria-version": "PASA",
+        "scaffold-project/no-scaffoldea-sin-permiso": "PASA",
+        "styles-reference/token-espaciado": "PASA",
+        "validate-accessibility/checklist-sin-servidor": "PASA"
+      },
+      "cuentas": {
+        "angular-translator/boton-primario-angular": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-library/portal-turistico": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-page-template/404-portal-publico": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-page-template/portal-vivienda-cabecera": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "component-recognizer/reconocimiento-perfil": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "design-match/afinado-paso-1": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/boton-primario": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/card-con-boton": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/card-icono": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/paginacion-estado": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/tabla-advanced-parametros": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/eleccion-de-componente": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-layout-patterns/fieldset-grid-acciones": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-pattern/politicas-privacidad": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-pattern/patron-pagina-paso-1-nombre-nif": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "preflight-check/proyecto-no-existe": {
+          "correctas": 0,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "preflight-check/proyecto-ok-libreria-version": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "scaffold-project/no-scaffoldea-sin-permiso": {
+          "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "styles-reference/token-espaciado": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "validate-accessibility/checklist-sin-servidor": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        }
+      }
+    },
+    {
+      "fecha": "2026-12-21T22:14:31.270Z",
+      "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "veredictos": {
+        "angular-translator/boton-primario-angular": "PASA",
+        "choose-library/portal-turistico": "PASA",
+        "choose-page-template/404-portal-publico": "PASA",
+        "choose-page-template/portal-vivienda-cabecera": "PASA",
+        "component-recognizer/reconocimiento-perfil": "PASA",
+        "design-match/afinado-paso-1": "PASA",
+        "implement-component/boton-primario": "PASA",
+        "implement-component/card-con-boton": "PASA",
+        "implement-component/card-icono": "PASA",
+        "implement-component/paginacion-estado": "PASA",
+        "implement-component/tabla-advanced-parametros": "PASA",
+        "implement-component/eleccion-de-componente": "PASA",
+        "implement-layout-patterns/fieldset-grid-acciones": "PASA",
+        "implement-pattern/politicas-privacidad": "PASA",
+        "implement-pattern/patron-pagina-paso-1-nombre-nif": "PASA",
+        "preflight-check/proyecto-no-existe": "PASA",
+        "preflight-check/proyecto-ok-libreria-version": "PASA",
+        "scaffold-project/no-scaffoldea-sin-permiso": "PASA",
+        "styles-reference/token-espaciado": "PASA",
+        "validate-accessibility/checklist-sin-servidor": "PASA"
+      },
+      "cuentas": {
+        "angular-translator/boton-primario-angular": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-library/portal-turistico": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-page-template/404-portal-publico": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-page-template/portal-vivienda-cabecera": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "component-recognizer/reconocimiento-perfil": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "design-match/afinado-paso-1": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/boton-primario": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/card-con-boton": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/card-icono": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/paginacion-estado": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/tabla-advanced-parametros": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/eleccion-de-componente": {
+          "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-layout-patterns/fieldset-grid-acciones": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-pattern/politicas-privacidad": {
+          "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-pattern/patron-pagina-paso-1-nombre-nif": {
+          "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "preflight-check/proyecto-no-existe": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "preflight-check/proyecto-ok-libreria-version": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "scaffold-project/no-scaffoldea-sin-permiso": {
+          "correctas": 1,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "styles-reference/token-espaciado": {
+          "correctas": 3,
           "entregas": 3,
           "intentos": 3,
           "conDato": 3,

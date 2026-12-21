@@ -1257,4 +1257,25 @@ describe("contiene_alguno", () => {
   it("no cuenta un comentario que nombra el atributo", () => {
     expect(evaluar("{# usa aria-labelledby #}<a href='#'>Ver más</a>")).toBe(false);
   });
+
+  it("en prosa ignora mayúsculas, tildes y decoración markdown", () => {
+    const checkProsa = checkGuard({
+      id: "contexto",
+      assert: {
+        kind: "contiene_alguno",
+        textos: ["no es aun un proyecto DESY", "no hay package.json"],
+      },
+    });
+    const evaluarProsa = (salida: string) =>
+      grado(
+        {
+          artefactos: artefactos({ "salida.md": salida }),
+          transcript: transcript(),
+        },
+        { tipo: "caso-decision", checks: [checkProsa] },
+      ).detalle.find((d) => d.id === "contexto")?.passed;
+    expect(evaluarProsa("El directorio **no es aún un proyecto DESY**.")).toBe(true);
+    expect(evaluarProsa("No hay `package.json` ni `node_modules/`.")).toBe(true);
+    expect(evaluarProsa("El proyecto está listo.")).toBe(false);
+  });
 });

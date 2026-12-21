@@ -338,9 +338,15 @@ function evaluar(
       );
     case "contiene_alguno": {
       // Alternativa válida: `aria-labelledby` o `aria-describedby` para el
-      // contexto de una acción repetida. Los comentarios no cuentan.
-      const limpio = normalizarEspacios(sinComentariosDeCodigo(htmlText));
-      return assert.textos.some((texto) => limpio.includes(normalizarEspacios(texto)));
+      // contexto de una acción repetida. Los comentarios no cuentan. En prosa
+      // el hecho no es el wording: se compara sin mayúsculas, tildes ni
+      // decoración markdown (`**no es aún un proyecto**`).
+      const limpio = normalizarTexto(
+        sinDecoracionMarkdown(sinComentariosDeCodigo(htmlText)),
+      );
+      return assert.textos.some((texto) =>
+        limpio.includes(normalizarTexto(sinDecoracionMarkdown(texto))),
+      );
     }
     case "declara_decision":
       return textoDeclara(htmlText, assert.valor);
