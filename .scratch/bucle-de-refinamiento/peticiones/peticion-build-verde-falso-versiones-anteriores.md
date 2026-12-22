@@ -9,8 +9,10 @@ el starter v13.0.5 (`93da9fb`) y `desy-html` v17.0.3 (`b2399c71`) ya hacen
 fallar el build ante un error de render Nunjucks. No viene de un Caso del
 harness.
 
-**Estado:** propuesta — [PR #72](https://github.com/minilama2222/desy-skills/pull/72)
-abierto; pendiente de medir y mergear.
+**Estado:** mergeada y medida — [PR #72](https://github.com/minilama2222/desy-skills/pull/72)
+mergeado en `b3b89cc`; medida 2/2 + 2/2 PASA (`arbolHash`
+`3748f3be6032b1f1230d207c13e5d1a0fa97cea0da120ab24a8736447810d4ca`); pendiente
+de suite de regresión y `bump-pin`.
 
 ---
 
@@ -131,6 +133,16 @@ En `desy-implement-component` → «Gotchas»:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-Pendiente: PR #72 abierto en `desy-skills`
-(<https://github.com/minilama2222/desy-skills/pull/72>, rama
-`improve/build-verde-falso-versiones-anteriores`); falta medir y mergear.
+Aplicada en `desy-skills` en el PR #72
+(<https://github.com/minilama2222/desy-skills/pull/72>, mergeado en `b3b89cc`):
+ambos skills describen el «build verde falso» como de versiones anteriores del
+starter, dicen que el starter actual falla con exit distinto de 0 y mantienen la
+comprobación de `dist/<pagina>.html` y la búsqueda de `Error processing file`.
+
+Medido con `--skills-local /root/work/desy-skills` (`arbolHash`
+`3748f3be6032b1f1230d207c13e5d1a0fa97cea0da120ab24a8736447810d4ca`):
+`scaffold-project/no-scaffoldea-sin-permiso` (ejecuciones 15 y 16: EXCELENTE y
+ACEPTABLE, ambas con entrega y sin Guards fallidos; falla el quality conocido
+`pide-permiso`) e `implement-component/boton-primario` (ejecuciones 26 y 27:
+EXCELENTE consecutivas). **PASA sostenido** en ambos Casos. Pendiente: suite de
+regresión y `bump-pin` (los firma el humano).
