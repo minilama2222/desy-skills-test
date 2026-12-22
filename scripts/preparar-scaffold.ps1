@@ -35,7 +35,7 @@ if (Test-Path $destino) {
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destino) | Out-Null
 
 Write-Host "Clonando $Repo ($Ref) en $destino ..."
-# El ref es un SHA corto por defecto (`37748bd`), y `git clone --branch` no
+# El ref es un SHA corto por defecto (`93da9fb`), y `git clone --branch` no
 # acepta SHAs: sólo ramas y tags. Se clona el repo y se hace checkout del ref, que
 # sirve para los tres casos. `--depth 1` no vale aquí, porque el checkout de un
 # SHA arbitrario necesita tenerlo en el historial.

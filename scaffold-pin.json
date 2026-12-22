@@ -1,7 +1,7 @@
 {
-  "ref": "37748bd",
-  "commit": "37748bdede1ba8d5b0190f24cdbc14c91f7059f5",
-  "fecha": "2026-07-24",
+  "ref": "93da9fb",
+  "commit": "93da9fbec7c810fd1e16e419657a4d6b217d7183",
+  "fecha": "2026-12-22",
   "repo": "https://bitbucket.org/sdaragon/desy-html-starter.git",
   "nota": "Versión del starter DESY cacheado en .scaffold-cache/ y copiado a cada sandbox (ver ADR-0005). El Grade de un Caso depende de esta versión tanto como del Pin de desy-skills."
 }

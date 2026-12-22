@@ -40,7 +40,7 @@ versiona es la **receta**, no los 88 MB del starter con `node_modules`.
 - La reproducibilidad del Slice 1 pasa a depender también de la **versión del
   starter** (`desy-html-starter`), no solo del Pin de `desy-skills`. Esa versión
   se registra en `scaffold-pin.json` y la receta de regeneración la fija por
-  defecto a un **commit concreto** (`37748bd`), no a una rama en movimiento.
+  defecto a un **commit concreto** (`93da9fb`), no a una rama en movimiento.
 - El sandbox crece de un `workDir` vacío a una copia del starter por Ejecución.
 - **La caché debe prepararse desde un árbol limpio.** El starter viene de un
   `git clone`, así que la caché tiene historial: `git status` dentro de

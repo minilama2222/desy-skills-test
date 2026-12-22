@@ -7,22 +7,23 @@ con «✅ Custom build completed» y exit 0 sin generar la página.
 
 **Blocked by:** —
 
-**Status:** ready-for-human
+**Status:** done
 
-**Repo upstream:** `https://bitbucket.org/sdaragon/desy-html-starter` (starter
-v13.0.2, commit `37748bd`). Este ticket vive en `.scratch/` de
-`desy-skills-test` como spec para llevar al repo del starter; no se implementa
-aquí.
+**Repo upstream:** `https://bitbucket.org/sdaragon/desy-html-starter` (spec
+original contra starter v13.0.2, commit `37748bd`; arreglado y publicado en
+starter v13.0.5, commit `93da9fb`, con `desy-html` v17.0.3). Este ticket vive en
+`.scratch/` de `desy-skills-test` como spec para llevar al repo del starter; no
+se implementa aquí.
 
-- [ ] `processNunjucksFiles` distingue el error por fichero y no lo traga: o
+- [x] `processNunjucksFiles` distingue el error por fichero y no lo traga: o
       relanza la excepción, o deja constancia acumulada y marca `process.exitCode = 1`
-- [ ] `closeBundle` no imprime «✅ Custom build completed» si hubo algún error
+- [x] `closeBundle` no imprime «✅ Custom build completed» si hubo algún error
       de render
-- [ ] Test o comprobación manual: un `.njk`/`.html` con error de sintaxis
+- [x] Test o comprobación manual: un `.njk`/`.html` con error de sintaxis
       Nunjucks hace fallar `npm run build` con exit distinto de 0
-- [ ] Un build correcto sigue terminando con exit 0 y generando
+- [x] Un build correcto sigue terminando con exit 0 y generando
       `dist/<pagina>.html`
-- [ ] Documentar en el changelog/README del starter si cambia el comportamiento
+- [x] Documentar en el changelog/README del starter si cambia el comportamiento
 - [x] Aprobado en el gate humano (2026-12-22); listo para implementar en el repo upstream
 
 ## La evidencia
@@ -76,3 +77,28 @@ Verificación manual: un build correcto termina con exit 0 y genera
 cerrar hace fallar `npm run build` con exit 1, imprime `Error processing file …`
 y no muestra «✅ Custom build completed». Queda pendiente de revisión y merge en
 el repo upstream.
+
+### 2026-12-22 — Cerrado
+
+El arreglo de raíz está mergeado y publicado en los dos repos upstream:
+
+- **`gorilas/desy-html-starter`** — PR #3
+  (<https://github.com/gorilas/desy-html-starter/pull/3>) mergeado en
+  `4e1098eaee3d8a1b6156da8a7bfb2fe235a90d94`; el fix llega al canónico de
+  Bitbucket en `b0f00b2` y la versión publicada es `93da9fb` (starter v13.0.5,
+  `desy-html ^17.0.3`). `master` y `develop` de GitHub están alineados con
+  `master-github`/`develop-github` en `93da9fb`, igual que `master`/`develop` de
+  Bitbucket.
+- **`gorilas/desy-html`** — PR #4
+  (<https://github.com/gorilas/desy-html/pull/4>) mergeado en
+  `c41f64c46abe7dd2e470aeb36a2debb653b9ffde`; el fix llega al canónico de
+  Bitbucket en `93fd6ead` y la versión publicada es `b2399c71` (`v17.0.3`).
+  `master` y `develop` de GitHub están alineados con
+  `master-github`/`develop-github` en `286026d6`, con el mismo árbol que
+  `master`/`develop` de Bitbucket (`b2399c71`).
+
+Verificación manual repetida en ambos repos: build correcto con exit 0,
+`dist/index.html` generado y «✅ Custom build completed»; build con un fichero
+Nunjucks inválido con exit 1, `Error processing file …`, error
+`Error processing Nunjucks file(s): …` y sin mensaje de éxito. El harness queda
+alineado con el starter canónico en `scaffold-pin.json` (`93da9fb`).
