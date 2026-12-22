@@ -12,6 +12,14 @@ Catálogo de los **tokens de diseño del sistema DESY** (colores, espaciado, tip
 - **Cargar:** on-demand en cualquier paso de implementación, especialmente cuando el output no coincide con el gold.
 - **NO usar para:** implementar componente con macro existente (la macro ya aplica tokens — no tocar), generar Nunjucks (→ `desy-implement-component`; consultar este solo para overrides), proyecto que NO es starter DESY (tokens distintos), validar contraste (→ `desy-validate-accessibility`).
 
+> **Utilidades crudas dentro de un macro:** las clases Tailwind crudas que vienen
+> dentro de la plantilla de un macro de `desy-html` (por ejemplo la geometría de
+> `accordion-history`: `-my-px`, `-top-px`, `-left-5`, `w-3 h-3`…) son
+> responsabilidad de la librería: no las reescribas ni las sustituyas por tokens
+> desde la página. La prohibición de utilidades por defecto aplica al HTML y a
+> los parámetros que escribe el maquetador; si una clase cruda es necesaria para
+> reproducir el gold, documéntala como excepción en la ficha del componente.
+
 ## Posición en el workflow DESY
 **On-demand** — se invoca en cualquier punto de la cadena cuando hay duda sobre qué token usar. Relación estrecha con `desy-implement-component` (overrides), `desy-design-match` (discrepancias), `desy-validate-accessibility` (ratios de contraste). Workflow completo en `desy-preflight-check`.
 
@@ -326,6 +334,7 @@ puede justificar en una línea, no lo hagas.
 - ❌ Usar `rounded-md/lg` sin verificar el radius del proyecto
 - ❌ Añadir sombras de focus manuales en lugar de las que ya aplican las macros
 - ❌ Hardcodear colores hex (`#00607a`) en lugar de `bg-primary-base`
+- ❌ Reescribir o sustituir por tokens las utilidades crudas internas de un macro de `desy-html` (son de la librería; ver «Cuándo usarla»)
 
 ## Related
 

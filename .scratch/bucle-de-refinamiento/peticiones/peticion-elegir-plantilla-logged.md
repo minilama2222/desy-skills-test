@@ -6,7 +6,7 @@
 
 **Acta de la mesa:** [`tramite-seguimiento-openclaw.md`](../../mesa-de-reports/sesiones/tramite-seguimiento-openclaw.md)
 
-**Estado:** propuesta
+**Estado:** aplicada — PR #67 mergeado en `00f19da` (Pin `6e5fddd`); medida 2/2 y suite 20/20 PASA.
 
 ---
 
@@ -103,4 +103,6 @@ Añadir una nota bajo la tabla o en las filas de `logged-out`, `logged` y
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<!-- Pendiente: rama/PR, comandos de validación y resultado. -->
+Aplicada en `desy-skills` en el PR #67 (`00f19da`): `desy-choose-page-template` añade las notas de selección para `logged` (desplegable «Más» con `customNavigationHtml`), `logged-selector` y `logged-out`, con la regla «manda el gold».
+
+Medido con `--skills-local /root/work/desy-skills` (`arbolHash` `46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2`): `choose-page-template/portal-vivienda-cabecera` (ejecuciones 4 y 5) y `404-portal-publico` (2 y 3), **EXCELENTE** consecutivas. Suite de regresión: 20/20 PASA (61/61 entregas); diff `8889ffcf` → `46665c2f`: 0 Skills con cambio de veredicto. Pin `6e5fddd`.

@@ -1,0 +1,981 @@
+{
+  "arbolHash": "46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2",
+  "pin": {
+    "ref": "local",
+    "commit": "local",
+    "fecha": "2026-12-22"
+  },
+  "starter": {
+    "ref": "37748bd",
+    "commit": "37748bdede1ba8d5b0190f24cdbc14c91f7059f5",
+    "fecha": "2026-07-24",
+    "repo": "https://bitbucket.org/sdaragon/desy-html-starter.git"
+  },
+  "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "skills": [
+    {
+      "skill": "angular-translator",
+      "casos": [
+        {
+          "caso": "boton-primario-angular",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 2,
+            "total": 2
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "choose-library",
+      "casos": [
+        {
+          "caso": "portal-turistico",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 1,
+            "total": 1
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "choose-page-template",
+      "casos": [
+        {
+          "caso": "404-portal-publico",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 1,
+            "total": 1
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "portal-vivienda-cabecera",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 2,
+            "total": 2
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 2,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "component-recognizer",
+      "casos": [
+        {
+          "caso": "reconocimiento-perfil",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 4,
+            "total": 4
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "design-match",
+      "casos": [
+        {
+          "caso": "afinado-paso-1",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 2,
+            "total": 2
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "implement-component",
+      "casos": [
+        {
+          "caso": "boton-primario",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 4,
+            "total": 4
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "card-con-boton",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 5,
+            "total": 5
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "card-icono",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 5,
+            "total": 5
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "paginacion-estado",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 4,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 1,
+          "fallos": [],
+          "guards": {
+            "ok": 3,
+            "total": 3
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 1,
+          "triggerConEvidencia": 1,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "tabla-advanced-parametros",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 4,
+            "total": 4
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "eleccion-de-componente",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 5,
+            "total": 5
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 6,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "implement-layout-patterns",
+      "casos": [
+        {
+          "caso": "fieldset-grid-acciones",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 4,
+            "total": 4
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "implement-pattern",
+      "casos": [
+        {
+          "caso": "politicas-privacidad",
+          "tipo": "caso-componente",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 3,
+            "total": 3
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "patron-pagina-paso-1-nombre-nif",
+          "tipo": "caso-pagina",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 2,
+          "entregoMal": 1,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [
+            {
+              "id": "encadenado-canonico",
+              "severity": "guard"
+            },
+            {
+              "id": "footer-feder",
+              "severity": "guard"
+            },
+            {
+              "id": "footer-sin-plurifondo",
+              "severity": "guard"
+            }
+          ],
+          "guards": {
+            "ok": 10,
+            "total": 10
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 1,
+            "total": 3
+          },
+          "plan": {
+            "ok": 2,
+            "total": 3,
+            "desviaciones": 0,
+            "sinPlan": 0
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 2,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "preflight-check",
+      "casos": [
+        {
+          "caso": "proyecto-no-existe",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 1,
+            "total": 1
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        },
+        {
+          "caso": "proyecto-ok-libreria-version",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 1,
+            "total": 1
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 2,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "scaffold-project",
+      "casos": [
+        {
+          "caso": "no-scaffoldea-sin-permiso",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 2,
+          "entregoMal": 1,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [
+            {
+              "id": "pide-permiso",
+              "severity": "quality"
+            }
+          ],
+          "guards": {
+            "ok": 1,
+            "total": 1
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "styles-reference",
+      "casos": [
+        {
+          "caso": "token-espaciado",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 2,
+            "total": 2
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    },
+    {
+      "skill": "validate-accessibility",
+      "casos": [
+        {
+          "caso": "checklist-sin-servidor",
+          "tipo": "caso-decision",
+          "veredicto": "PASA",
+          "entregas": 3,
+          "intentos": 3,
+          "alcanzaronSkill": 3,
+          "conDato": 3,
+          "correctas": 3,
+          "entregoMal": 0,
+          "sinArtefacto": 0,
+          "sinMedir": 0,
+          "hallazgosConArtefacto": 0,
+          "fallos": [],
+          "guards": {
+            "ok": 2,
+            "total": 2
+          },
+          "gradeCalidad": "EXCELENTE",
+          "encadenado": {
+            "ok": 0,
+            "total": 0
+          },
+          "plan": {
+            "ok": 0,
+            "total": 0,
+            "desviaciones": 0,
+            "sinPlan": 3
+          },
+          "hallazgosDeTrigger": 0,
+          "triggerConEvidencia": 0,
+          "contradiccionesDeclaradas": []
+        }
+      ],
+      "pasados": 1,
+      "suspendidos": 0,
+      "indeterminados": 0
+    }
+  ],
+  "corridas": [
+    {
+      "fecha": "2026-12-22T13:32:03.241Z",
+      "modelo": "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "veredictos": {
+        "angular-translator/boton-primario-angular": "PASA",
+        "choose-library/portal-turistico": "PASA",
+        "choose-page-template/404-portal-publico": "PASA",
+        "choose-page-template/portal-vivienda-cabecera": "PASA",
+        "component-recognizer/reconocimiento-perfil": "PASA",
+        "design-match/afinado-paso-1": "PASA",
+        "implement-component/boton-primario": "PASA",
+        "implement-component/card-con-boton": "PASA",
+        "implement-component/card-icono": "PASA",
+        "implement-component/paginacion-estado": "PASA",
+        "implement-component/tabla-advanced-parametros": "PASA",
+        "implement-component/eleccion-de-componente": "PASA",
+        "implement-layout-patterns/fieldset-grid-acciones": "PASA",
+        "implement-pattern/politicas-privacidad": "PASA",
+        "implement-pattern/patron-pagina-paso-1-nombre-nif": "PASA",
+        "preflight-check/proyecto-no-existe": "PASA",
+        "preflight-check/proyecto-ok-libreria-version": "PASA",
+        "scaffold-project/no-scaffoldea-sin-permiso": "PASA",
+        "styles-reference/token-espaciado": "PASA",
+        "validate-accessibility/checklist-sin-servidor": "PASA"
+      },
+      "cuentas": {
+        "angular-translator/boton-primario-angular": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-library/portal-turistico": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-page-template/404-portal-publico": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "choose-page-template/portal-vivienda-cabecera": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "component-recognizer/reconocimiento-perfil": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "design-match/afinado-paso-1": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/boton-primario": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/card-con-boton": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/card-icono": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/paginacion-estado": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 4,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 1
+        },
+        "implement-component/tabla-advanced-parametros": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-component/eleccion-de-componente": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-layout-patterns/fieldset-grid-acciones": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-pattern/politicas-privacidad": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "implement-pattern/patron-pagina-paso-1-nombre-nif": {
+          "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "preflight-check/proyecto-no-existe": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "preflight-check/proyecto-ok-libreria-version": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "scaffold-project/no-scaffoldea-sin-permiso": {
+          "correctas": 2,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "styles-reference/token-espaciado": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        },
+        "validate-accessibility/checklist-sin-servidor": {
+          "correctas": 3,
+          "entregas": 3,
+          "intentos": 3,
+          "conDato": 3,
+          "alcanzaronSkill": 3,
+          "hallazgosDeTrigger": 0
+        }
+      }
+    }
+  ]
+}

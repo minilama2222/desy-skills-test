@@ -6,7 +6,7 @@
 
 **Acta de la mesa:** [`tramite-seguimiento-openclaw.md`](../../mesa-de-reports/sesiones/tramite-seguimiento-openclaw.md)
 
-**Estado:** propuesta
+**Estado:** aplicada — PR #68 mergeado en `b58b627` (Pin `6e5fddd`); medida 2/2 y suite 20/20 PASA.
 
 ---
 
@@ -122,4 +122,6 @@ una ficha en el skill.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<!-- Pendiente: rama/PR, comandos de validación y resultado. -->
+Aplicada en `desy-skills` en el PR #68 (`b58b627`): `desy-implement-component` añade el `ls` de descubrimiento, la regla kebab-case → `component<PascalCase>` y la lista corta de 8 componentes con trampa, sin fichas por componente ni assets nuevos.
+
+Medido con `--skills-local /root/work/desy-skills` (`arbolHash` `46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2`): `implement-component/boton-primario` (ejecuciones 24 y 25), **EXCELENTE** consecutivas. Suite de regresión: 20/20 PASA (61/61 entregas); diff `8889ffcf` → `46665c2f`: 0 Skills con cambio de veredicto. Pin `6e5fddd`.

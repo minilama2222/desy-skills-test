@@ -6,7 +6,7 @@
 
 **Acta de la mesa:** [`tramite-seguimiento-openclaw.md`](../../mesa-de-reports/sesiones/tramite-seguimiento-openclaw.md)
 
-**Estado:** propuesta
+**Estado:** aplicada — PR #70 mergeado en `5c72f3d` (Pin `6e5fddd`); medida 2/2 y suite 20/20 PASA.
 
 **Relacionada con:** [`peticion-bloques-plantillas.md`](peticion-bloques-plantillas.md) (inventario de bloques por plantilla; esta Petición es el ejemplo de composición sobre `subheaderBlock`, no la guía general de bloques).
 
@@ -117,4 +117,6 @@ son forms)» una sección `### Subcabecera de detalle (subheaderBlock)` con:
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<!-- Pendiente: rama/PR, comandos de validación y resultado. -->
+Aplicada en `desy-skills` en el PR #70 (`5c72f3d`): `desy-implement-layout-patterns` incluye «Subcabecera de detalle (`subheaderBlock`)» con la composición, la regla del `h1` `lg:sr-only` y el aviso de que `logged-selector-subheader` ya trae subcabecera demo.
+
+Medido con `--skills-local /root/work/desy-skills` (`arbolHash` `46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2`): `implement-layout-patterns/fieldset-grid-acciones` (ejecuciones 18 y 19), **EXCELENTE** consecutivas. Suite de regresión: 20/20 PASA (61/61 entregas); diff `8889ffcf` → `46665c2f`: 0 Skills con cambio de veredicto. Pin `6e5fddd`.

@@ -399,6 +399,33 @@ Convención oficial de DESY (ver `_pattern.cabecera-editar.njk` y `_pattern.cabe
 * Skip-link **SIEMPRE PRIMERO** dentro del header (accesibilidad WCAG 2.4.1).
 * Acciones a la derecha en desktop con `lg:ml-auto lg:pl-base`.
 
+### Subcabecera de detalle (subheaderBlock)
+
+Cuándo usarlo: páginas de detalle de un trámite, expediente o ficha con migas,
+título, metadatos desplegables y pestañas de navegación. Es una composición
+concreta que se sobrescribe en `subheaderBlock`; no es un bloque ausente.
+`logged-selector-subheader` ya trae una subcabecera demo con los sub-bloques
+`subheaderNavigation`, `subheaderActions`, `subheaderTitle` y `subheaderMenu`.
+
+Composición observada:
+
+- `componentBreadcrumbs` con las migas (`items[{text, href}]`).
+- Un `h3` con una etiqueta pequeña («Trámite») y el título visible en un
+  `span` con `lg:c-h2`.
+- `componentDetails` («Mostrar detalles») con un grid
+  `lg:grid-cols-4 lg:gap-lg` y varios `componentDescriptionList`; la columna
+  central puede ocupar `col-span-2`.
+- `componentMenuHorizontal` con `c-menu-horizontal--tabs-mobile` e iconos
+  `lg:hidden` para las pestañas.
+
+Regla de jerarquía: el título visible del trámite va en el `h3` de la
+subcabecera; el `h1` único de la página es el título de sección («Seguimiento»
+u otro) y puede ir con `lg:sr-only` si el gold no lo muestra en escritorio. No
+conviertas el título del trámite en un `h1` visible para «cumplir a11y»: se
+rompe la paridad visual. El inventario de bloques de
+`desy-choose-page-template` (`subheaderBlock` y sub-bloques) enlaza a este
+patrón.
+
 ### Cards grid (misma altura)
 
 Convención oficial de DESY (ver `_pattern.cards-misma-altura.njk`):

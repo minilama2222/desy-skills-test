@@ -8,7 +8,7 @@
 
 **Acta de la mesa:** [`tramite-seguimiento-openclaw.md`](../../mesa-de-reports/sesiones/tramite-seguimiento-openclaw.md)
 
-**Estado:** propuesta
+**Estado:** aplicada — PRs #67, #68 y #69 mergeados en `00f19da`, `b58b627` y `18d623e` (Pin `6e5fddd`); medida 2/2 y suite 20/20 PASA.
 
 ---
 
@@ -126,4 +126,6 @@ En `desy-choose-page-template` → «Cómo extender una plantilla»,
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<!-- Pendiente: rama/PR, comandos de validación y resultado. -->
+Aplicada en `desy-skills` en los PRs #67 (`00f19da`, `desy-choose-page-template`), #68 (`b58b627`, `desy-implement-component`) y #69 (`18d623e`, `desy-scaffold-project`): los tres skills distinguen `src/<pagina>.html` (starter stock) de `src/templates/pages/*.njk` (proyectos derivados), piden comprobar `dist/<pagina>.html` y avisan de rutas relativas al cambiar de carpeta.
+
+Medido con `--skills-local /root/work/desy-skills` (`arbolHash` `46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2`): `choose-page-template/portal-vivienda-cabecera` (ejecuciones 4 y 5), `choose-page-template/404-portal-publico` (2 y 3), `implement-component/boton-primario` (24 y 25) y `scaffold-project/no-scaffoldea-sin-permiso` (13 y 14), **EXCELENTE** consecutivas. Suite de regresión: 20/20 PASA (61/61 entregas); diff `8889ffcf` → `46665c2f`: 0 Skills con cambio de veredicto. Pin `6e5fddd`.

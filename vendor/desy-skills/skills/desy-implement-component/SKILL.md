@@ -244,6 +244,55 @@ contenido se pasa con proyección (`<ng-content>`) o con inputs/`ng-template`
 según el componente. No traduzcas `{% call %}` a Angular; para Ionic, la API de
 la librería.
 
+### componentAccordionHistory — historial/seguimiento
+
+Cuándo usarlo: timeline de fases de un trámite o historial de estados.
+
+Macro y parámetros: `componentAccordionHistory`; `idPrefix` (obligatorio),
+`headingLevel`, `allowToggle`, `allowMultiple`, `showControl`, `heading`
+(`text`/`html`, `id`, `classes`), `classes`, `attributes` e `items[]` con
+`id`, `headerText`/`headerHtml`, `text`/`html`, `status`
+(`past`/`current`/`pending`/`muted`/`currentmuted`, por defecto `past`), `open`,
+`disabled`, `show`/`hide` (`text`/`html`, `classes`), `classes` y `attributes`.
+Punteros: `node_modules/desy-html/src/templates/components/accordion-history/params.accordion-history.yaml`
+y `_examples.accordion-history.njk`. El catálogo de
+`desy-component-recognizer` es visual: no sustituye esta ficha de
+implementación.
+
+Ejemplo mínimo (7 fases, `allowMultiple: true` y una fase `open: true`):
+
+```njk
+{% from "components/accordion-history/_macro.accordion-history.njk" import componentAccordionHistory %}
+
+{{ componentAccordionHistory({
+  "idPrefix": "seguimiento",
+  "allowMultiple": true,
+  "classes": "border-t border-b border-neutral-base",
+  "items": [
+    { "headerHtml": "<span class='font-bold'>Fase de inicio</span> <span class='block text-sm font-normal'>18 junio 2022</span>", "html": "<p>Solicitud registrada.</p>", "status": "past" },
+    { "headerHtml": "<span class='font-bold'>Requiere subsanación</span> <span class='block text-sm font-normal'>15 diciembre 2022</span>", "html": "<p>Documentación pendiente.</p>", "status": "past" },
+    { "headerHtml": "<span class='font-bold'>Subsanación recibida</span> <span class='block text-sm font-normal'>15 diciembre 2022</span>", "html": "<p>Documentación completa.</p>", "status": "past" },
+    { "headerHtml": "<span class='font-bold'>Fase de tramitación</span> <span class='block text-sm font-normal'>16 diciembre 2022</span>", "html": "<p>En revisión.</p>", "status": "past" },
+    { "headerHtml": "<span class='font-bold'>Fase de finalización</span> <span class='block text-sm font-normal'>16 diciembre 2022</span>", "html": "<p>Resolución emitida.</p>", "status": "past" },
+    { "headerHtml": "<span class='font-bold'>Fase de ejecución</span> <span class='block text-sm font-normal'>16 diciembre 2022</span>", "html": "<p>Pendiente de notificación.</p>", "status": "past" },
+    { "headerHtml": "<span class='font-bold'>Notificación</span> <span class='block text-sm font-normal'>17 diciembre 2022</span>", "html": "<p>Trámite finalizado.</p>", "status": "current", "open": true }
+  ]
+}) }}
+```
+
+Bugs conocidos del macro (no prometas que la librería los haya corregido):
+
+- Si hay varios ítems con `open: true` al inicio, solo se abre el último.
+- Con `allowToggle: true` y un ítem abierto al inicio, el texto
+  «Mostrar/Ocultar» se queda en «Ocultar» y no vuelve a «Mostrar» al cerrar.
+
+Geometría del timeline: el macro usa clases Tailwind crudas para la línea y los
+puntos (`-my-px`, `-top-px`, `-left-5`, `-left-6`, `h-6`, `top-6`, `top-5`,
+`w-3 h-3`, `border-2`…); son de la librería, no las reescribas desde la página.
+El espaciador interno del contenido puede requerir una clase cruda como `mt-6`
+para paridad al píxel; si se usa, es una excepción justificada por el gold, no
+un token inventado.
+
 ### Macros atómicos (siguen el patrón directo)
 
 - `componentButton` — `{text, classes, href, type, disabled, ...}`
@@ -336,6 +385,17 @@ equivalente de la librería). La doc oficial sigue el patrón
 `https://desy.aragon.es/angular-md/demo-<nombre>.md` para Angular; el catálogo
 completo está en `https://desy.aragon.es/componentes.html.md`.
 
+```bash
+ls node_modules/desy-html/src/templates/components/
+ls node_modules/desy-html/src/templates/components/<X>/
+```
+
+El nombre del macro se deriva de la carpeta en kebab-case a PascalCase con
+prefijo `component`: `menu-horizontal` → `componentMenuHorizontal`,
+`accordion-history` → `componentAccordionHistory`, `description-list` →
+`componentDescriptionList`. Si la carpeta existe, el macro existe: lee su
+`params.<X>.yaml` y su `_examples.<X>.njk` antes de escribir.
+
 **Cómo abrirla.** `node_modules` está ignorado por los globs del agente: un
 `glob` sobre `node_modules/...` puede devolver «No files found» aunque la
 carpeta exista. No es un macro ausente. Ábrela con `read` sobre la carpeta
@@ -400,6 +460,33 @@ parámetros, en `params.<X>.yaml`; las variantes documentadas, en
 (HTML) o `angular-md/demo-<nombre>.md` (Angular); el catálogo completo, en
 `https://desy.aragon.es/componentes.html.md`.
 
+### Componentes con trampa (no los improvises)
+
+- `accordion-history` — timeline de fases; `status`
+  (`past`/`current`/`pending`/`muted`/`currentmuted`), `allowMultiple`, `open`;
+  tiene bugs documentados y geometría propia (ver la ficha de arriba y
+  `params.accordion-history.yaml` / `_examples.accordion-history.njk`).
+- `breadcrumbs` — `items[{text, href}]`; el último elemento suele ir sin `href`
+  (texto actual) y el macro le añade `aria-current`; también admite
+  `collapseOnMobile`, `inlineOnMobile`, `inlineOnDesktop` y `hasBackButton`.
+- `character-count` — `name`, `id`, `maxlength`, `label`, `rows` y el resto de
+  opciones de `textarea`; pinta el contador y el texto de ayuda.
+- `description-list` — `items[{term: {text|html}, definition: {text|html}}]`;
+  término y definición son objetos, no strings sueltos.
+- `menu-horizontal` — `items[{text|html, href, active}]`; usa
+  `c-menu-horizontal--tabs-mobile` para pestañas con iconos en móvil.
+- `footer` (`componentFooter`) — `meta`, `description`, `logo`, `navigation`,
+  `classes`; `meta.html` y la `description` por defecto se suman (ver
+  `desy-choose-page-template` → «Personalizar el footer de `componentFooter`»).
+- `header` (`componentHeader`) — `homepageUrl`, `mobileTitle`, `subnav`,
+  `navigation`, `customNavigationHtml`, `dropdown`, `offcanvas`; los logos
+  salen de `branding` si existe.
+- `nav` (`componentNav`) — `idPrefix`, `items`, `hasNav`, `classes`,
+  `attributes`; `items[]` admite `active`, `disabled` y `divider`.
+
+Para el resto de componentes: `ls` + leer su yaml y sus ejemplos; no hace falta
+una ficha en el skill.
+
 ### Notas de decisión
 
 - **Migas de pan:** son navegación jerárquica. Un texto que solo presenta la
@@ -434,8 +521,10 @@ ejemplos oficiales son la fuente.
 
 ## Gotchas
 
-- **El output NO es HTML estático, es Nunjucks que se compila con Vite.** Cuando trabajas con `desy-html`, las páginas son archivos `.njk` en `src/templates/pages/`, y los componentes se invocan como **macros** (`{% from "components/<x>/_macro.<x>.njk" import componentX %}` + `{{ componentX({...params}) }}`). El HTML final que ve el navegador es el resultado de `npm run build`. Si el agente genera HTML estático con clases DESY, **NO es el flujo correcto** — está imitando, no usando la librería.
-- **Si te piden una PÁGINA COMPLETA (no un componente suelto), primero clona el starter o trabaja dentro de uno.** Pasos: (1) `git clone https://bitbucket.org/sdaragon/desy-html-starter.git` a un dir temporal, (2) `npm install`, (3) generar el `.njk` en `src/templates/pages/`, (4) `npm run build`, (5) servir el `dist/`. La elección de plantilla es de `desy-choose-page-template`.
+- **El output NO es HTML estático, es Nunjucks que se compila con Vite.** En el **starter stock** las páginas que compila el build viven en `src/<pagina>.html`: su `processNunjucksFiles` hace `glob('*.html', { cwd: 'src' })` y escribe `dist/<pagina>.html`. La ruta `src/templates/pages/*.njk` es la de proyectos derivados que personalizan su `vite.config.js`; no es la del starter oficial. Si el proyecto no es el starter stock, comprueba su `vite.config.js` antes de elegir la ruta. Los componentes se invocan como **macros** (`{% from "components/<x>/_macro.<x>.njk" import componentX %}` + `{{ componentX({...params}) }}`). El HTML final que ve el navegador es el resultado de `npm run build`. Si el agente genera HTML estático con clases DESY, **NO es el flujo correcto** — está imitando, no usando la librería.
+- **Si te piden una PÁGINA COMPLETA (no un componente suelto), primero clona el starter o trabaja dentro de uno.** Pasos: (1) `git clone https://bitbucket.org/sdaragon/desy-html-starter.git` a un dir temporal, (2) `npm install`, (3) generar la página en `src/<pagina>.html` (starter stock; en proyectos derivados, la ruta que compile su `vite.config.js`), (4) `npm run build`, (5) comprobar `test -f dist/<pagina>.html` y servir el `dist/`. La elección de plantilla es de `desy-choose-page-template`.
+- **Build verde falso en el starter.** El `processNunjucksFiles` del `vite.config.js` del starter captura los errores de render Nunjucks con un `console.error` (`Error processing file <fichero>: …`) y no falla el build: termina con «✅ Custom build completed» y exit 0. No te fíes solo del «✅»: después de `npm run build`, comprueba que existe `dist/<pagina>.html` (`test -f dist/<pagina>.html`) y busca `Error processing file` en la salida. Si aparece, corrige el error de Nunjucks y vuelve a compilar.
+- **Rutas relativas al cambiar de carpeta.** Si una página pasa de `dist/templates/pages/` a `dist/`, reescribe las rutas relativas: `../../images/` → `images/` y `../../files/` → `files/`.
 - **El CSS que recibe el navegador es CSS compilado del proyecto, no de la librería.** Tailwind 4 escanea el proyecto y solo incluye las clases USADAS. Si el agente inventa una clase que no se usa en Nunjucks, no aparecerá en el CSS compilado y la página se verá rota. Paths inventados que NO debes usar: `/assets/css/main.css`, `/assets/img/logo-X.svg`. Paths reales: `src/css/styles.css`, `public/images/<archivo>`, inline SVG para logos.
 - **En Angular/Ionic, importar el componente.** Olvidar el import en `imports: []` es el error más común.
 - **En desy-html, usar `params.classes` del macro Nunjucks, no escribir `class="..."` en el HTML directamente.**

@@ -8,7 +8,7 @@ principal) y `skills/desy-scaffold-project/SKILL.md` (nota junto a
 
 **Acta de la mesa:** [`tramite-seguimiento-openclaw.md`](../../mesa-de-reports/sesiones/tramite-seguimiento-openclaw.md)
 
-**Estado:** propuesta
+**Estado:** aplicada — PRs #67 y #69 mergeados en `00f19da` y `18d623e` (Pin `6e5fddd`); medida 2/2 y suite 20/20 PASA.
 
 ---
 
@@ -157,4 +157,6 @@ y los assets para editar `branding/branding.config.js`.
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<!-- Pendiente: rama/PR, comandos de validación y resultado. -->
+Aplicada en `desy-skills` en los PRs #67 (`00f19da`, `desy-choose-page-template`) y #69 (`18d623e`, `desy-scaffold-project`): `desy-choose-page-template` documenta «Qué pinta `branding` en las plantillas» (head, logos, footer, variables CSS, qué no pinta, `logged-out` y caso sin `branding/`); `desy-scaffold-project` añade la nota junto a `init:branding`.
+
+Medido con `--skills-local /root/work/desy-skills` (`arbolHash` `46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2`): `choose-page-template/portal-vivienda-cabecera` (ejecuciones 4 y 5), `404-portal-publico` (2 y 3) y `scaffold-project/no-scaffoldea-sin-permiso` (13 y 14), **EXCELENTE** consecutivas. Suite de regresión: 20/20 PASA (61/61 entregas); diff `8889ffcf` → `46665c2f`: 0 Skills con cambio de veredicto. Pin `6e5fddd`.

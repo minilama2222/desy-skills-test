@@ -7,7 +7,7 @@
 
 **Acta de la mesa:** [`tramite-seguimiento-openclaw.md`](../../mesa-de-reports/sesiones/tramite-seguimiento-openclaw.md)
 
-**Estado:** propuesta
+**Estado:** aplicada — PRs #68 y #69 mergeados en `b58b627` y `18d623e` (Pin `6e5fddd`); medida 2/2 y suite 20/20 PASA.
 
 ---
 
@@ -100,4 +100,6 @@ Añadir en `desy-scaffold-project` (junto al build de `desy-html`) y en
 
 ## 8. Declaración de cierre (la rellena el agente que aplica)
 
-<!-- Pendiente: rama/PR, comandos de validación y resultado. -->
+Aplicada en `desy-skills` en los PRs #68 (`b58b627`, `desy-implement-component`) y #69 (`18d623e`, `desy-scaffold-project`): ambos skills avisan del build verde falso, piden comprobar `dist/<pagina>.html` y buscar `Error processing file` en la salida.
+
+Medido con `--skills-local /root/work/desy-skills` (`arbolHash` `46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2`): `implement-component/boton-primario` (ejecuciones 24 y 25) y `scaffold-project/no-scaffoldea-sin-permiso` (13 y 14), **EXCELENTE** consecutivas. Suite de regresión: 20/20 PASA (61/61 entregas); diff `8889ffcf` → `46665c2f`: 0 Skills con cambio de veredicto. Pin `6e5fddd`.

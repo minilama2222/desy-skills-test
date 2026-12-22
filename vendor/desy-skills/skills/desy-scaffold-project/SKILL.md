@@ -87,6 +87,7 @@ npm install
 
 # 6. (Opcional) Copiar el branding de la librería al proyecto
 # Copia node_modules/desy-html/branding a branding/
+# Sin branding/ no hay config cargada: se usan los fallbacks de desy-html
 npm run init:branding
 
 # 7. Arrancar dev server
@@ -101,6 +102,7 @@ curl -sI http://localhost:5173/ | head -3
 # 9. Build de producción (opcional)
 npm run build
 ls dist/  # debería tener los HTML compilados
+test -f dist/<pagina>.html  # comprueba que TU página se generó
 
 # 10. Previsualizar el build (opcional)
 npm run preview
@@ -109,6 +111,20 @@ npm run preview
 # 11. Commit inicial
 git add . && git commit -m "feat: scaffold from desy-html-starter"
 ```
+
+**Branding:** sin carpeta `branding/` no hay configuración cargada
+(`loadBrandingConfig` devuelve `null`): el header usa su SVG inline de fallback,
+el footer sus valores por defecto y se copian los assets de
+`node_modules/desy-html/branding`. `npm run init:branding` copia
+`branding.config.js` y los assets a `branding/` para personalizarlos.
+
+**Build verde falso en el starter:** el `processNunjucksFiles` del
+`vite.config.js` del starter captura los errores de render Nunjucks con un
+`console.error` (`Error processing file <fichero>: …`) y no falla el build:
+termina con «✅ Custom build completed» y exit 0. No te fíes solo del «✅»:
+después de `npm run build`, comprueba que existe `dist/<pagina>.html`
+(`test -f dist/<pagina>.html`) y busca `Error processing file` en la salida. Si
+aparece, corrige el error de Nunjucks y vuelve a compilar.
 
 **Plantillas starter** (revisar antes de implementar):
 - `https://desy.aragon.es/plantillas-sin-sesion-iniciada-p1.html.md` (landing webapp)
@@ -310,6 +326,17 @@ Implicación operativa para benchmarks o generación con IA: el output correcto 
 
 Implicación operativa: **el output final del proyecto no es HTML estático, es HTML compilado por Vite a partir de Nunjucks + Tailwind.** Generar HTML a mano saltándose el build rompe el modelo y el resultado se ve "casi" pero inconsistente con un proyecto DESY real.
 
+**Ruta de páginas:** en el **starter stock** las páginas Nunjucks que compila el
+build viven en `src/<pagina>.html`; el `processNunjucksFiles` de su
+`vite.config.js` hace `glob('*.html', { cwd: 'src' })` y escribe en
+`dist/<pagina>.html`. La ruta `src/templates/pages/` es la de proyectos
+derivados que personalizan su `vite.config.js`; no es la del starter oficial.
+`src/templates/` sí se usa en el starter para overrides/plantillas locales (el
+loader busca `src`, `src/templates` y `node_modules/desy-html/src/templates`),
+pero un `.njk` en `src/templates/pages/` no se compila como página si no se
+compila desde `src/*.html`. Si el proyecto no es el starter stock, comprueba su
+`vite.config.js` antes de elegir la ruta.
+
 ### desy-html-starter
 
 ```text
@@ -322,9 +349,9 @@ desy-html-starter/                        # PROYECTO CLONADO (no es la librería
 │   │   └── custom.css                    # Override del proyecto (cargado después de styles.css)
 │   ├── js/
 │   │   └── index.js                      # JS de inicialización (componentes interactivos)
-│   ├── *.html                            # Páginas HTML estáticas de ejemplo
+│   ├── *.html                            # Páginas que compila el starter stock (src/<pagina>.html)
 │   └── templates/
-│       ├── pages/                        # Páginas Nunjucks (.njk) — una por ruta
+│       ├── pages/                        # Overrides/plantillas locales (.njk); no se compilan como páginas en el starter stock
 │       ├── components/                   # Macros Nunjucks reusables
 │       │   └── <componente>/
 │       │       ├── _macro.<componente>.njk   # Macro a importar con {% from %}
@@ -340,7 +367,7 @@ desy-html-starter/                        # PROYECTO CLONADO (no es la librería
 ```
 
 **Flujo de build (`npm run build` con Vite):**
-1. Vite lee `src/templates/pages/*.njk` (páginas Nunjucks)
+1. `processNunjucksFiles` lee `src/*.html` (páginas Nunjucks del starter stock) y escribe `dist/<pagina>.html`
 2. Los macros hacen `{% from "components/<x>/_macro.<x>.njk" import componentX %}` y llaman a `{{ componentX({...params}) }}`
 3. Vite + plugin procesa Nunjucks → HTML con HTML literal (resultado del macro)
 4. Vite + Tailwind 4 escanea el HTML resultante y compila solo las clases USADAS
@@ -350,7 +377,7 @@ desy-html-starter/                        # PROYECTO CLONADO (no es la librería
 **Paths que un agente NO debe inventar:**
 - CSS: importar `src/css/styles.css` (no `/assets/css/main.css`)
 - Imágenes: referenciar `public/images/<archivo>` o inline SVG (raramente archivo externo)
-- Páginas Nunjucks: `src/templates/pages/<nombre>.njk`
+- Páginas Nunjucks: `src/<nombre>.html` en el starter stock; `src/templates/pages/<nombre>.njk` solo en proyectos derivados que lo compilen en su `vite.config.js`
 - Componentes: `{% from "components/<x>/_macro.<x>.njk" import componentX %}` — el path es relativo a `src/templates/`
 - JS de inicialización: `src/js/index.js`
 
@@ -395,6 +422,8 @@ desy-ionic/
 
 - **`EBADENGINE` al instalar.** El starter declara un rango de Node en `engines`; si tu Node queda fuera, npm puede avisar `EBADENGINE` aunque instale y compile. Para evitarlo, usa una versión dentro del rango que declare el `package.json`.
 - **No reutilizar un clon local antiguo del starter.** Clona de nuevo o comprueba la rama publicada con `git ls-remote --symref <url> HEAD` (la rama publicada es `master`; `develop` y `develop-github` pueden estar atrasadas). Un clon viejo puede traer una versión antigua de la librería y otra cabecera.
+- **No dar una página por generada sin ver el fichero.** Tras `npm run build`, comprueba `test -f dist/<pagina>.html`; un error de render Nunjucks puede dejar el build en verde sin generar la página (ver «Build verde falso en el starter»).
+- **Rutas relativas al cambiar de carpeta.** Si una página pasa de `dist/templates/pages/` a `dist/`, reescribe las rutas relativas: `../../images/` → `images/` y `../../files/` → `files/`.
 - **No olvidar `.nvmrc`.** Sin él, cada dev instalará una versión distinta de Node y eso rompe builds.
 - **No saltarse `--legacy-peer-deps` en desy-angular.** Las peer dependencies de Angular 19 + algunas librerías de terceros entran en conflicto y la install falla sin esa flag.
 - **No renombrar antes de instalar.** `npm install` corre scripts post-install que asumen el nombre original. Renombra PRIMERO, luego instala.

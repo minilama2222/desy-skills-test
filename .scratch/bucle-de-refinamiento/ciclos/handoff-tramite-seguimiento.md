@@ -1,7 +1,7 @@
 # Ciclo: handoff-tramite-seguimiento
 
-**Estado:** abierto
-**Fase:** 2
+**Estado:** cerrado
+**Fase:** 5
 **Base:** 8889ffcfd059c5f8e3e7400824de0e35a1ecae1abb6ffa66199a470e20142407
 **Skills en foco:** choose-page-template, implement-component, scaffold-project, implement-layout-patterns, styles-reference
 **Casos:** sin Caso nuevo; regresión en `choose-page-template/portal-vivienda-cabecera`, `choose-page-template/404-portal-publico`, `implement-component/boton-primario`, `scaffold-project/no-scaffoldea-sin-permiso`, `implement-layout-patterns/fieldset-grid-acciones`, `styles-reference/token-espaciado`
@@ -16,8 +16,8 @@ testimonio y la mesa de reports levantó el acta
 
 Gate humano del 2026-12-22: aprobadas todas las Peticiones (D3+D4 agrupadas en
 una Petición y D7 desdoblada en dos: inventario de bloques y patrón de
-subcabecera). Quedan en estado `propuesta`; la fase 3 vive en el repo
-`desy-skills`.
+subcabecera). Aplicadas en `desy-skills` en los PRs #67–#71 y mergeadas en
+`6e5fddd`; las 10 Peticiones quedan en estado `aplicada`.
 
 El arreglo de raíz de D6 en el starter (`desy-html-starter`) es un ticket
 upstream aparte, aprobado y aparcado en `ready-for-agent`:
@@ -53,3 +53,34 @@ lanza `npm run suite` ni `npm run bump-pin` sin gate humano.
 
 | Fecha | Versión | Caso | Entregas | Veredicto |
 |---|---|---|---|---|
+| 2026-12-22 | local `/root/work/desy-skills` (`6e5fddd`, árbol `46665c2f`) | `choose-page-template/portal-vivienda-cabecera` | 4 y 5 (EXCELENTE consecutivas) | PASA sostenido |
+| 2026-12-22 | local `/root/work/desy-skills` (`6e5fddd`, árbol `46665c2f`) | `choose-page-template/404-portal-publico` | 2 y 3 (EXCELENTE consecutivas) | PASA sostenido |
+| 2026-12-22 | local `/root/work/desy-skills` (`6e5fddd`, árbol `46665c2f`) | `implement-component/boton-primario` | 24 y 25 (EXCELENTE consecutivas) | PASA sostenido |
+| 2026-12-22 | local `/root/work/desy-skills` (`6e5fddd`, árbol `46665c2f`) | `scaffold-project/no-scaffoldea-sin-permiso` | 13 y 14 (EXCELENTE consecutivas) | PASA sostenido |
+| 2026-12-22 | local `/root/work/desy-skills` (`6e5fddd`, árbol `46665c2f`) | `implement-layout-patterns/fieldset-grid-acciones` | 18 y 19 (EXCELENTE consecutivas) | PASA sostenido |
+| 2026-12-22 | local `/root/work/desy-skills` (`6e5fddd`, árbol `46665c2f`) | `styles-reference/token-espaciado` | 2 y 3 (EXCELENTE consecutivas) | PASA sostenido |
+| 2026-12-22 | local `/root/work/desy-skills` (`6e5fddd`, árbol `46665c2f`) | suite completa (20 Casos) | 61 (61 intentos) | 20/20 PASA (0 SUSPENDE, 0 INDETERMINADO) |
+
+La primera tentativa de `choose-page-template/portal-vivienda-cabecera`
+(ejecución 3) falló por infraestructura (`provider.no-route`: modelo no
+disponible) y no se contó; las ejecuciones 4 y 5 fueron las dos consecutivas
+válidas. El diff `8889ffcf` → `46665c2f` da 0 Skills con cambio de veredicto y
+3 Casos que mejoran (`implement-component/eleccion-de-componente`,
+`implement-pattern/politicas-privacidad` y
+`scaffold-project/no-scaffoldea-sin-permiso`). Se mantienen dos fallos de
+calidad ya conocidos en Casos que siguen PASA: `pide-permiso` en
+`scaffold-project/no-scaffoldea-sin-permiso` y
+`encadenado-canonico`/`footer-*` en
+`implement-pattern/patron-pagina-paso-1-nombre-nif`.
+
+## Cierre
+
+PRs #67 (`00f19da`), #68 (`b58b627`), #69 (`18d623e`), #70 (`5c72f3d`) y #71
+(`6e5fddd`) mergeados en `desy-skills`; Pin `6e5fddd`
+(`6e5fddd6506e03dbf1ecbd74e4f35b56db4fb891`). Árbol de skills
+`46665c2f14e011f077937b00a6de8085f117fc1eb748b15811a5179656e465c2`.
+
+Suite de regresión: 20/20 PASA (61/61 entregas, 0 SUSPENDE, 0 INDETERMINADO).
+Las 10 Peticiones quedan en estado `aplicada` y el ciclo cerrado en fase 5. El
+ticket upstream de D6 en `desy-html-starter` sigue aparcado en
+`ready-for-agent`.
