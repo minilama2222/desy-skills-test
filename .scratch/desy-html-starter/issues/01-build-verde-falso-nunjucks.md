@@ -7,7 +7,7 @@ con «✅ Custom build completed» y exit 0 sin generar la página.
 
 **Blocked by:** —
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 **Repo upstream:** `https://bitbucket.org/sdaragon/desy-html-starter` (starter
 v13.0.2, commit `37748bd`). Este ticket vive en `.scratch/` de
@@ -62,3 +62,17 @@ este ticket es el arreglo de raíz en el starter.
 El humano da el OK al ticket en el gate del 2026-12-22. Queda en
 `ready-for-agent` para llevarlo al repo `desy-html-starter`; no se implementa en
 `desy-skills-test`.
+
+### 2026-12-22 — PR upstream abierto
+
+PR abierto en `gorilas/desy-html-starter`:
+<https://github.com/gorilas/desy-html-starter/pull/3> (rama
+`fix/nunjucks-build-error` → `master-github`, commit `bb8ba53`). Antes del
+cambio se comprobó que el árbol de `master-github` coincide con `master` de
+Bitbucket (`37748bd`).
+
+Verificación manual: un build correcto termina con exit 0 y genera
+`dist/index.html`; un `src/zz-nunjucks-error-test.html` con `{% if true %}` sin
+cerrar hace fallar `npm run build` con exit 1, imprime `Error processing file …`
+y no muestra «✅ Custom build completed». Queda pendiente de revisión y merge en
+el repo upstream.
