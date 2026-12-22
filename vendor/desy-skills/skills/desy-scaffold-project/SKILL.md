@@ -118,13 +118,16 @@ el footer sus valores por defecto y se copian los assets de
 `node_modules/desy-html/branding`. `npm run init:branding` copia
 `branding.config.js` y los assets a `branding/` para personalizarlos.
 
-**Build verde falso en el starter:** el `processNunjucksFiles` del
-`vite.config.js` del starter captura los errores de render Nunjucks con un
-`console.error` (`Error processing file <fichero>: …`) y no falla el build:
-termina con «✅ Custom build completed» y exit 0. No te fíes solo del «✅»:
-después de `npm run build`, comprueba que existe `dist/<pagina>.html`
-(`test -f dist/<pagina>.html`) y busca `Error processing file` en la salida. Si
-aparece, corrige el error de Nunjucks y vuelve a compilar.
+**Build verde falso en versiones anteriores del starter:** en versiones
+anteriores del starter, el `processNunjucksFiles` del `vite.config.js` capturaba
+los errores de render Nunjucks con un `console.error`
+(`Error processing file <fichero>: …`) y no fallaba el build: terminaba con
+«✅ Custom build completed» y exit 0. El starter actual ya hace fallar
+`npm run build` con exit distinto de 0 (`Error processing Nunjucks file(s): …`).
+En cualquier caso, no te fíes solo del «✅»: después de `npm run build`,
+comprueba que existe `dist/<pagina>.html` (`test -f dist/<pagina>.html`) y busca
+`Error processing file` en la salida. Si aparece, corrige el error de Nunjucks y
+vuelve a compilar.
 
 **Plantillas starter** (revisar antes de implementar):
 - `https://desy.aragon.es/plantillas-sin-sesion-iniciada-p1.html.md` (landing webapp)
@@ -422,7 +425,7 @@ desy-ionic/
 
 - **`EBADENGINE` al instalar.** El starter declara un rango de Node en `engines`; si tu Node queda fuera, npm puede avisar `EBADENGINE` aunque instale y compile. Para evitarlo, usa una versión dentro del rango que declare el `package.json`.
 - **No reutilizar un clon local antiguo del starter.** Clona de nuevo o comprueba la rama publicada con `git ls-remote --symref <url> HEAD` (la rama publicada es `master`; `develop` y `develop-github` pueden estar atrasadas). Un clon viejo puede traer una versión antigua de la librería y otra cabecera.
-- **No dar una página por generada sin ver el fichero.** Tras `npm run build`, comprueba `test -f dist/<pagina>.html`; un error de render Nunjucks puede dejar el build en verde sin generar la página (ver «Build verde falso en el starter»).
+- **No dar una página por generada sin ver el fichero.** Tras `npm run build`, comprueba `test -f dist/<pagina>.html`; en versiones anteriores del starter, un error de render Nunjucks podía dejar el build en verde sin generar la página (ver «Build verde falso en versiones anteriores del starter»).
 - **Rutas relativas al cambiar de carpeta.** Si una página pasa de `dist/templates/pages/` a `dist/`, reescribe las rutas relativas: `../../images/` → `images/` y `../../files/` → `files/`.
 - **No olvidar `.nvmrc`.** Sin él, cada dev instalará una versión distinta de Node y eso rompe builds.
 - **No saltarse `--legacy-peer-deps` en desy-angular.** Las peer dependencies de Angular 19 + algunas librerías de terceros entran en conflicto y la install falla sin esa flag.

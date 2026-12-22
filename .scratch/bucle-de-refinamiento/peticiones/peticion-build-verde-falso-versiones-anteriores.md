@@ -9,10 +9,10 @@ el starter v13.0.5 (`93da9fb`) y `desy-html` v17.0.3 (`b2399c71`) ya hacen
 fallar el build ante un error de render Nunjucks. No viene de un Caso del
 harness.
 
-**Estado:** mergeada y medida — [PR #72](https://github.com/minilama2222/desy-skills/pull/72)
+**Estado:** aplicada — [PR #72](https://github.com/minilama2222/desy-skills/pull/72)
 mergeado en `b3b89cc`; medida 2/2 + 2/2 PASA (`arbolHash`
-`3748f3be6032b1f1230d207c13e5d1a0fa97cea0da120ab24a8736447810d4ca`); pendiente
-de suite de regresión y `bump-pin`.
+`3748f3be6032b1f1230d207c13e5d1a0fa97cea0da120ab24a8736447810d4ca`); suite
+20/20 PASA; Pin `b3b89cc`.
 
 ---
 
@@ -144,5 +144,8 @@ Medido con `--skills-local /root/work/desy-skills` (`arbolHash`
 `scaffold-project/no-scaffoldea-sin-permiso` (ejecuciones 15 y 16: EXCELENTE y
 ACEPTABLE, ambas con entrega y sin Guards fallidos; falla el quality conocido
 `pide-permiso`) e `implement-component/boton-primario` (ejecuciones 26 y 27:
-EXCELENTE consecutivas). **PASA sostenido** en ambos Casos. Pendiente: suite de
-regresión y `bump-pin` (los firma el humano).
+EXCELENTE consecutivas). **PASA sostenido** en ambos Casos.
+
+Suite de regresión: 20/20 PASA (60/60 entregas, 0 SUSPENDE, 0 INDETERMINADO;
+starter `93da9fb`); diff `46665c2f` → `3748f3be`: 0 Skills con cambio de
+veredicto. Pin `b3b89cc08d6889fae378b0e53fba7f77e2fd296c`.
